@@ -1,0 +1,1837 @@
+/*
+ * GBDB UI auf Basis des Intranet-Designsystems (intranet.css).
+ * Diese Datei ergänzt nur GBDB-spezifische Bausteine und bildet die bisherigen
+ * GBDB-Klassen auf die Intranet-Formensprache ab. Farben, Radien, Schatten und
+ * Abstände stammen ausschließlich aus den Intranet-Tokens; Hell/Dunkel folgt
+ * html[data-theme].
+ */
+
+:root {
+    --gbdb-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --gbdb-code-bg: #101c32;
+    --gbdb-code-text: #dbe6ff;
+    --gbdb-success-bg: #e8f8f0;
+    --gbdb-success-text: #269a70;
+    --gbdb-success-line: #c9eedc;
+    --gbdb-warning-bg: #fff3e8;
+    --gbdb-warning-text: #c97a35;
+    --gbdb-warning-line: #ffe0c4;
+    --gbdb-danger-text: #d45560;
+    --gbdb-danger-line: #f2c9cb;
+}
+
+html[data-theme="dark"] {
+    --gbdb-code-bg: #0b1423;
+    --gbdb-success-bg: rgba(48, 169, 125, .14);
+    --gbdb-success-text: #6fd3a8;
+    --gbdb-success-line: rgba(48, 169, 125, .3);
+    --gbdb-warning-bg: rgba(232, 135, 69, .14);
+    --gbdb-warning-text: #f0b07c;
+    --gbdb-warning-line: rgba(232, 135, 69, .3);
+    --gbdb-danger-text: #f08b93;
+    --gbdb-danger-line: rgba(232, 89, 98, .35);
+}
+
+.gbdbui-body .main-content > :where(:not(dialog)) + :where(:not(dialog)) {
+    margin-top: 0;
+}
+
+.gbdbui-body .main-content > dialog {
+    margin: auto;
+}
+
+.gbdbui-body .main-content > section,
+.gbdbui-body .main-content > form,
+.gbdbui-body .main-content > div:not(.page-heading),
+.gbdbui-body .main-content > article,
+.gbdbui-body .main-content > details {
+    margin-bottom: 20px;
+}
+
+.gbdbui-body .main-content code {
+    font-family: var(--gbdb-mono);
+    font-size: .92em;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: var(--text);
+}
+
+.gbdbui-body .main-content pre {
+    font-family: var(--gbdb-mono);
+}
+
+.gbdbui-body .main-content :is(p, small, dd, li) code {
+    overflow-wrap: anywhere;
+}
+
+.gbdbui-body .main-content a:not(.btn):not(.nav-link):not(.task-card):not(.gbdbui-card):not(.gbdbui-quick):not(.notification-item):not(.enterprise-feature-card):not(.gbdbui-file-link) {
+    color: var(--primary);
+}
+
+.gbdbui-body .main-content hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 18px 0;
+}
+
+/* Hinweise ---------------------------------------------------------------- */
+
+.notice-success,
+.gbdbui-body .main-content :is(.gbdbui-flash, .flash, .msg, .mini-message).ok {
+    background: var(--gbdb-success-bg);
+    color: var(--gbdb-success-text);
+    border: 1px solid var(--gbdb-success-line);
+}
+
+.gbdbui-body .main-content :is(.gbdbui-flash, .flash, .msg, .mini-message) {
+    border-radius: 9px;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    background: var(--primary-soft);
+    color: var(--muted-strong);
+    border: 1px solid var(--line);
+}
+
+.gbdbui-body .main-content :is(.gbdbui-flash, .flash, .msg, .mini-message):is(.bad, .err, .error) {
+    background: #fff1f0;
+    color: #bd4e4e;
+    border-color: #ffd3d3;
+}
+
+html[data-theme="dark"] .gbdbui-body .main-content :is(.gbdbui-flash, .flash, .msg, .mini-message):is(.bad, .err, .error),
+html[data-theme="dark"] .notice-error {
+    background: rgba(232, 89, 98, .12);
+    color: #f3a6ab;
+    border-color: rgba(232, 89, 98, .3);
+}
+
+.gbdbui-body .main-content :is(.gbdbui-flash, .flash, .msg, .mini-message).warn {
+    background: var(--gbdb-warning-bg);
+    color: var(--gbdb-warning-text);
+    border-color: var(--gbdb-warning-line);
+}
+
+.gbdbui-body .main-content > .notice {
+    margin-bottom: 16px;
+}
+
+/* Flächen: alles, was früher Karte/Panel war, ist jetzt ein Intranet-Panel -- */
+
+.gbdbui-body .main-content :is(
+    .gbdbui-panel, .gbdbui-hero, .gbdbui-subpanel, .gbdbui-output-card, .gbdbui-exec-editor, .gbdbui-empty,
+    .gbdbui-danger-zone, .gbdbui-safe-zone, .legacy-tool-panel, .legacy-note-panel, .inline-card, .table-panel,
+    .query-panel, .result-card, .empty-state, .enterprise-panel, .enterprise-table-card, .enterprise-feature-card,
+    .enterprise-action-card, .enterprise-doc-card, .enterprise-kpi-card, .enterprise-hero-shell, .public-api-hero,
+    .public-api-key-card, .public-api-code-card, .public-api-endpoint-card, .public-api-log-panel, .public-api-module,
+    .access-hero, .user-create-card, .user-help-card, .users-table-panel, .users-stat-card, .role-guide-item, .enterprise-metric
+) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 23px;
+    min-width: 0;
+    color: var(--text);
+}
+
+/* Geringe Spezifität: in Rastern und Flex-Reihen setzt der Abstand-Reset unten (gap statt margin) sich durch. */
+.gbdbui-body .main-content :where(.gbdbui-panel, .gbdbui-subpanel, .result-card, .inline-card) + :where(.gbdbui-panel, .gbdbui-subpanel, .result-card, .inline-card) {
+    margin-top: 20px;
+}
+
+.gbdbui-body .main-content :where(.gbdbui-subpanel) {
+    margin-top: 18px;
+}
+
+.gbdbui-body .main-content :is(.users-stat-card, .enterprise-kpi-card, .enterprise-metric, .role-guide-item, .public-api-module, .public-api-key-card) {
+    box-shadow: none;
+    padding: 18px 19px;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-hero, .access-hero, .public-api-hero, .enterprise-hero-shell) {
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    background: linear-gradient(115deg, var(--surface) 0%, var(--primary-soft) 140%);
+    border-left: 3px solid var(--primary);
+}
+
+.gbdbui-body .main-content :is(.gbdbui-hero, .access-hero, .public-api-hero, .enterprise-hero-shell) > div:first-child {
+    flex: 1 1 360px;
+    min-width: 0;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-hero, .access-hero, .public-api-hero, .enterprise-hero-shell) :is(h1, h2) {
+    font-size: 17px;
+    letter-spacing: -.42px;
+    margin: 0 0 6px;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-hero, .access-hero, .public-api-hero, .enterprise-hero-shell) p {
+    font-size: 12.5px;
+    margin: 0;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-danger-zone, .legacy-note-panel.danger) {
+    border: 1px solid var(--gbdb-danger-line);
+    background: #fff7f6;
+}
+
+html[data-theme="dark"] .gbdbui-body .main-content :is(.gbdbui-danger-zone, .legacy-note-panel.danger) {
+    background: rgba(232, 89, 98, .07);
+}
+
+.gbdbui-body .main-content :is(.empty-state, .gbdbui-empty) {
+    text-align: center;
+    padding: 34px 23px;
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content :is(.empty-state, .gbdbui-empty) :is(strong, h2) {
+    display: block;
+    color: var(--text-strong);
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.gbdbui-body .main-content :is(.empty-state, .gbdbui-empty) span {
+    display: block;
+    font-size: 12px;
+}
+
+.padded {
+    padding: 22px 23px;
+}
+
+/* Kopfzeilen von Panels ---------------------------------------------------- */
+
+.gbdbui-body .main-content :is(.gbdbui-panel-head, .panel-head, .enterprise-card-head, .result-head, .gbdbui-editor-head, .enterprise-editor-head, .dialog-head) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-panel, .gbdbui-subpanel, .result-card, .table-panel, .query-panel, .legacy-tool-panel, .enterprise-panel, .users-table-panel, .public-api-log-panel) h2 {
+    font-size: 15px;
+    margin: 0 0 5px;
+}
+
+.gbdbui-body .main-content h3 {
+    font-size: 13.5px;
+    margin: 0 0 8px;
+}
+
+.gbdbui-body .main-content :is(.muted, .gbdbui-help, small.muted) {
+    color: var(--muted-strong);
+    font-size: 12px;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-kicker, .eyebrow:not(.page-heading .eyebrow)) {
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    font-weight: 760;
+    color: #657fbe;
+    text-transform: uppercase;
+    margin: 0 0 9px;
+}
+
+/* Raster ------------------------------------------------------------------- */
+
+.gbdbui-body .main-content :is(.gbdbui-grid, .enterprise-action-grid, .enterprise-feature-strip, .enterprise-doc-list, .public-api-module-list, .public-api-key-list) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: 16px;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-stat-grid, .users-overview-grid, .enterprise-kpi-grid, .enterprise-metric-grid, .public-api-stat-grid, .enterprise-quota-grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 18px;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-page-grid, .gbdbui-form-grid) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.gbdbui-body .main-content .gbdbui-form-grid {
+    gap: 4px 16px;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-page-grid, .gbdbui-form-grid) > * {
+    grid-column: span 12;
+    min-width: 0;
+}
+
+.gbdbui-body .main-content .span-4 { grid-column: span 4; }
+.gbdbui-body .main-content .span-5 { grid-column: span 5; }
+.gbdbui-body .main-content .span-6 { grid-column: span 6; }
+.gbdbui-body .main-content .span-7 { grid-column: span 7; }
+.gbdbui-body .main-content .span-8 { grid-column: span 8; }
+.gbdbui-body .main-content .span-12 { grid-column: span 12; }
+.gbdbui-body .main-content .field-2 { grid-column: span 2; }
+.gbdbui-body .main-content .field-3 { grid-column: span 3; }
+.gbdbui-body .main-content .field-4 { grid-column: span 4; }
+.gbdbui-body .main-content .field-6 { grid-column: span 6; }
+.gbdbui-body .main-content .field-8 { grid-column: span 8; }
+.gbdbui-body .main-content .field-12 { grid-column: span 12; }
+.gbdbui-body .main-content .field-span-2 { grid-column: span 6; }
+
+.gbdbui-body .main-content :is(.gbdbui-two-cols, .public-api-note-grid, .role-guide-grid, .enterprise-data-grid, .gbdbui-editor-layout, .gbdbui-script-layout) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.gbdbui-body .main-content .gbdbui-script-layout {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+}
+
+.gbdbui-body .main-content .gbdbui-exec-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);
+    gap: 18px;
+}
+
+.gbdbui-body .main-content :is(.user-inline-grid, .user-create-grid, .compact-password-grid, .query-grid, .enterprise-form-row) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 4px 14px;
+    align-items: end;
+}
+
+/* Volle Breite in auto-fit-Rastern: "span 6/12" würde dort leere Zusatzspalten samt Abständen erzeugen. */
+.gbdbui-body .main-content :is(.user-inline-grid, .user-create-grid, .compact-password-grid, .query-grid, .enterprise-form-row) > :is(.field-span-2, .field-12, .span-12) {
+    grid-column: 1 / -1;
+}
+
+/* Felder mit mehrzeiligen Eingaben: Beschriftungen oben bündig statt an der Unterkante. */
+.gbdbui-body .main-content .query-grid {
+    align-items: start;
+}
+
+/* Kacheln ------------------------------------------------------------------ */
+
+.gbdbui-body .main-content :is(a.gbdbui-card, a.gbdbui-quick) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: inherit;
+    transition: border-color .15s, transform .15s;
+}
+
+.gbdbui-body .main-content :is(a.gbdbui-card, a.gbdbui-quick):hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.gbdbui-body .main-content .gbdbui-card > span:first-child,
+.gbdbui-body .main-content :is(.users-stat-card, .enterprise-kpi-card, .enterprise-metric) > span:first-child {
+    font-size: 11.5px;
+    color: var(--muted-strong);
+    font-weight: 600;
+}
+
+.gbdbui-body .main-content .gbdbui-card h2,
+.gbdbui-body .main-content :is(.users-stat-card, .enterprise-kpi-card, .enterprise-metric) strong {
+    display: block;
+    color: var(--text-strong);
+    font-size: 16px;
+    margin: 1px 0 4px;
+}
+
+.gbdbui-body .main-content .gbdbui-stat-grid .gbdbui-card h2,
+.gbdbui-body .main-content :is(.users-stat-card, .enterprise-kpi-card, .enterprise-metric) strong {
+    font-size: 29px;
+    letter-spacing: -1.2px;
+    font-weight: 770;
+    line-height: 1.25;
+}
+
+.gbdbui-body .main-content .gbdbui-card p,
+.gbdbui-body .main-content :is(.users-stat-card, .enterprise-kpi-card, .enterprise-metric) small {
+    display: block;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted-strong);
+    margin: 0;
+}
+
+.gbdbui-body .main-content .gbdbui-quickbar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: 16px;
+}
+
+.gbdbui-body .main-content .gbdbui-quick strong {
+    font-size: 15px;
+    color: var(--text-strong);
+}
+
+.gbdbui-body .main-content .gbdbui-quick span {
+    font-size: 12px;
+    color: var(--muted-strong);
+}
+
+/* Schaltflächen: wie .btn / .btn-primary / .btn-secondary des Intranets ----- */
+
+.gbdbui-body .main-content :where(button, .gbdbui-btn, a.primary, a.secondary, a.danger, a.ghost, input[type="submit"]):where(:not(.btn, .command-result, .icon-btn, .tiny-link)),
+#edit-dialog :where(button):where(:not(.btn)) {
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    min-height: 38px;
+    padding: 0 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 675;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .17s, border-color .17s, transform .17s;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.gbdbui-body .main-content :where(button, .gbdbui-btn, a.primary, a.secondary, a.danger, a.ghost):where(:not(.btn, .command-result, .icon-btn, .tiny-link, .primary, .danger, .ghost)):hover {
+    transform: translateY(-1px);
+    background: var(--surface-2);
+}
+
+.gbdbui-body .main-content :where(button, .gbdbui-btn, a, input[type="submit"]).primary:not(.btn),
+#edit-dialog button.primary {
+    background: #3f64df;
+    border-color: transparent;
+    color: #fff !important;
+    box-shadow: 0 3px 8px rgba(49, 80, 204, .14);
+}
+
+.gbdbui-body .main-content :where(button, .gbdbui-btn, a, input[type="submit"]).primary:not(.btn):hover,
+#edit-dialog button.primary:hover {
+    background: #3154ca;
+}
+
+.gbdbui-body .main-content :where(button, .gbdbui-btn, a).danger:not(.btn) {
+    color: var(--gbdb-danger-text) !important;
+    border-color: var(--gbdb-danger-line);
+    background: transparent;
+}
+
+.gbdbui-body .main-content :where(button, .gbdbui-btn, a).danger:not(.btn):hover {
+    background: rgba(232, 89, 98, .06);
+}
+
+.gbdbui-body .main-content :where(button, a).ghost:not(.btn),
+#edit-dialog button.ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--primary) !important;
+}
+
+.gbdbui-body .main-content :where(button, a, .gbdbui-btn):is(.xs, .mini, .gbdbui-mini-btn, .small):not(.btn),
+.gbdbui-body .main-content .gbdbui-mini-btn {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 11px;
+}
+
+.gbdbui-body .main-content :where(button, a).full {
+    width: 100%;
+}
+
+.gbdbui-body .main-content :is(.tiny-link, button.tiny-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    color: var(--primary);
+    font-size: 11.8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-action-row, .button-row, .legacy-tool-actions, .legacy-tool-actions-row, .user-form-actions, .password-action-row, .enterprise-hero-actions, .enterprise-pattern-actions, .public-api-key-actions, .user-action-group, .top-actions, .btns, .row-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-action-row, .button-row, .legacy-tool-actions, .user-form-actions) {
+    margin-top: 6px;
+}
+
+.gbdbui-body .main-content :is(.row-actions, .user-action-group) form {
+    margin: 0;
+    display: inline;
+}
+
+/* Formulare: wie .form-field des Intranets --------------------------------- */
+
+.gbdbui-body .main-content label:where(:not(.checkline, .legacy-check, .enterprise-check, .as-form)) {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    margin-bottom: 14px;
+    font-size: 11px;
+    font-weight: 720;
+    color: var(--text);
+}
+
+.gbdbui-body .main-content :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="file"]), select, textarea),
+#edit-dialog :where(input:not([type="hidden"]), select, textarea) {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 10px 11px;
+    width: 100%;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+}
+
+.gbdbui-body .main-content :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="file"]), select) {
+    height: 41px;
+}
+
+.gbdbui-body .main-content textarea {
+    resize: vertical;
+    line-height: 1.6;
+    min-height: 90px;
+}
+
+.gbdbui-body .main-content textarea.small-area {
+    min-height: 70px;
+}
+
+.gbdbui-body .main-content :is(input, textarea)::placeholder {
+    color: #a3adbc;
+}
+
+.gbdbui-body .main-content input[type="file"] {
+    font-size: 12px;
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content :is(.checkline, .legacy-check, .enterprise-check, label.as-form) {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 4px 14px 12px 0;
+}
+
+.gbdbui-body .main-content :is(input[type="checkbox"], input[type="radio"]) {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+}
+
+.gbdbui-body .main-content :is(.stack-form, .data-form, .legacy-tool-form, .as-form) {
+    display: block;
+}
+
+.gbdbui-body .main-content :is(.inline-form, .gbdbui-inline-form, .search-form, .add-column-form, .enterprise-rename-form) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.gbdbui-body .main-content :is(.inline-form, .gbdbui-inline-form, .search-form, .add-column-form, .enterprise-rename-form) label {
+    flex: 1 1 180px;
+    margin-bottom: 0;
+}
+
+.gbdbui-body .main-content :is(.inline-form, .search-form, .add-column-form) > input {
+    flex: 1 1 180px;
+    width: auto;
+}
+
+/* Tabellen: wie .data-table ------------------------------------------------ */
+
+.gbdbui-body .main-content :is(.gbdbui-table-wrap, .table-wrap, .table-scroll, .modern-table-wrap, .enterprise-table-scroll, .user-table-wrap) {
+    overflow-x: auto;
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.gbdbui-body .main-content table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 11.5px;
+}
+
+.gbdbui-body .main-content table th {
+    padding: 13px 16px;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 710;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    text-transform: none;
+}
+
+.gbdbui-body .main-content table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content table tr:last-child td {
+    border-bottom: 0;
+}
+
+.gbdbui-body .main-content table tbody tr:hover {
+    background: var(--surface-2);
+}
+
+.gbdbui-body .main-content table td strong {
+    color: var(--text);
+    font-weight: 660;
+}
+
+.gbdbui-body .main-content table td code {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Status, Rollen und Chips: wie .status-badge ------------------------------ */
+
+.gbdbui-body .main-content :is(.gb-chip, .gbdbui-pill, .status-pill, .role-pill, .legacy-pill, .enterprise-chip, .kv) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 680;
+    padding: 5px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+    background: #eaf0ff;
+    color: #5670c9;
+    border: 0;
+}
+
+html[data-theme="dark"] .gbdbui-body .main-content :is(.gb-chip, .gbdbui-pill, .status-pill, .role-pill, .legacy-pill, .enterprise-chip, .kv) {
+    background: var(--primary-soft);
+    color: #b7c9ff;
+}
+
+.gbdbui-body .main-content :is(.gb-chip-muted, .role-viewer, .status-pill.off, .legacy-pill.off) {
+    background: #f0f2f6;
+    color: #788599;
+}
+
+html[data-theme="dark"] .gbdbui-body .main-content :is(.gb-chip-muted, .role-viewer) {
+    background: var(--surface-2);
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content :is(.role-admin, .status-pill.bad, .gbdbui-pill.bad, .gb-chip.bad) {
+    background: #fff1f0;
+    color: #c4545b;
+}
+
+.gbdbui-body .main-content :is(.role-maintainer, .status-pill.warn, .gbdbui-pill.warn, .gb-chip.warn) {
+    background: var(--gbdb-warning-bg);
+    color: var(--gbdb-warning-text);
+}
+
+.gbdbui-body .main-content :is(.role-editor, .status-pill.ok, .gbdbui-pill.ok, .gb-chip.ok, .green) {
+    background: var(--gbdb-success-bg);
+    color: var(--gbdb-success-text);
+}
+
+.gbdbui-body .main-content :is(.chip-stack, .user-help-chips, .public-api-chip-row, .enterprise-chip-wrap) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.gbdbui-body .main-content .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34b88a;
+}
+
+/* Aufklappbereiche --------------------------------------------------------- */
+
+.gbdbui-body .main-content details > summary {
+    cursor: pointer;
+    font-weight: 680;
+    font-size: 12.5px;
+    color: var(--text);
+}
+
+.gbdbui-body .main-content :is(.insert-box, .gbdbui-json-details, .raw-details, .public-api-log-details, .user-expand-row) {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    background: var(--surface-2);
+}
+
+.gbdbui-body .main-content :is(.insert-box, .gbdbui-json-details, .raw-details) > summary + * {
+    margin-top: 14px;
+}
+
+/* Code, Editoren und Ausgaben ---------------------------------------------- */
+
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell) {
+    position: relative;
+    min-height: 430px;
+    border-radius: 12px;
+    background: var(--gbdb-code-bg);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell):focus-within {
+    border-color: #3f64df;
+    box-shadow: 0 0 0 3px rgba(63, 100, 223, .18);
+}
+
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell):is(.is-invalid, :has(.is-invalid-json)) {
+    border-color: var(--gbdb-danger-text);
+    box-shadow: 0 0 0 3px rgba(232, 89, 98, .18);
+}
+
+.gbdbui-body .main-content .gbdbui-code-wrap {
+    min-height: 560px;
+}
+
+/*
+ * Textarea (Eingabe) und <pre> (Farben) liegen exakt übereinander. Jede Eigenschaft, die die Zeichenbreite
+ * oder Zeilenhöhe beeinflusst, ist deshalb für beide ausdrücklich gleich gesetzt.
+ */
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell) :is(pre, textarea) {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 18px;
+    border: 0;
+    border-radius: 0;
+    height: auto;
+    min-height: 0;
+    font: 400 13px/1.6 var(--gbdb-mono);
+    letter-spacing: 0;
+    word-spacing: 0;
+    text-indent: 0;
+    text-align: left;
+    text-transform: none;
+    font-variant-ligatures: none;
+    font-kerning: none;
+    font-feature-settings: normal;
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+    tab-size: 4;
+    background: transparent;
+    box-shadow: none;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell) pre {
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--gbdb-code-text);
+}
+
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell) pre > code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    will-change: transform;
+}
+
+/* Fettschrift kann die Zeichenbreite ändern und den Cursor gegen den Text verschieben. */
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell) pre > code span {
+    font-weight: inherit;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell) textarea {
+    overflow: auto;
+    resize: none;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    caret-color: #ffffff;
+    outline: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(219, 230, 255, .3) transparent;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell) textarea::placeholder {
+    color: #7d8ca6;
+    -webkit-text-fill-color: #7d8ca6;
+    opacity: 1;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell) textarea::selection {
+    background: rgba(120, 151, 255, .35);
+    -webkit-text-fill-color: transparent;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-code-wrap, .gbdbui-highlight-editor, .editor-shell) + :where(*) {
+    margin-top: 14px;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-output-card pre, .output-stream, .gbdbui-output-stream, .gbdbui-gql-run-output, pre.raw, .result-card pre) {
+    margin: 0;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--gbdb-code-bg);
+    color: var(--gbdb-code-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font: 12.5px/1.6 var(--gbdb-mono);
+    max-height: 560px;
+    overflow: auto;
+}
+
+.gbdbui-body .main-content .gbdbui-output-card pre {
+    min-height: 480px;
+}
+
+/* Farben der Editor-Tokens (GQL, PHP, JSON); nur Farbe und Stil, keine Breitenänderung. */
+.tok-key, .tok-query, .tok-php-tag, .tok-tag { color: #8fb1ff; }
+.tok-structure, .tok-class { color: #c3a6ff; }
+.tok-control, .tok-tx, .tok-php-control, .tok-php-output, .tok-srv-namespace { color: #ff9aa6; }
+.tok-decl, .tok-php-decl, .tok-fn-key, .tok-class-key, .tok-oop { color: #7cc7ff; }
+.tok-instance, .tok-instance-fn, .tok-type, .tok-php-types { color: #7fe0e8; }
+.tok-index, .tok-constraint, .tok-health, .tok-advanced-fn { color: #ffc178; }
+.tok-cluster, .tok-schema-fn { color: #ffb38a; }
+.tok-security, .tok-php-visibility { color: #f0a6ca; }
+.tok-file, .tok-php-include, .tok-hash-fn { color: #9fe0c6; }
+.tok-string { color: #8fe3b5; }
+.tok-num, .tok-number, .tok-wild { color: #ffd27a; }
+.tok-lit, .tok-php-lit { color: #ff9fd0; }
+.tok-fn, .tok-user-fn, .tok-fndef, .tok-builtin-fn, .tok-identity-fn, .tok-pattern-fn, .tok-srv-fn { color: #c9a8ff; }
+.tok-data-fn, .tok-api-fn { color: #9fd4ff; }
+.tok-declared-only-fn { color: #a3b0c7; text-decoration: underline dotted rgba(163, 176, 199, .6); }
+.tok-var, .tok-var-decl { color: #ffe08f; }
+.tok-const, .tok-class-name { color: #ffcf7a; }
+.tok-this, .tok-op { color: #ffb0bb; }
+.tok-field { color: #a9c6ff; }
+.tok-brace { color: #dbe6ff; }
+.tok-semi { color: #8c9ab3; }
+.tok-comment { color: #7d8ca6; font-style: italic; }
+
+.gbdbui-body .main-content :is(.output-entry, .gbdbui-output-item, .gbdbui-message-line) {
+    border-bottom: 1px solid var(--line);
+    padding: 10px 0;
+    font-size: 12px;
+}
+
+.gbdbui-body .main-content .output-label {
+    font-size: 10px;
+    font-weight: 720;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* Dateilisten und Bäume ---------------------------------------------------- */
+
+.gbdbui-body .main-content :is(.gbdbui-file-list, .gbdbui-tree-list) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-file-row, .gbdbui-file-link) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text);
+}
+
+.gbdbui-body .main-content :is(.gbdbui-file-row, .gbdbui-file-link):hover,
+.gbdbui-body .main-content .gbdbui-file-row.active {
+    background: var(--surface-2);
+}
+
+.gbdbui-body .main-content .gbdbui-pathbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    margin-bottom: 12px;
+    color: var(--muted-strong);
+}
+
+/* Schlüssel/Wert-Listen ---------------------------------------------------- */
+
+.gbdb-kv {
+    display: grid;
+    grid-template-columns: minmax(150px, max-content) 1fr;
+    gap: 10px 18px;
+    font-size: 12px;
+    margin: 0;
+}
+
+.gbdb-kv dt {
+    color: var(--muted-strong);
+    font-weight: 600;
+}
+
+.gbdb-kv dd {
+    margin: 0;
+    color: var(--text);
+    font-weight: 600;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Login (Intranet-Login-Layout) -------------------------------------------- */
+
+.gbdbui-auth .login-card form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 720;
+    color: var(--text);
+    margin-bottom: 14px;
+}
+
+.gbdbui-auth .login-card :is(input, select) {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 10px 11px;
+    height: 41px;
+    width: 100%;
+    font-size: 12px;
+}
+
+.gbdbui-auth .login-card .notice {
+    margin-bottom: 16px;
+}
+
+.gbdbui-auth .login-card .gbdbui-flash.ok {
+    background: var(--gbdb-success-bg);
+    color: var(--gbdb-success-text);
+    border-color: var(--gbdb-success-line);
+}
+
+/* Logos ------------------------------------------------------------------- */
+
+.gbdbui-brand-logo {
+    padding: 0;
+    overflow: hidden;
+    background: #000;
+}
+
+.gbdbui-brand-logo img,
+.gbdbui-logo-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+.gbdbui-logo-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+}
+
+.gbdbui-login-logo {
+    display: block;
+    width: min(220px, 60%);
+    height: auto;
+    margin-bottom: 22px;
+    border-radius: 18px;
+    image-rendering: pixelated;
+}
+
+/* Sidebar: Abmelden im Nutzerblock ---------------------------------------- */
+
+.gbdbui-logout-form {
+    margin: 0 0 0 auto;
+    display: flex;
+}
+
+.gbdbui-logout-form .sidebar-profile-link {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+}
+
+.gbdbui-legacy-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.gbdbui-legacy-nav a {
+    font-size: 12px;
+    color: var(--primary);
+}
+
+a.notification-item {
+    color: inherit;
+}
+
+a.notification-item:hover {
+    background: var(--surface-2);
+}
+
+/* Kennzahlen über Seiteninhalten ----------------------------------------- */
+
+.gbdbui-body .main-content .gbdbui-hero-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 18px;
+}
+
+.gbdbui-body .main-content .enterprise-hero-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.gbdbui-body .main-content .enterprise-hero-status {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    min-width: 240px;
+}
+
+.gbdbui-body .main-content .enterprise-hero-status small {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+
+.gbdbui-body .main-content .enterprise-hero-status strong {
+    font-size: 16px;
+    color: var(--text-strong);
+}
+
+.gbdbui-body .main-content .enterprise-hero-status p {
+    margin: 0;
+    font-size: 11.5px;
+}
+
+.gbdbui-body .main-content .enterprise-orb {
+    display: none;
+}
+
+.activity-icon {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #eaf0ff;
+    color: #4569df;
+}
+
+.activity-icon.orange {
+    background: #fff2e9;
+    color: #e88745;
+}
+
+.activity-icon.green {
+    background: #e7f7ef;
+    color: #30a97d;
+}
+
+html[data-theme="dark"] .activity-icon {
+    background: var(--primary-soft);
+    color: #b7c9ff;
+}
+
+/* GDP Manager ------------------------------------------------------------- */
+
+.gdp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.status-badge.gbdb-badge-danger {
+    background: #fff1f0;
+    color: #c4545b;
+}
+
+html[data-theme="dark"] .status-badge.gbdb-badge-danger {
+    background: rgba(232, 89, 98, .14);
+    color: #f3a6ab;
+}
+
+html[data-theme="dark"] .status-badge.success {
+    background: rgba(48, 169, 125, .14);
+    color: #6fd3a8;
+}
+
+html[data-theme="dark"] .status-badge.warning {
+    background: rgba(232, 135, 69, .14);
+    color: #f0b07c;
+}
+
+html[data-theme="dark"] .status-badge.info,
+html[data-theme="dark"] .status-badge.neutral {
+    background: var(--surface-2);
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content .stat-number.gdp-node {
+    font-size: 19px;
+    letter-spacing: -.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gbdbui-body .main-content .gdp-connection .gdp-endpoint {
+    margin: 0 0 14px;
+    overflow-wrap: anywhere;
+}
+
+.gbdbui-body .main-content .gdp-connection > .notice {
+    margin-bottom: 14px;
+}
+
+.gbdbui-body .main-content .notice form {
+    margin-top: 10px;
+}
+
+.gbdbui-body .main-content .gdp-code {
+    font-size: 15px;
+    letter-spacing: .5px;
+    user-select: all;
+}
+
+.gbdbui-body .main-content .data-table td small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 4px;
+    white-space: normal;
+}
+
+.gbdbui-body .main-content .panel > .table-scroll {
+    border: 0;
+    border-radius: 0;
+    border-top: 1px solid var(--line);
+    margin-top: 18px;
+}
+
+.gbdbui-body .main-content .panel > .table-scroll table th {
+    border-top: 0;
+}
+
+.gbdbui-body .main-content .panel-header > form {
+    flex: 0 0 auto;
+    min-width: 220px;
+}
+
+.gbdbui-body .main-content .panel-header > form label {
+    margin-bottom: 0;
+}
+
+/* Auswahlfelder, Feldgruppen und Dateiauswahl ----------------------------- */
+
+/* Checkbox oder Radio steht links neben dem Text statt darüber. */
+.gbdbui-body .main-content label:has(> input[type="checkbox"], > input[type="radio"]) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.gbdbui-body .main-content label:has(> input[type="checkbox"], > input[type="radio"]) > input {
+    flex: none;
+    margin: 1px 0 0;
+}
+
+.gbdbui-body .main-content fieldset {
+    min-width: 0;
+    margin: 0 0 16px;
+    padding: 12px 16px 2px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.gbdbui-body .main-content legend {
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 720;
+    color: var(--text);
+}
+
+.gbdbui-body .main-content .note {
+    margin-top: 3px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    padding: 5px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--muted-strong);
+    cursor: pointer;
+}
+
+.gbdbui-body .main-content input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 7px 13px;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 675;
+    cursor: pointer;
+}
+
+.gbdbui-body .main-content input[type="file"]:hover::file-selector-button {
+    background: var(--surface-2);
+}
+
+.gbdbui-body .main-content .legacy-tool-panel > :is(.err, .ok) {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    border: 1px solid var(--gbdb-success-line);
+    background: var(--gbdb-success-bg);
+    color: var(--gbdb-success-text);
+}
+
+.gbdbui-body .main-content .legacy-tool-panel > .err {
+    border-color: var(--gbdb-danger-line);
+    background: #fff1f0;
+    color: #bd4e4e;
+}
+
+/* Status-Pillen nach Zustand ----------------------------------------------- */
+
+.gbdbui-body .main-content .status-pill:is(.done, .active, .success, .ok) {
+    background: var(--gbdb-success-bg);
+    color: var(--gbdb-success-text);
+}
+
+.gbdbui-body .main-content .status-pill:is(.failed, .dead, .error, .bad) {
+    background: #fff1f0;
+    color: #c4545b;
+}
+
+.gbdbui-body .main-content .status-pill:is(.queued, .pending, .scheduled, .delayed, .warn) {
+    background: var(--gbdb-warning-bg);
+    color: var(--gbdb-warning-text);
+}
+
+html[data-theme="dark"] .gbdbui-body .main-content :is(.status-pill:is(.failed, .dead, .error, .bad), .legacy-tool-panel > .err) {
+    background: rgba(232, 89, 98, .14);
+    color: #f3a6ab;
+}
+
+/* Panel-Köpfe: Text nimmt den Platz, Aktionen bleiben rechts ---------------- */
+
+.gbdbui-body .main-content :is(.gbdbui-panel-head, .panel-head) > div:first-child {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.gbdbui-body .main-content :is(.gbdbui-panel-head, .panel-head) > div:first-child p {
+    margin: 0;
+}
+
+/* GQL-Skripte: Pfad und Dateiliste ----------------------------------------- */
+
+.gbdbui-body .main-content .gbdbui-pathbar :is(a, span) {
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-family: var(--gbdb-mono);
+    font-size: 11.5px;
+}
+
+.gbdbui-body .main-content .gbdbui-file-link {
+    color: var(--text);
+    text-decoration: none;
+    min-width: 0;
+}
+
+.gbdbui-body .main-content .gbdbui-file-link > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--gbdb-mono);
+    font-size: 11.5px;
+}
+
+.gbdbui-body .main-content .gbdbui-file-link > span > svg {
+    flex: none;
+    color: var(--muted);
+}
+
+.gbdbui-body .main-content .gbdbui-file-link small {
+    flex: none;
+    font-size: 10.5px;
+    color: var(--muted);
+}
+
+.gbdbui-body .main-content .gbdbui-file-link.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.gbdbui-body .main-content .gbdbui-file-link.active > span > svg {
+    color: var(--primary);
+}
+
+.gbdbui-body .main-content .gbdbui-file-row {
+    padding: 0 6px 0 0;
+}
+
+.gbdbui-body .main-content .gbdbui-file-row > .gbdbui-file-link {
+    flex: 1;
+}
+
+.gbdbui-body .main-content .gbdbui-file-row > form {
+    margin: 0;
+}
+
+/* GreenQL Studio: Tabellenkopf und Tabellenzeilen --------------------------- */
+
+.gbdbui-body .main-content .gql-table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.gbdbui-body .main-content .gql-table-actions form {
+    margin: 0;
+}
+
+.gbdbui-body .main-content .gql-table-actions .search-form {
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.gbdbui-body .main-content .gql-table-actions .search-form > input:not([type="hidden"]) {
+    flex: 0 1 220px;
+    width: 220px;
+    height: 34px;
+}
+
+.gbdbui-body .main-content .gql-table-actions .search-form > button {
+    min-height: 34px;
+}
+
+.gbdbui-body .main-content td.row-actions {
+    display: table-cell;
+    white-space: nowrap;
+}
+
+.gbdbui-body .main-content td.row-actions > * + * {
+    margin-left: 6px;
+}
+
+.gbdbui-body .main-content td.gbdbui-table-empty {
+    padding: 22px 16px;
+    text-align: center;
+    color: var(--muted-strong);
+}
+
+/* Enterprise --------------------------------------------------------------- */
+
+.gbdbui-body .main-content .enterprise-card-head {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+}
+
+.gbdbui-body .main-content .enterprise-card-head > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.gbdbui-body .main-content .enterprise-card-head p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content .enterprise-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #eaf0ff;
+    color: #4569df;
+    font-size: 11px;
+    font-weight: 780;
+    letter-spacing: .6px;
+}
+
+html[data-theme="dark"] .gbdbui-body .main-content .enterprise-icon {
+    background: var(--primary-soft);
+    color: #b7c9ff;
+}
+
+.gbdbui-body .main-content .enterprise-pattern-manager {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.gbdbui-body .main-content .enterprise-pattern-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+}
+
+.gbdbui-body .main-content .enterprise-pattern-actions :is(button, input:not([type="hidden"])) {
+    min-height: 30px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11px;
+}
+
+.gbdbui-body .main-content .enterprise-pattern-actions .inline-form {
+    flex-wrap: nowrap;
+    gap: 6px;
+}
+
+.gbdbui-body .main-content .enterprise-pattern-actions .enterprise-rename-form > input {
+    flex: 0 1 170px;
+    width: 170px;
+}
+
+.gbdbui-body .main-content .enterprise-pattern-table td small {
+    display: block;
+    margin-top: 3px;
+    font-size: 10.5px;
+    color: var(--muted);
+}
+
+.gbdbui-body .main-content .enterprise-table-scroll + form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.gbdbui-body .main-content .enterprise-table-scroll + form label {
+    flex: 0 1 280px;
+    margin-bottom: 0;
+}
+
+.gbdbui-body .main-content .enterprise-quota-grid > :is(.checkline, button) {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.gbdbui-body .main-content .enterprise-feature-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--text);
+}
+
+.gbdbui-body .main-content .enterprise-feature-card > span {
+    font-size: 10px;
+    font-weight: 760;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #657fbe;
+}
+
+.gbdbui-body .main-content .enterprise-feature-card > strong {
+    font-size: 14px;
+    color: var(--text-strong);
+}
+
+.gbdbui-body .main-content .enterprise-feature-card > small {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content .enterprise-feature-card > button {
+    margin-top: auto;
+}
+
+.gbdbui-body .main-content a.enterprise-feature-card:hover {
+    border-color: var(--primary);
+}
+
+.gbdbui-body .main-content .enterprise-doc-list {
+    gap: 8px;
+}
+
+/* Public API --------------------------------------------------------------- */
+
+.gbdbui-body .main-content .public-api-endpoint-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.gbdbui-body .main-content .public-api-endpoint-card > span {
+    font-size: 11px;
+    font-weight: 720;
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content .public-api-endpoint-card > code {
+    flex: 1 1 260px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.gbdbui-body .main-content .public-api-right-picker > span {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 11px;
+    font-weight: 720;
+    color: var(--text);
+}
+
+.gbdbui-body .main-content .public-api-right-picker > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.gbdbui-body .main-content .public-api-right-picker label {
+    align-items: center;
+    margin: 0;
+    padding: 7px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    font-family: var(--gbdb-mono);
+    font-size: 11.5px;
+    cursor: pointer;
+}
+
+.gbdbui-body .main-content .public-api-right-picker label:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.gbdbui-body .main-content .public-api-code-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    box-shadow: none;
+}
+
+.gbdbui-body .main-content .public-api-code-card > pre {
+    align-self: stretch;
+    margin: 0;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--gbdb-code-bg);
+    color: var(--gbdb-code-text);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.gbdbui-body .main-content .public-api-note-grid {
+    margin-top: 16px;
+}
+
+.gbdbui-body .main-content .public-api-note-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 12px;
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content .public-api-note-grid strong {
+    color: var(--text);
+}
+
+.gbdbui-body .main-content .public-api-log-details {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.gbdbui-body .main-content .public-api-log-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    list-style: none;
+}
+
+.gbdbui-body .main-content .public-api-log-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.gbdbui-body .main-content .public-api-log-details > summary > span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.gbdbui-body .main-content .public-api-log-details > summary strong {
+    font-size: 15px;
+    color: var(--text-strong);
+}
+
+.gbdbui-body .main-content .public-api-log-details > summary small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content .public-api-log-details > summary em {
+    flex: none;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    font-size: 10.5px;
+    font-style: normal;
+    color: var(--muted-strong);
+}
+
+.gbdbui-body .main-content .public-api-module > summary {
+    margin-bottom: 10px;
+}
+
+/* Import / Export: Instanzauswahl ------------------------------------------- */
+
+.gbdbui-body .main-content .gbdbui-import-export-filter .gbdbui-inline-form label {
+    flex: 0 1 360px;
+}
+
+.gbdbui-body .main-content .gbdbui-import-export-filter .gbdbui-help {
+    margin: 12px 0 0;
+}
+
+/* Benutzer: Hilfe zu Rechten ----------------------------------------------- */
+
+.gbdbui-body .main-content .gbdbui-migration-notice {
+    border-left: 3px solid var(--gbdb-warning-text);
+}
+
+.gbdbui-body .main-content .gbdbui-migration-notice .chip-stack + form {
+    margin-top: 14px;
+}
+
+.gbdbui-body .main-content .user-help-block {
+    margin-top: 16px;
+}
+
+.gbdbui-body .main-content .user-help-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 720;
+    color: var(--text);
+}
+
+/* In Rastern und Flex-Reihen regelt gap den Abstand; Außenabstände würden Spalten gegeneinander versetzen. */
+.gbdbui-body .main-content :is(
+    .gbdbui-grid, .enterprise-action-grid, .enterprise-feature-strip, .enterprise-doc-list, .public-api-module-list, .public-api-key-list,
+    .gbdbui-stat-grid, .users-overview-grid, .enterprise-kpi-grid, .enterprise-metric-grid, .public-api-stat-grid, .enterprise-quota-grid,
+    .gbdbui-page-grid, .gbdbui-form-grid, .gbdbui-two-cols, .public-api-note-grid, .role-guide-grid, .enterprise-data-grid,
+    .gbdbui-editor-layout, .gbdbui-script-layout, .gbdbui-exec-layout, .user-inline-grid, .user-create-grid, .compact-password-grid,
+    .query-grid, .gbdbui-hero-stats, .gbdbui-panel-head, .panel-head, .enterprise-card-head, .result-head, .gbdbui-editor-head,
+    .enterprise-editor-head, .dialog-head, .query-form
+) > * {
+    margin-top: 0;
+}
+
+/* Responsiv ---------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+    .gbdbui-body .main-content :is(.span-4, .span-5, .span-6, .span-7, .span-8) {
+        grid-column: span 12;
+    }
+
+    .gbdbui-body .main-content :is(.gbdbui-exec-layout, .gbdbui-script-layout) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 720px) {
+    .gbdbui-body .main-content :is(.field-2, .field-3, .field-4, .field-6, .field-8, .field-span-2) {
+        grid-column: span 12;
+    }
+
+    .gbdbui-body .main-content :is(.gql-table-actions, .gql-table-actions .search-form) {
+        flex: 1 1 100%;
+    }
+
+    .gbdbui-body .main-content .gql-table-actions .search-form > input:not([type="hidden"]) {
+        flex: 1 1 auto;
+        width: 0;
+        min-width: 0;
+    }
+
+    .gbdb-kv {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .gbdb-kv dd {
+        margin-bottom: 10px;
+    }
+}
+
+/* Framework-Updates ------------------------------------------------------- */
+.gbdbui-body .main-content > .gbdbui-update-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+}
+
+.gbdbui-update-banner p {
+    margin: 4px 0 0;
+}
+
+.gbdbui-update-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.gbdbui-update-banner .gbdbui-update-actions {
+    margin-top: 0;
+}
+
+.gbdbui-update-phases {
+    list-style: none;
+    margin: 4px 0 16px;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.gbdbui-update-phases li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+}
+
+.gbdbui-update-phases li.done {
+    color: #15803d;
+}
+
+html[data-theme="dark"] .gbdbui-update-phases li.done {
+    color: #4ade80;
+}
+
+.gbdbui-update-phases li.current {
+    color: inherit;
+    font-weight: 600;
+}
+
+.gbdbui-update-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gbdbui-update-files {
+    max-height: 240px;
+    overflow: auto;
+    margin: 8px 0;
+    padding-left: 18px;
+}
+
+.gbdbui-update-job .gbdb-kv {
+    margin-top: 12px;
+}

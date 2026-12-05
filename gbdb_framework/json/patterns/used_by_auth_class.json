@@ -1,0 +1,203 @@
+{
+    "name": "used_by_auth_class",
+    "active": true,
+    "description": "Auth-Class Pattern (core/auth.php)",
+    "structure": [
+        {
+            "base": "main",
+            "tables": [
+                {
+                    "name": "users",
+                    "useDataTypes": true,
+                    "rows": [
+                        {
+                            "rowName": "uid",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "username",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "email",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "password",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "active",
+                            "defaultValue": true,
+                            "dataType": "bool"
+                        },
+                        {
+                            "rowName": "tfa",
+                            "defaultValue": false,
+                            "dataType": "bool"
+                        },
+                        {
+                            "rowName": "role",
+                            "defaultValue": "user",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "date",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "email_verified",
+                            "defaultValue": true,
+                            "dataType": "bool"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta",
+                    "useDataTypes": true,
+                    "rows": [
+                        {
+                            "rowName": "uid",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "firstname",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "lastname",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "adress",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "telephone",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "mobile",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "gender",
+                            "defaultValue": false,
+                            "dataType": "bool"
+                        },
+                        {
+                            "rowName": "image",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "text",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "base": "tokens",
+            "tables": [
+                {
+                    "name": "jwt",
+                    "useDataTypes": true,
+                    "rows": [
+                        {
+                            "rowName": "uid",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "token",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "exp",
+                            "defaultValue": "1970-01-01 00:00:00",
+                            "dataType": "datetime"
+                        }
+                    ]
+                },
+                {
+                    "name": "everify",
+                    "useDataTypes": true,
+                    "rows": [
+                        {
+                            "rowName": "uid",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "token",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "exp",
+                            "defaultValue": "1970-01-01 00:00:00",
+                            "dataType": "datetime"
+                        }
+                    ]
+                },
+                {
+                    "name": "pwf",
+                    "useDataTypes": true,
+                    "rows": [
+                        {
+                            "rowName": "uid",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "token",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "exp",
+                            "defaultValue": "1970-01-01 00:00:00",
+                            "dataType": "datetime"
+                        }
+                    ]
+                },
+                {
+                    "name": "2fa",
+                    "useDataTypes": true,
+                    "rows": [
+                        {
+                            "rowName": "uid",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "code",
+                            "defaultValue": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "rowName": "exp",
+                            "defaultValue": "1970-01-01 00:00:00",
+                            "dataType": "datetime"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

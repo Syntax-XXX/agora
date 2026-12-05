@@ -1,0 +1,53 @@
+{
+    "jobs": {
+        "job_20261027190440_4c53a8e2": {
+            "id": "job_20261027190440_4c53a8e2",
+            "type": "event.insert",
+            "payload": {
+                "db": "system",
+                "table": "settings",
+                "payload": {
+                    "id": 1
+                }
+            },
+            "status": "queued",
+            "priority": 15,
+            "queue": "events",
+            "run_at": 1793127880,
+            "attempts": 0,
+            "max_attempts": 3,
+            "timeout": 60,
+            "locked_by": "",
+            "locked_at": 0,
+            "heartbeat_at": 0,
+            "created_at": 1793127880,
+            "updated_at": 1793127880,
+            "logs": []
+        },
+        "job_20261027190440_f9fe778c": {
+            "id": "job_20261027190440_f9fe778c",
+            "type": "event.update",
+            "payload": {
+                "db": "system",
+                "table": "settings",
+                "payload": {
+                    "where": "key",
+                    "is": "permissions_empty_means_none"
+                }
+            },
+            "status": "queued",
+            "priority": 15,
+            "queue": "events",
+            "run_at": 1793127880,
+            "attempts": 0,
+            "max_attempts": 3,
+            "timeout": 60,
+            "locked_by": "",
+            "locked_at": 0,
+            "heartbeat_at": 0,
+            "created_at": 1793127880,
+            "updated_at": 1793127880,
+            "logs": []
+        }
+    }
+}

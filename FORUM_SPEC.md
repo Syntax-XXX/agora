@@ -1,0 +1,115 @@
+# Project: "Agora" - a modern all-in-one community forum on the GBDB / GreenQL framework
+
+Goal: a complete, modern forum website where everything people usually have to assemble from many plugins
+(Discourse/XenForo/Flarum/NodeBB add-ons) is built in. PHP 8.4 + the GBDB framework that is already in this
+directory (`gbdb_framework/`, docs in `docs-gbdb/`, German). No other database, no Composer packages, no CDN:
+everything local and self-contained. UI language German (all texts in a language file, English as second language).
+
+## 0. Ground rules for the build
+
+- **Read the framework docs first** (`docs-gbdb/04`, `05`, `06`, `10`, `12`, `13`, `18`) and write
+  `docs/GBDB_CHEATSHEET.md`: the exact PHP calls this project uses (createInstance/withInstance, createDatabase,
+  createTable, insertData, getData with filter, editData, deleteData, page, fulltext, Auth::*, Route, Validate,
+  Cache) with one tested example each. Every worker spec must point to this cheat sheet - the workers have never
+  seen GBDB. Verify each example by running it with `php` before relying on it.
+- GBDB status (docs 18): simple reads are stable; complex WHERE, joins, transactions, unique indexes are
+  beta/experimental. So: keep queries simple, do filtering/joining in PHP, enforce uniqueness in PHP, keep one
+  data access layer (`app/Repo/*.php`) so storage details stay in one place.
+- Security is a feature, not an add-on: every write request has a CSRF token (the framework has none - build
+  `app/Security/Csrf.php`), every output is escaped (`e()` helper), passwords only via the framework's hashing,
+  uploads validated by content type + size + re-encoding of images (GD), rate limits on login/register/post.
+- No mail server exists here: mail is written to `storage/mail/*.eml` (a `Mailer` interface, file transport).
+  Use `verifyMail: false` for Auth registration unless the mail flow is implemented via the file transport.
+- Regenerate secrets: the copied `gbdb_framework/.config/.runtime/` contains the upstream author's key material.
+  Find out from the docs (02, 12, 15) how keys/setup token are created and create fresh ones for this install.
+- Structure:
+  ```
+  public/index.php        front controller (only web root), assets in public/assets (own CSS + small vanilla JS)
+  app/                    Controllers, Repo (data access), Services, Views (PHP templates), Security, Lang
+  storage/                uploads, mail, logs, cache (not web-accessible)
+  tests/                  automated tests (see 3.)
+  bin/                    setup.php (creates instance/tables/admin), seed.php (demo data), serve.sh
+  ```
+- Run locally: `bin/serve.sh` -> `php -S 127.0.0.1:8088 -t public public/index.php`.
+- Every milestone ends green: all tests pass, then commit (`git add -A && git commit -m "M<n>: ..."`).
+
+## 1. Features (the "whole package")
+
+### M1 Foundation
+- Front controller + router (framework `Route` or a small own router), layout template, error pages 404/403/500.
+- Config file, language files (de, en), `e()` escaping, flash messages, CSRF middleware, setup script
+  (`php bin/setup.php` creates GBDB instance `agora`, base `forum`, all tables, first admin from CLI args).
+
+### M2 Accounts
+- Register (username, email, password + confirmation, honeypot field, min. form time 3 s), login with username
+  or email, logout (POST + CSRF), "remember me", password change, password reset via token (mail to file).
+- Roles: admin, moderator, member; banned/suspended state with end date and reason.
+- Login rate limit: 5 failed attempts / 15 min per IP+account, then lock with clear message.
+
+### M3 Profiles
+- Public profile: avatar (upload, re-encoded and resized to 256 px, default identicon), display name, bio
+  (markdown), location, website, signature, join date, post count, reputation, badges, last activity.
+- Settings page: profile, password, notification preferences, theme (light/dark/system), language.
+- Member list with search and sort (newest, most posts, reputation). Online-now list (activity in last 5 min).
+
+### M4 Forum core
+- Categories with sub-forums (order, description, icon/color, per-category permissions: who may read/post).
+- Threads: title, body, tags (max 5), views, reply count, last post info, pinned, locked, solved state.
+- Posts: markdown (own safe renderer: headings, bold/italic, lists, links with rel=nofollow, code blocks,
+  quotes, images from own uploads only; NO raw HTML), quote-reply, @mentions (link + notification),
+  edit with edit history (who/when, previous versions visible to mods), soft delete (mods can restore).
+- Pagination (20 posts/page), "jump to first unread", draft autosave (localStorage + server draft).
+
+### M5 Engagement
+- Reactions on posts (like, love, haha, wow, sad, thanks - one per user per post, toggle), counts.
+- Reputation: received reactions; trust levels 0-3 (new users: max 2 links/post, no images, rate limit).
+- Mark a reply as solution (thread author or mod) -> thread shows "solved", solution pinned below first post.
+- Polls in threads (single/multiple choice, optional end date, results after vote or after end).
+- Bookmarks, watch/unwatch thread, follow category.
+- Badges (automatic: first post, 10/100 posts, first solution, 1 year member, popular post with 10 reactions).
+- Leaderboard (week / month / all time).
+
+### M6 Notifications and messages
+- In-app notifications: reply in watched thread, @mention, quote, reaction, solution, PM, moderation action.
+  Bell with unread count (polling every 30 s via small JSON endpoint), mark read / mark all read.
+- Private conversations (1:1 and group up to 10), unread state, leave conversation, block user.
+- Email digest option (written to storage/mail).
+
+### M7 Discovery
+- Full-text search over thread titles and posts (GBDB `fulltext`), filters: category, author, tag, date, solved.
+- Lists: latest, top (day/week/month/all), unread, unanswered, my threads, by tag.
+- RSS feeds (latest, per category), sitemap.xml, clean URLs (`/t/123-thread-title-slug`), OpenGraph meta tags.
+
+### M8 Moderation and admin
+- Report post/user with reason -> moderation queue (resolve / dismiss / act).
+- Mod tools: pin, lock, move, merge threads, split posts, soft delete/restore, edit, warn, suspend, ban.
+- Approval queue for trust level 0 users' first post (setting), word filter (block / replace list).
+- Audit log of every moderation and admin action.
+- Admin dashboard: stats (users, threads, posts per day - simple SVG charts), settings (forum name, logo,
+  registration open/closed, rate limits, trust level thresholds), category management, user management,
+  badge management, announcements banner.
+
+### M9 Privacy, API, polish
+- GDPR: download my data (JSON), delete my account (anonymise posts as "deleted user").
+- Read-only JSON API: `/api/v1/categories`, `/threads?category=`, `/threads/{id}`, `/users/{name}` (public data only).
+- Responsive design (mobile first), dark mode, keyboard navigation, accessible forms (labels, aria),
+  web app manifest + icons, print-friendly thread view.
+- Demo seed: `php bin/seed.php` creates 5 categories, 15 users, 60 threads, 400 posts, reactions, a poll.
+
+## 2. Non-functional requirements
+- Page render < 300 ms with the seed data on this PC (measure in tests with the PHP built-in server).
+- No PHP warnings/notices (error_reporting E_ALL, display in dev, log in prod).
+- All forms: server-side validation with field-level error messages, old input preserved.
+
+## 3. Tests (the definition of done)
+- `tests/run.sh`: starts `php -S 127.0.0.1:8099` on a fresh temporary GBDB instance, runs all tests, stops the
+  server. Tests in Python 3 standard library only (`unittest`, `urllib`, `http.cookiejar`) as HTTP end-to-end
+  tests, plus `php tests/unit/*.php` for pure PHP units (markdown renderer, CSRF, validation, slug, trust levels).
+- Each milestone adds tests for every feature it adds, including permission tests (guest/member/mod/admin),
+  CSRF rejection, XSS escaping (post containing `<script>` must render escaped), rate limits.
+- `tests/run.sh` must exit 0 at the end of every milestone.
+
+## 4. Build order
+M1 -> M2 -> M4 (basic) -> M3 -> M4 (complete) -> M5 -> M6 -> M7 -> M8 -> M9.
+After each milestone: run tests, commit, update `PROGRESS.md` (done / open / known issues).
+If time runs out: a smaller, fully working and tested forum beats a big broken one.

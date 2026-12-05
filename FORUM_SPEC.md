@@ -96,6 +96,22 @@ everything local and self-contained. UI language German (all texts in a language
   web app manifest + icons, print-friendly thread view.
 - Demo seed: `php bin/seed.php` creates 5 categories, 15 users, 60 threads, 400 posts, reactions, a poll.
 
+## 1b. Design: it must look modern (2025/2026 standard, comparable to Discourse / Flarum / Linear)
+- Own design system in `public/assets/css/`: CSS custom properties (colour tokens, spacing scale 4/8/12/16/24/32,
+  radius 8-12 px, shadows), one modern system font stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`)
+  or a locally hosted variable font, 16 px base, line-height 1.6, max content width ~1100 px.
+- Light and dark theme from the same tokens (`prefers-color-scheme` + manual toggle stored per user), WCAG AA
+  contrast in both.
+- Layout: sticky top bar (logo, search, new-thread button, notification bell with badge, avatar menu), thread
+  lists as clean cards/rows with avatar stack, category colour chip, tags, reply/view counts, relative time
+  ("vor 5 Min."); thread view with avatars, author badges/role chips, reaction bar, quote/reply buttons.
+- Inline SVG icons (own small icon set, e.g. Lucide-style paths copied into `app/Views/icons.php`), no emoji as icons.
+- Micro-interactions: hover/focus states, 150-200 ms transitions, skeleton/loading states for AJAX, toasts for
+  success/error, empty states with friendly text, `prefers-reduced-motion` respected.
+- Mobile first: works at 360 px width without horizontal scrolling, bottom-sheet style menus on phones.
+- Every page is checked in the browser (see 3.) on desktop AND mobile and rated with `devteam-browser look`;
+  target score >= 8/10, fix what the review lists.
+
 ## 2. Non-functional requirements
 - Page render < 300 ms with the seed data on this PC (measure in tests with the PHP built-in server).
 - No PHP warnings/notices (error_reporting E_ALL, display in dev, log in prod).
@@ -107,6 +123,11 @@ everything local and self-contained. UI language German (all texts in a language
   tests, plus `php tests/unit/*.php` for pure PHP units (markdown renderer, CSRF, validation, slug, trust levels).
 - Each milestone adds tests for every feature it adds, including permission tests (guest/member/mod/admin),
   CSRF rejection, XSS escaping (post containing `<script>` must render escaped), rate limits.
+- Browser tests with the installed tool `devteam-browser` (headless Chromium, see `devteam-browser --help`):
+  `tests/browser/*.json` click-through flows (register -> login -> create thread -> reply -> react -> logout,
+  moderation flow, PM flow) run by `tests/run.sh` via `devteam-browser run --base http://127.0.0.1:8099 FILE`,
+  plus `devteam-browser crawl http://127.0.0.1:8099/ --max 80` with zero problems (no JS errors, no 404/500,
+  no PHP warnings, no overflow, no POST form without CSRF token).
 - `tests/run.sh` must exit 0 at the end of every milestone.
 
 ## 4. Build order

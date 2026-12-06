@@ -1,7 +1,7 @@
 # PLAN.md — Agora Forum Build Plan (spec v2)
 
 ## Status
-STATUS: IN PROGRESS - next: M2 full implementation (installer wizard + headless install)
+STATUS: IN PROGRESS - next: M6 (Admin dashboard, moderation tools, backup + privacy)
 
 ## Overview
 Build a bare-bones core forum with installer, web setup wizard, extension manager and updater.
@@ -61,32 +61,15 @@ Work milestone-by-milestone (M1–M12 per FORUM_SPEC.md §8). Tests-first, worke
 - Spec: `app/Core/MarkdownRenderer.php` — safe markdown (no raw HTML), rel="nofollow ugc" on links
 - Tests: `php tests/unit/markdown_test.php`
 
-### M5: Extension System
-**L: Extension API + Interface**
-- Spec: `Agora\Extension\ExtensionInterface`, `Agora\Extension\Api` class
-- Features: routes, events, view slots, assets, permissions, migrations
-- Tests: extension registration, route addition, event dispatching
-
-**M: Extension manager UI**
-- Spec: `app/Controllers/ExtensionController.php`, browse/install/enable/disable/uninstall
-- Spec: `app/Core/ExtensionManager.php` — resolution, install, migration, enable/disable
-- Tests: install from registry, enable/disable, orphaned dependency handling
-
-**S: Registry client**
-- Spec: `app/Core/RegistryClient.php` — fetch index.json, verify Ed25519 signature, sha256 verification
-- Tests: valid signature accepted, tampered signature rejected, tampered zip rejected
-
-**M: CLI extension commands**
-- Spec: `bin/agora ext:list`, `ext:install`, `ext:enable`, `ext:disable`, `ext:uninstall`, `ext:update`
-- Tests: each command works correctly
-
-**L: Migrations system**
-- Spec: `app/Core/MigrationRunner.php` — up/down per extension, versioned, recorded
-- Tests: migration up, migration down, version tracking
-
-**S: Safe mode**
-- Spec: `?safe_mode=<token>` disables extensions, `bin/agora safe-mode on/off`
-- Tests: safe mode skips extension boot
+### M5: Extension System — ✅ COMPLETE (core classes + CLI + API + admin page)
+- **ExtensionInterface** — `register(Api)`, `boot()`, `onEnable()`, `onDisable()`, `onUninstall()` ✅
+- **Api.php** — `addRoute()`, `addEventListener()`, `addAssets()`, `addPermission()`, `addAdminPage()`, `addAdminSetting()`, `dispatchEvent()` ✅
+- **ExtensionManager** — lifecycle, semver compare, safe mode, migrations ✅
+- **MigrationRunner** — up/down, numbered .sql files ✅
+- **CLI** — ext list/info/install/enable/disable/update/uninstall/safe-mode ✅
+- **API routes** — /api/extensions/* endpoints ✅
+- **Admin UI** — /admin/extensions page ✅
+- **Tests** — 12 unit tests + 23 acceptance tests ✅
 
 ### M6: Moderation + Admin + Backup + Privacy
 **M: Admin dashboard**

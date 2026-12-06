@@ -171,10 +171,7 @@ if (AuthManager::is_authenticated()) {
 
           <div class="auth-oidc">
             <?php
-            $oidcFile = __DIR__ . '/../../storage/app.config.json';
-            $oidcConfig = [];
-            if (file_exists($oidcFile)) { $oidcConfig = json_decode(file_get_contents($oidcFile), true) ?: []; }
-            $providers = $oidcConfig['oidc_providers'] ?? [];
+            $providers = $oidcProviders ?? [];
             if (!empty($providers)):
             ?>
               <?php foreach ($providers as $provider): ?>
@@ -184,7 +181,7 @@ if (AuthManager::is_authenticated()) {
                   <?php else: ?>
                     <svg class="oidc-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
                   <?php endif; ?>
-                  <span><?= e($provider['name'] ?? '') ?></span>
+                  <span><?= e($provider['name'] ?? ('Sign in with ' . ($provider['slug'] ?? ''))) ?></span>
                 </a>
               <?php endforeach; ?>
             <?php else: ?>

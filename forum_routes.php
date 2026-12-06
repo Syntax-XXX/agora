@@ -935,6 +935,12 @@ Router::get('/admin/threads', function () {
     } catch (\Exception $e) {
         $threads = [];
     }
+    $categories = [];
+    try {
+        $categories = $db->select('categories');
+    } catch (\Throwable $e) {
+        $categories = [];
+    }
 
     include __DIR__ . '/app/Views/admin_threads.page.php';
 });
@@ -947,6 +953,15 @@ Router::get('/admin/logs', function () {
     $lang = file_exists($langFile) ? require $langFile : [];
     $viewSlots = [];
 
+    $logs = [];
+    $logFile = __DIR__ . '/storage/logs/app.log';
+    if (is_readable($logFile)) {
+        foreach (array_slice(file($logFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [], -200) as $line) {
+            $logs[] = ['timestamp' => '', 'level' => 'info', 'channel' => 'app', 'message' => $line, 'context' => ''];
+        }
+        $logs = array_reverse($logs);
+    }
+
     include __DIR__ . '/app/Views/admin_logs.page.php';
 });
 
@@ -958,6 +973,7 @@ Router::get('/admin/backups', function () {
     $lang = file_exists($langFile) ? require $langFile : [];
     $viewSlots = [];
 
+    require_once __DIR__ . '/app/Services/BackupService.php';
     include __DIR__ . '/app/Views/admin_backups.page.php';
 });
 

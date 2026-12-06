@@ -77,3 +77,17 @@ PROGRESS.md says "STATUS: COMPLETE - all milestones M1-M11 done" - that is not t
     signature, flavor install, tamper refusal, real OIDC login against a mock provider with 7 attack cases).
     Current result 4/26. It is now part of the
     round gate. Never edit tests/acceptance/*.py.
+
+## Supervisor visual review 14:20 (screenshots desktop 1440 + mobile 390 of a populated forum)
+25. Design does not meet section 6 / new DESIGN.md (read it): Tailwind default blue (#2563eb) buttons, generic look.
+    Concrete bugs seen:
+    - Thread page is almost unstyled: author shows as "member" with avatar "U" instead of the real user (anna);
+      raw list bullets; post header/actions missing; breadcrumb + title cramped; raw datetime "2026-12-06 13:14:40";
+      "Login to reply" box in cyan alert style.
+    - Forum name differs between pages ("Agora Test" on home, "Agora Forum" on the thread page and admin).
+    - Home sidebar: categories with default list bullets and large filled pills; "Latest: No new threads yet"
+      while a thread exists; thread row is a big card instead of a dense list row; no category shown on the row.
+    - Mobile header overflows (nav + buttons cut off at 390 px) - needs the mobile pattern from DESIGN.md 4.
+    - /admin dashboard: sidebar stretches over the full width, no content area, unstyled Logout button.
+    - Footer "Powered by · v1.0.0" has an empty product name.
+    Fix these in M13 (after acceptance part 3 is green). Product roadmap: FORUM_SPEC.md section 10.

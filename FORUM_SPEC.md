@@ -370,3 +370,89 @@ The two repositories are published to GitHub only after they pass review: `agora
 `agora-extensions` (GitHub Pages registry). The team prepares everything (Pages workflow, README, LICENSE, release
 script `bin/release.sh`) but never pushes anywhere. Until then the registry URL is configurable and the tests use
 the local test registry.
+
+---
+
+## 10. Product goals v3 (added 2026-12-06 by the supervisor, after the core forum passed)
+
+The owner wants Agora to become a forum people actually choose: very user-friendly, everything important
+manageable in the browser, deeply customisable, extensible by others, and visually distinctive (DESIGN.md).
+Research basis (2025/26): admins of Discourse/Flarum/XenForo praise trust levels, search, uploads, tags, SSO,
+digests and easy theming; they complain about hard upgrades, theme components that need developers, outdated
+docs, and "lackluster" default design that underserves non-technical admins. Flarum's most downloaded extensions
+are tags and file uploads. Digest emails and a clear first action for new members are the best-evidenced
+engagement drivers; gamification helps some communities but is optional.
+
+### 10.1 Rule: no config files after install
+Everything an owner needs is in the admin UI (desktop and mobile). CLI stays for automation, never required.
+- **A1 Appearance / Theme customizer** with live preview (iframe, changes applied instantly, "Publish" to save,
+  "Reset"): forum name, tagline, logo (light + dark), favicon, social preview image, header banner image,
+  page background image (optional), accent and highlight colour (with AA contrast warning), font pairing (bundled
+  choices), corner radius, density (comfortable/compact), default light/dark/auto, homepage layout (latest list,
+  categories, both), sidebar on/off, navigation menu editor (add/reorder links), footer text and links, custom CSS
+  (advanced, with validation). Theme switcher with previews; import/export theme zip.
+- **A2 Categories**: create, edit, delete (with move-threads), drag-and-drop order, subcategories, colour, icon,
+  banner image, description, per-group permissions (see / start threads / reply), private categories.
+- **A3 Users and groups**: search/filter/sort, profile edit, suspend (duration + reason, user is told), ban,
+  delete (keep or anonymise posts), groups with name/colour/badge, permission matrix (group x permission),
+  invite links (single/multi use, expiry), CSV export.
+- **A4 Registration and safety**: mode (open / approval / invite / closed), email verification, registration
+  question, honeypot, word filter, link limits for new users, first-post approval queue, rate limits.
+- **A5 Email**: SMTP/sendmail settings with "send test mail", editable templates (subject/body with variables),
+  digest schedule.
+- **A6 Moderation**: reports (flag post with reason) queue, approval queue, actions (approve, hide, delete, warn,
+  suspend), lock/pin/move/merge/split threads, audit log of every staff action.
+- **A7 Extensions**: browse the registry with cards and screenshots, install/update/enable/disable/uninstall,
+  generated settings forms; "Setup assistant" re-run. **A8 Updates**: core update banner + one click.
+  **A9 Backups**: create, download, restore (with confirmation), schedule. **A10 Legal pages** editor.
+- **A11 Dashboard**: onboarding checklist for new owners (set logo, create categories, write rules, configure
+  mail, invite first members), stats (new members, posts, active members 7/30 days, charts as inline SVG),
+  health checks (PHP, disk, cron last run, mail, updates).
+
+### 10.2 Member features (core unless marked [ext])
+- Image uploads and attachments: drag-and-drop/paste, progress, server-side resize + EXIF strip, WebP variants,
+  size/type limits and per-group quotas set in A4, lightbox. Avatar upload with crop, profile cover image.
+- Composer as in DESIGN.md 4 (toolbar, preview, autosave drafts, @mentions [ext mentions], emoji picker with
+  unicode emoji, quote-selected-text reply).
+- Edit own posts with edit history ("bearbeitet" + diff for staff), delete own post, report post.
+- Notifications centre (replies, mentions, quotes, reactions, moderation), per-type settings (web/email/off),
+  watch/track/mute thread and category, daily/weekly digest [ext notifications-plus], unsubscribe links.
+- New-member onboarding: welcome screen after registration ("Stell dich vor" thread CTA, pick interesting
+  categories), "new member" marker on first posts, tips.
+- "N new replies - show" banner in open threads and live notification count via Server-Sent Events (fallback:
+  polling every 60 s).
+- Keyboard shortcuts (j/k, r reply, / search, ? help), dark mode toggle, PWA [ext pwa], RSS [ext seo-feeds].
+- Optional later [ext]: real-time chat channels with "promote to thread", events/calendar, Q&A voting.
+
+### 10.3 Theme SDK
+- A theme is a package of type `theme` with `theme.json`: id, name, version, author, license, screenshots,
+  `extends` (parent theme, inheritance like XenForo style properties), `tokens` (light + dark colour sets, fonts,
+  radius, density, shadows), `images` (named slots: logo, logo_dark, favicon, banner, background, empty-state
+  illustrations, category images, with defaults), `settings` schema (types: color, image, font, select, toggle,
+  text, range) that the customizer renders automatically, `templates` (overrides of named view slots only),
+  `assets` (css/js), `fonts` (bundled woff2).
+- `bin/agora make:theme vendor/name [--extends agora/default]` scaffolds a working theme with a screenshot
+  placeholder and README; `bin/agora theme:validate` (schema, contrast, missing assets); `bin/agora theme:pack`.
+- Customizer changes are stored as a "child customisation" of the active theme, exportable as a theme zip, so an
+  admin can turn their tweaks into a shareable theme without code.
+- `docs/THEMES.md`: tutorial "your first theme in 15 minutes" with screenshots, token reference, slot reference.
+- Official themes in the extensions repo must use the SDK (no hacks) and each ships real screenshots.
+
+### 10.4 Extension SDK
+- `bin/agora make:extension vendor/name` scaffolds extension.json, bootstrap class, a route + view, a migration,
+  lang files, a settings field and a real test. `bin/agora ext:pack` builds the zip, `bin/agora ext:validate`.
+- Dev mode (`AGORA_DEV=1`): no caches, readable error page with stack trace for admins, hook/event inspector.
+- `docs/EXTENSIONS.md`: tutorial "build your first extension in 10 minutes", full API reference (events, slots,
+  permissions, settings, migrations, CLI, API endpoints) generated from code (`bin/agora docs:hooks`), UI component
+  reference (DESIGN.md components), publishing guide (PR to agora-extensions, CI builds and signs).
+- `examples/hello-world` extension that uses every major API point and is covered by tests.
+
+### 10.5 Milestones v3 (after the platform acceptance test part 3 passes)
+- **M13 Design overhaul**: implement DESIGN.md everywhere (core pages, wizard, admin, error pages), light + dark,
+  desktop + mobile; screenshots of every page checked by the team, then by the supervisor.
+- **M14 Admin in the browser**: A1-A11 (A1 customizer can start with tokens + images + layout).
+- **M15 Uploads, composer, notifications, onboarding** (10.2).
+- **M16 Theme SDK** (10.3) incl. the three official themes rebuilt on it. **M17 Extension SDK** (10.4).
+- **M18** Real implementations (no stubs) of the official extensions, priority 1 first, each with tests.
+The supervisor adds acceptance test part 4 (everything in 10.1 done through the web UI only, no CLI) and a
+visual review per milestone.

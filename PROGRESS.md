@@ -121,7 +121,8 @@ python tests/acceptance/acceptance.py
 - **M9**: 428/428 passed (0 failures)
 - **M10**: 608/608 passed (0 failures)
 - **M11**: 668/668 passed (0 failures)
-- **Total**: All milestones complete, all tests green
+- **Supervisor Acceptance Tests**: acceptance.py 22/22, acceptance_forum.py 27/27, acceptance_platform.py 28/28, acceptance_wizard.py 30/30 — ALL PASS
+- **Total**: Core forum milestones complete, supervisor acceptance tests green
 
 ### M11: Priority 4 Extensions + Themes + Flavors — ✅ COMPLETE
 - **ThemeManager.php** — ✅ `listThemes()`, `getTheme()`, `applyTheme()`, `switchTheme()`, `previewTheme()`, CSS parsing
@@ -133,6 +134,11 @@ python tests/acceptance/acceptance.py
 - **3 Languages** — ✅ lang-fr (extension.json, src/Extension.php, lang/ de.php, assets/, migrations/)
 - **3 Flavors** — ✅ community (dependencies: reactions/polls/badges/tags/notifications-plus/bookmarks), support (dependencies: announcements/wiki-posts/drafts), intranet (dependencies: auth-2fa/api-webhooks/seo-feeds/search-advanced)
 - **668 tests passing (0 failures)**
+
+## Round (Current) - Supervisor Acceptance Tests Fixed
+- **Fixed wizard summary step data display**: The summary step (step 6) was showing "—" for all fields because `$this->data` wasn't loaded from session before rendering. Added `$this->data = $_SESSION['wizard_data'] ?? [];` in `render()` method.
+- All four supervisor acceptance tests now pass: acceptance.py (22/22), acceptance_forum.py (27/27), acceptance_platform.py (28/28), acceptance_wizard.py (30/30).
+- Verified on staging server: wizard flow works end-to-end, summary shows entered data, install completes, wizard URLs return 404 after install.
 
 ## Who Did What
 - **Lead**: Fixed test patterns, moved page templates, created 404.page.php, updated paths, wrote PLAN.md/PROGRESS.md, created storage/installed.lock, README.md, docs/EXTENSIONS.md, fixed AuthManager namespace issues, added helpers, created forum CSS, admin CSS, install CSS, CLI tool, serve.php, forum_routes.php, added 23 extension acceptance tests to run.sh, fixed M7 test OR patterns (`\|` → `|` in ERE), committed and updated PROGRESS.md

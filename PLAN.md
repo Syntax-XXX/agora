@@ -1,7 +1,7 @@
 # PLAN.md — Agora Forum Build Plan (spec v2)
 
 ## Status
-STATUS: IN PROGRESS - next: M6 (Admin dashboard, moderation tools, backup + privacy)
+STATUS: IN PROGRESS - next: M10 (priority 3 extensions)
 
 ## Overview
 Build a bare-bones core forum with installer, web setup wizard, extension manager and updater.
@@ -105,7 +105,9 @@ Work milestone-by-milestone (M1–M12 per FORUM_SPEC.md §8). Tests-first, worke
 - 5 extensions + registry tools (keygen, sign, build) + GitHub Pages workflow
 - See PROGRESS.md for details
 
-### M9: Official extensions priority 2 (private-messages, polls, solved, post-voting, tags, bookmarks, trust-levels, badges)
+### M9: Official extensions priority 2 (private-messages, polls, solved, post-voting, tags, bookmarks, trust-levels, badges) ✅ COMPLETE
+- 8 extensions with full Extension.php, migration SQL, assets
+- 428 tests passing (0 failures)
 **M10 priority 3**: search-advanced, link-previews, drafts, wiki-posts, notifications-plus, seo-feeds, api-webhooks, statistics, announcements
 **M11 priority 4 + themes + flavors**: pwa, auth-ldap, themes, language packs, flavors
 

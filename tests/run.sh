@@ -415,6 +415,76 @@ done
 check_file "../agora-extensions/.github/workflows/pages.yml" "GitHub Pages workflow exists"
 
 # ============================================================
+# M9: Official Extensions priority 2 — private-messages, polls, solved, post-voting, tags, bookmarks, trust-levels, badges
+# ============================================================
+echo ""
+echo "--- M9: Official Extensions Priority 2 ---"
+
+M9_EXT="private-messages polls solved post-voting tags bookmarks trust-levels badges"
+
+for ext in $M9_EXT; do
+    # extension.json exists
+    check_file "../agora-extensions/extensions/agora/$ext/extension.json" "$ext extension.json exists"
+
+    # Correct ID in manifest
+    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"id\".*\"agora/$ext\"" "$ext has correct ID"
+
+    # Type is extension
+    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"type\".*\"extension\"" "$ext type is extension"
+
+    # Has version
+    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"version\"" "$ext has version"
+
+    # Bootstrap file referenced
+    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "src/Extension.php" "$ext has bootstrap"
+
+    # src/Extension.php exists
+    check_file "../agora-extensions/extensions/agora/$ext/src/Extension.php" "$ext bootstrap exists"
+
+    # Correct namespace (hyphens -> underscores in namespace)
+    NS=$(echo "$ext" | tr '-' '_')
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" "namespace Agora\\\\${NS}\\\\Extension" "$ext has correct namespace"
+
+    # Implements ExtensionInterface
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'implements ExtensionInterface' "$ext implements ExtensionInterface"
+
+    # Has register method
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function register' "$ext has register method"
+
+    # Has onEnable method
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
+
+    # Has onDisable method
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
+
+    # Has onUninstall method
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onUninstall' "$ext has onUninstall"
+
+    # Registers routes (addRoute)
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
+
+    # Registers events (addEvent)
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addEvent' "$ext registers events"
+
+    # Registers permissions (addPermission)
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
+
+    # Registers assets (addAssets)
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addAssets' "$ext registers assets"
+
+    # Has migrations directory
+    check_file "../agora-extensions/extensions/agora/$ext/migrations" "$ext migrations directory exists"
+
+    # Has migration SQL file
+    if grep -rq "CREATE TABLE" "../agora-extensions/extensions/agora/$ext/migrations/"; then
+        echo "  PASS: $ext has migration SQL"
+    else
+        echo "  FAIL: $ext has migration SQL"
+        FAILS=$((FAILS + 1))
+    fi
+done
+
+# ============================================================
 # Acceptance Tests — Real HTTP flow (spec v2, section 7)
 # ============================================================
 echo ""
@@ -437,6 +507,113 @@ fi
 # Summary
 echo ""
 echo "--- M8 Result: $(( PASS + FAIL )) tests ---"
+
+# ============================================================
+# M9: Official Extensions (priority 2) — private-messages, polls, solved, post-voting, tags, bookmarks, trust-levels, badges
+# ============================================================
+echo ""
+echo "--- M9: Official Extensions (Priority 2) ---"
+
+# Private Messages
+check_file "../agora-extensions/extensions/agora/private-messages/extension.json" "private-messages extension.json exists"
+check_file "../agora-extensions/extensions/agora/private-messages/src/Extension.php" "private-messages bootstrap exists"
+check_file "../agora-extensions/extensions/agora/private-messages/migrations" "private-messages migrations directory exists"
+check_grep "../agora-extensions/extensions/agora/private-messages/extension.json" '"id".*"agora/private-messages"' "private-messages ID correct"
+check_grep "../agora-extensions/extensions/agora/private-messages/src/Extension.php" 'private_messages|pm|conversations' "private-messages implements conversations"
+check_grep "../agora-extensions/extensions/agora/private-messages/src/Extension.php" 'block|Block' "private-messages has block user"
+check_grep "../agora-extensions/extensions/agora/private-messages/src/Extension.php" 'unread|Unread' "private-messages tracks unread"
+check_grep "../agora-extensions/extensions/agora/private-messages/src/Extension.php" 'function register' "private-messages has register method"
+check_grep "../agora-extensions/extensions/agora/private-messages/src/Extension.php" 'implements ExtensionInterface' "private-messages implements ExtensionInterface"
+
+# Polls
+check_file "../agora-extensions/extensions/agora/polls/extension.json" "polls extension.json exists"
+check_file "../agora-extensions/extensions/agora/polls/src/Extension.php" "polls bootstrap exists"
+check_file "../agora-extensions/extensions/agora/polls/migrations" "polls migrations directory exists"
+check_grep "../agora-extensions/extensions/agora/polls/extension.json" '"id".*"agora/polls"' "polls ID correct"
+check_grep "../agora-extensions/extensions/agora/polls/src/Extension.php" 'poll|Poll' "polls implements polls"
+check_grep "../agora-extensions/extensions/agora/polls/src/Extension.php" 'multiple|choice|end.?date' "polls has multiple choice/end date"
+check_grep "../agora-extensions/extensions/agora/polls/src/Extension.php" 'function register' "polls has register method"
+check_grep "../agora-extensions/extensions/agora/polls/src/Extension.php" 'implements ExtensionInterface' "polls implements ExtensionInterface"
+
+# Solved
+check_file "../agora-extensions/extensions/agora/solved/extension.json" "solved extension.json exists"
+check_file "../agora-extensions/extensions/agora/solved/src/Extension.php" "solved bootstrap exists"
+check_file "../agora-extensions/extensions/agora/solved/migrations" "solved migrations directory exists"
+check_grep "../agora-extensions/extensions/agora/solved/extension.json" '"id".*"agora/solved"' "solved ID correct"
+check_grep "../agora-extensions/extensions/agora/solved/src/Extension.php" 'solved|solution|Solution' "solved implements solutions"
+check_grep "../agora-extensions/extensions/agora/solved/src/Extension.php" 'mark|unmark' "solved has mark/unmark"
+check_grep "../agora-extensions/extensions/agora/solved/src/Extension.php" 'function register' "solved has register method"
+check_grep "../agora-extensions/extensions/agora/solved/src/Extension.php" 'implements ExtensionInterface' "solved implements ExtensionInterface"
+
+# Post Voting
+check_file "../agora-extensions/extensions/agora/post-voting/extension.json" "post-voting extension.json exists"
+check_file "../agora-extensions/extensions/agora/post-voting/src/Extension.php" "post-voting bootstrap exists"
+check_file "../agora-extensions/extensions/agora/post-voting/migrations" "post-voting migrations directory exists"
+check_grep "../agora-extensions/extensions/agora/post-voting/extension.json" '"id".*"agora/post-voting"' "post-voting ID correct"
+check_grep "../agora-extensions/extensions/agora/post-voting/src/Extension.php" 'vote|Vote|upvote|downvote' "post-voting implements voting"
+check_grep "../agora-extensions/extensions/agora/post-voting/src/Extension.php" 'upvote|up_vote|UpVote' "post-voting has upvote"
+check_grep "../agora-extensions/extensions/agora/post-voting/src/Extension.php" 'sort.*vote|vote.*sort' "post-voting supports sort by votes"
+check_grep "../agora-extensions/extensions/agora/post-voting/src/Extension.php" 'function register' "post-voting has register method"
+check_grep "../agora-extensions/extensions/agora/post-voting/src/Extension.php" 'implements ExtensionInterface' "post-voting implements ExtensionInterface"
+
+# Tags
+check_file "../agora-extensions/extensions/agora/tags/extension.json" "tags extension.json exists"
+check_file "../agora-extensions/extensions/agora/tags/src/Extension.php" "tags bootstrap exists"
+check_file "../agora-extensions/extensions/agora/tags/migrations" "tags migrations directory exists"
+check_grep "../agora-extensions/extensions/agora/tags/extension.json" '"id".*"agora/tags"' "tags ID correct"
+check_grep "../agora-extensions/extensions/agora/tags/src/Extension.php" 'tag|Tag' "tags implements tags"
+check_grep "../agora-extensions/extensions/agora/tags/src/Extension.php" 'max.*5|tag.*count' "tags has max 5 per thread"
+check_grep "../agora-extensions/extensions/agora/tags/src/Extension.php" 'function register' "tags has register method"
+check_grep "../agora-extensions/extensions/agora/tags/src/Extension.php" 'implements ExtensionInterface' "tags implements ExtensionInterface"
+
+# Bookmarks
+check_file "../agora-extensions/extensions/agora/bookmarks/extension.json" "bookmarks extension.json exists"
+check_file "../agora-extensions/extensions/agora/bookmarks/src/Extension.php" "bookmarks bootstrap exists"
+check_file "../agora-extensions/extensions/agora/bookmarks/migrations" "bookmarks migrations directory exists"
+check_grep "../agora-extensions/extensions/agora/bookmarks/extension.json" '"id".*"agora/bookmarks"' "bookmarks ID correct"
+check_grep "../agora-extensions/extensions/agora/bookmarks/src/Extension.php" 'bookmark|Bookmark|watch|Watch|follow|Follow' "bookmarks implements bookmarks/watch/follow"
+check_grep "../agora-extensions/extensions/agora/bookmarks/src/Extension.php" 'notification' "bookmarks has notifications"
+check_grep "../agora-extensions/extensions/agora/bookmarks/src/Extension.php" 'function register' "bookmarks has register method"
+check_grep "../agora-extensions/extensions/agora/bookmarks/src/Extension.php" 'implements ExtensionInterface' "bookmarks implements ExtensionInterface"
+
+# Trust Levels
+check_file "../agora-extensions/extensions/agora/trust-levels/extension.json" "trust-levels extension.json exists"
+check_file "../agora-extensions/extensions/agora/trust-levels/src/Extension.php" "trust-levels bootstrap exists"
+check_file "../agora-extensions/extensions/agora/trust-levels/migrations" "trust-levels migrations directory exists"
+check_grep "../agora-extensions/extensions/agora/trust-levels/extension.json" '"id".*"agora/trust-levels"' "trust-levels ID correct"
+check_grep "../agora-extensions/extensions/agora/trust-levels/src/Extension.php" 'trust.?level|reputation|Reputation' "trust-levels implements reputation"
+check_grep "../agora-extensions/extensions/agora/trust-levels/src/Extension.php" 'threshold|Threshold' "trust-levels has thresholds"
+check_grep "../agora-extensions/extensions/agora/trust-levels/src/Extension.php" 'function register' "trust-levels has register method"
+check_grep "../agora-extensions/extensions/agora/trust-levels/src/Extension.php" 'implements ExtensionInterface' "trust-levels implements ExtensionInterface"
+
+# Badges
+check_file "../agora-extensions/extensions/agora/badges/extension.json" "badges extension.json exists"
+check_file "../agora-extensions/extensions/agora/badges/src/Extension.php" "badges bootstrap exists"
+check_file "../agora-extensions/extensions/agora/badges/migrations" "badges migrations directory exists"
+check_grep "../agora-extensions/extensions/agora/badges/extension.json" '"id".*"agora/badges"' "badges ID correct"
+check_grep "../agora-extensions/extensions/agora/badges/src/Extension.php" 'badge|Badge|leaderboard|Leaderboard' "badges implements badges/leaderboard"
+check_grep "../agora-extensions/extensions/agora/badges/src/Extension.php" 'first.?post|popular|veteran|regular' "badges has predefined badges"
+check_grep "../agora-extensions/extensions/agora/badges/src/Extension.php" 'function register' "badges has register method"
+check_grep "../agora-extensions/extensions/agora/badges/src/Extension.php" 'implements ExtensionInterface' "badges implements ExtensionInterface"
+
+# All 8 M9 extensions register in Api::register
+for ext in private-messages polls solved post-voting tags bookmarks trust-levels badges; do
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addEvent' "$ext registers events"
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
+done
+
+# Assets directories
+for ext in private-messages polls solved post-voting tags bookmarks trust-levels badges; do
+    check_file "../agora-extensions/extensions/agora/$ext/assets/css" "$ext CSS assets exist"
+    check_file "../agora-extensions/extensions/agora/$ext/assets/js" "$ext JS assets exist"
+done
+
+# Summary
+echo ""
+echo "--- M9 Result: $(( PASS + FAIL )) tests ---"
 
 # ============================================================
 # Summary

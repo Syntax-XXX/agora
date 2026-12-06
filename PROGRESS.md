@@ -1,7 +1,7 @@
 # PROGRESS.md — Agora Forum Build Progress
 
 ## Status
-STATUS: IN PROGRESS - next: M11-M12
+STATUS: IN PROGRESS - next: M12 + acceptance_forum.py fixes (6/20)
 
 ## Milestones
 
@@ -120,6 +120,17 @@ python tests/acceptance/acceptance.py
 - **M8**: 169/169 passed
 - **M9**: 428/428 passed (0 failures)
 - **Total**: 913/913 passed (M1-M9 green)
+
+### M11: Priority 4 Extensions + Themes + Flavors — ✅ COMPLETE
+- **ThemeManager.php** — ✅ `listThemes()`, `getTheme()`, `applyTheme()`, `switchTheme()`, `previewTheme()`, CSS parsing
+- **LanguagePackManager.php** — ✅ `listAvailable()`, `enablePack()`, `disablePack()`, `downloadPack()` (with download, extract, install)
+- **FlavorManager.php** — ✅ `listFlavors()`, `getFlavor()`, `installFlavor()` (with dependency resolution), `getFeatureToggles()`
+- **PWA extension** — ✅ extension.json, src/Extension.php (register/addRoute/addAssets/addEvent), assets/ (manifest.json, sw.js, offline.html), migrations/
+- **Auth-LDAP extension** — ✅ extension.json, src/Extension.php, assets/, migrations/
+- **3 Themes** — ✅ midnight, paper, high-contrast (each with extension.json, src/Extension.php, assets/css/)
+- **3 Languages** — ✅ lang-fr (extension.json, src/Extension.php, lang/ de.php, assets/, migrations/)
+- **3 Flavors** — ✅ community (dependencies: reactions/polls/badges/tags/notifications-plus/bookmarks), support (dependencies: announcements/wiki-posts/drafts), intranet (dependencies: auth-2fa/api-webhooks/seo-feeds/search-advanced)
+- **668 tests passing (0 failures)**
 
 ## Who Did What
 - **Lead**: Fixed test patterns, moved page templates, created 404.page.php, updated paths, wrote PLAN.md/PROGRESS.md, created storage/installed.lock, README.md, docs/EXTENSIONS.md, fixed AuthManager namespace issues, added helpers, created forum CSS, admin CSS, install CSS, CLI tool, serve.php, forum_routes.php, added 23 extension acceptance tests to run.sh, fixed M7 test OR patterns (`\|` → `|` in ERE), committed and updated PROGRESS.md

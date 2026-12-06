@@ -157,38 +157,8 @@ if (file_exists($categoriesFile)) {
 }
 
 ?>
-<!DOCTYPE html>
-<html lang="de" data-theme="<?= e($theme) ?>">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>
-        <?= $isReply ? 'Reply — ' : 'New Thread — ' ?>
-        <?= e($lang['forum_name'] ?? 'Agora') ?>
-    </title>
-    <link rel="stylesheet" href="/assets/css/agora_design.css">
-    <link rel="stylesheet" href="/assets/css/forum.css">
-    <script src="/assets/js/forum_interactions.js" defer></script>
-</head>
-<body>
-
-    <?php /* helpers.php already included above */ ?>
-
-    <!-- Navigation -->
-    <nav class="forum-nav">
-        <div class="forum-nav-inner">
-            <a href="/" class="nav-brand"><?= e($lang['forum_name'] ?? 'Agora') ?></a>
-            <div class="nav-links">
-                <a href="/" class="nav-link"><?= e($lang['nav_home'] ?? 'Home') ?></a>
-                <a href="/threads" class="nav-link"><?= e($lang['nav_threads'] ?? 'Threads') ?></a>
-            </div>
-            <div class="nav-user">
-                <span class="nav-username"><?= e($user->username ?? 'Unknown') ?></span>
-                <a href="/logout" class="nav-logout"><?= e($lang['nav_logout'] ?? 'Logout') ?></a>
-            </div>
-        </div>
-    </nav>
-
+<?php $pageTitle = $isReply ? 'Reply' : 'New thread'; require __DIR__ . "/_chrome_top.php"; ?>
+<div class="forum-layout"><main class="forum-main page-narrow" id="main">
     <!-- Main content -->
     <div class="forum-container">
         <div class="thread-container" data-thread-id="<?= $threadId ?>">
@@ -285,18 +255,5 @@ if (file_exists($categoriesFile)) {
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="forum-footer">
-        <div class="forum-footer-inner">
-            <p>
-                <?= e($lang['footer_powered'] ?? 'Powered by ') ?>
-                <a href="https://github.com/your-org/agora-forum">Agora Forum</a>
-            </p>
-            <p class="footer-copyright">
-                <?= e(sprintf($lang['footer_copyright'] ?? '© %s %s', 'Agora Forum', date('Y'))) ?>
-            </p>
-        </div>
-    </footer>
-
-</body>
-</html>
+</main></div>
+<?php require __DIR__ . "/_chrome_bottom.php"; ?>

@@ -1,4 +1,4 @@
-# PROGRESS.md — Agora Forum Build Progress
+STATUS: IN PROGRESS - next: M13 remaining (500/403 pages, dark/mobile screenshot pass), then M14 admin-in-browser
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

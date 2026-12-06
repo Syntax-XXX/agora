@@ -44,6 +44,20 @@ class Appearance
         if (preg_match('/<\s*\/?\s*(style|script)|@import|expression\s*\(|javascript:|behaviou?r\s*:|-moz-binding|url\s*\(\s*[\'"]?\s*(https?:|\/\/|data:text|javascript)/i', $css)) {
             return 'Custom CSS may not contain @import, external url(), scripts or HTML.';
         }
+        if (strpos($css, '\\') !== false || strpos($css, '/*') !== false || strpos($css, '*/') !== false) {
+            return 'Custom CSS may not contain backslash escapes or comments.';
+        }
+        if (preg_match('/image-set\s*\(|(?<![a-z-])(image|cross-fade|element|src)\s*\(|@import|@namespace|:\/\//i', $css)) {
+            return 'Custom CSS may not contain @import, image-set() or external references.';
+        }
+        if (preg_match_all('/url\s*\(\s*([^)]*)\)/i', $css, $m)) {
+            foreach ($m[1] as $u) {
+                $u = trim($u, " \t\r\n'\"");
+                if (!preg_match('#^/(media|assets)/[A-Za-z0-9._/-]*$#', $u) || strpos($u, '..') !== false) {
+                    return 'Custom CSS url() may only point to /media/ or /assets/.';
+                }
+            }
+        }
         if (substr_count($css, '{') !== substr_count($css, '}')) { return 'Custom CSS has unbalanced braces.'; }
         return null;
     }

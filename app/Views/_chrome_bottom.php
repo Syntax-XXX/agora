@@ -1,4 +1,4 @@
-<?php /* Shared page chrome (mobile tabs, footer, scripts). Expects $lang, $forumName, $unreadCount. */ use Agora\Core\Auth\AuthManager; ?>
+<?php /* Shared page chrome (mobile tabs, footer, scripts). Expects $lang, $forumName, $unreadCount. */ use Moothold\Core\Auth\AuthManager; ?>
     <!-- ===== Mobile Bottom Tab Bar ===== -->
     <nav class="forum-mobile-tabs" aria-label="Mobile navigation">
       <a href="/threads" class="forum-mobile-tab<?= (strpos($_SERVER['REQUEST_URI'], '/threads') === 0 || $_SERVER['REQUEST_URI'] === '/') ? ' active' : '' ?>" aria-label="Home">

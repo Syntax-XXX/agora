@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — English Language File
+ * Moothold Forum — English Language File
  * 
  * All translatable strings for the forum UI.
  * To translate: copy this file, rename the folder,
@@ -9,9 +9,9 @@
 
 return [
     // General
-    'forum_name'              => 'Agora Forum',
+    'forum_name'              => 'Moothold Forum',
     'forum_description'       => 'A modern, lightweight discussion forum.',
-    'site_name'               => 'Agora',
+    'site_name'               => 'Moothold',
 
     // Navigation
     'nav_home'                => 'Home',
@@ -27,7 +27,7 @@ return [
     'nav_settings'            => 'Settings',
 
     // Home
-    'home_title'              => 'Agora Forum',
+    'home_title'              => 'Moothold Forum',
     'home_latest_threads'     => 'Latest Threads',
     'home_categories'         => 'Categories',
     'home_start_thread'       => 'Start a New Thread',
@@ -146,7 +146,7 @@ return [
     'admin_threads_list'      => 'Thread List',
 
     // Installation
-    'install_welcome_title'   => 'Welcome to Agora Forum',
+    'install_welcome_title'   => 'Welcome to Moothold Forum',
     'install_welcome_desc'    => 'Setting up your forum — just a few quick steps.',
     'install_step_database'   => 'Database Setup',
     'install_step_admin'      => 'Admin Account',

@@ -1,10 +1,10 @@
 <?php
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
-use Agora\Core\Auth\AuthManager;
+use Moothold\Core\Auth\AuthManager;
 
 AuthManager::require_admin();
-$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
+$lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 ?>
 <?php $pageTitle='Users'; $adminActive='users'; $adminSubtitle='Manage forum users and their roles'; require __DIR__.'/_admin_top.php'; ?>
             <!-- Search and Actions -->

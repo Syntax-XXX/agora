@@ -1,6 +1,6 @@
 # Architecture
 
-Agora is a plain PHP application without a build step. It runs on the bundled
+Moothold is a plain PHP application without a build step. It runs on the bundled
 [GBDB / GreenQL framework](https://github.com/Troyer05/gbdb_greenql_framework), which provides file-based storage,
 so no database server is needed.
 
@@ -17,7 +17,7 @@ app/
   Services/          updater and other services
   Lang/              interface strings (de, en)
 forum_routes.php     the core routes
-bin/agora            command-line tool (install, extensions, OIDC, config)
+bin/moothold            command-line tool (install, extensions, OIDC, config)
 extensions/          installed extensions (<vendor>/<name>/)
 storage/             runtime data: settings, sessions, uploads, logs, extension state
 gbdb_framework/      the storage framework; its data lives in GBDB_GQL/.DB/
@@ -30,7 +30,7 @@ docs/                this documentation (MkDocs)
 1. The web server sends every request that is not a file in `public/` to `public/index.php`.
 2. `index.php` loads the helpers, starts the session, loads enabled extensions (unless safe mode is on) and lets
    them register routes and assets.
-3. `Agora\Core\Router::dispatch()` matches the path against the core routes from `forum_routes.php` and the routes
+3. `Moothold\Core\Router::dispatch()` matches the path against the core routes from `forum_routes.php` and the routes
    registered by extensions, then calls the handler.
 4. Handlers render a view from `app/Views/` or return JSON for API routes.
 

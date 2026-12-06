@@ -2,7 +2,7 @@
 
 ## Issues to Fix:
 1. Thread page almost unstyled: author shows "member"/"U", raw bullets, missing post header/actions, cramped breadcrumb+title, raw datetime, cyan alert for login-to-reply
-2. Forum name differs between pages ("Agora Test" vs "Agora Forum")
+2. Forum name differs between pages ("Moothold Test" vs "Moothold Forum")
 3. Home sidebar: default list bullets, large filled pills, "Latest: No new threads yet" when thread exists, thread row is big card not dense list, no category on row
 4. Mobile header overflows at 390px
 5. Admin dashboard: sidebar stretches full width, no content area, unstyled Logout button
@@ -18,8 +18,8 @@ Additional (items 27-29):
 - Admin: sidebar links wrap as paragraph, content pushed below viewport, Logout is browser-default button
 
 ## Root Cause:
-Views use different CSS classes than agora_design.css design system expects.
-- agora_design.css defines: .forum-layout, .forum-main, .forum-sidebar, .admin-layout, .admin-sidebar, .admin-main, .admin-content, .thread-posts, .post-row, .post-card, etc.
+Views use different CSS classes than moothold_design.css design system expects.
+- moothold_design.css defines: .forum-layout, .forum-main, .forum-sidebar, .admin-layout, .admin-sidebar, .admin-main, .admin-content, .thread-posts, .post-row, .post-card, etc.
 - Views use: .forum-main, .forum-sidebar, .thread-main, .thread-container, .admin-sidebar, .admin-main, .admin-container, etc.
 
 ## Plan:

@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Forum Home Page
+ * Moothold Forum — Forum Home Page
  * Displays the main forum home page with thread lists, categories, navigation.
  * Uses DESIGN.md §4 layout: 56px top bar, dense thread list rows, mobile bottom tabs.
  */
@@ -8,26 +8,26 @@
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 
-use Agora\Core\Auth\AuthManager;
+use Moothold\Core\Auth\AuthManager;
 
 // Load language
 $langFile = __DIR__ . '/../../app/Lang/en.php';
 $lang = [];
-if (function_exists("agora_lang")) { $lang = agora_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
+if (function_exists("moothold_lang")) { $lang = moothold_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
 
 // Load config for forum name
 $configFile = __DIR__ . '/../../storage/app.config.json';
 $config = [];
 if (file_exists($configFile)) { $config = json_decode(file_get_contents($configFile), true) ?: []; }
-$forumName = $config['forum_name'] ?? $config['site_name'] ?? $lang['forum_name'] ?? 'Agora Forum';
+$forumName = $config['forum_name'] ?? $config['site_name'] ?? $lang['forum_name'] ?? 'Moothold Forum';
 
 // Get theme
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 if ($theme === 'system') { $theme = 'light'; }
 
 // Get latest threads from GBDB
 require_once __DIR__ . '/../../app/Core/Database.php';
-$db = \Agora\Core\Database::getInstance();
+$db = \Moothold\Core\Database::getInstance();
 $rawThreads = $db->getThreads();
 
 // Build display-ready thread data
@@ -36,7 +36,7 @@ foreach ($rawThreads as $t) {
     $author = '';
     $userId = $t['user_id'] ?? null;
     if ($userId) {
-        $user = \Agora\Core\Auth\User::findUserById((int)$userId);
+        $user = \Moothold\Core\Auth\User::findUserById((int)$userId);
         if ($user) $author = $user->username;
     }
     if (!$author) { $author = $t['author_name'] ?? ($t['author'] ?? 'Unknown'); }

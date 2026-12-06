@@ -2,7 +2,7 @@
 /**
  * Forgot Password Page
  */
-$lang = $lang ?? agora_lang();
+$lang = $lang ?? moothold_lang();
 $viewSlots = $viewSlots ?? [];
 $error = $error ?? '';
 $success = $success ?? '';
@@ -13,7 +13,7 @@ $success = $success ?? '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= csrf_token() ?>">
-    <title><?= e($lang['auth_forgot_password'] ?? 'Forgot Password') ?> — <?= e($lang['site_name'] ?? 'Agora') ?></title>
+    <title><?= e($lang['auth_forgot_password'] ?? 'Forgot Password') ?> — <?= e($lang['site_name'] ?? 'Moothold') ?></title>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="<?= asset('css/forum.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/auth.css') ?>">
@@ -21,8 +21,8 @@ $success = $success ?? '';
 <body>
     <header class="site-header">
         <div class="container header-inner">
-            <a href="/" class="site-brand" aria-label="<?= e($lang['site_name'] ?? 'Agora') ?>">
-                <span class="site-title"><?= e($lang['site_name'] ?? 'Agora') ?></span>
+            <a href="/" class="site-brand" aria-label="<?= e($lang['site_name'] ?? 'Moothold') ?>">
+                <span class="site-title"><?= e($lang['site_name'] ?? 'Moothold') ?></span>
             </a>
             <nav class="main-nav" aria-label="Main navigation">
                 <a href="/login"><?= e($lang['nav_login'] ?? 'Login') ?></a>
@@ -69,7 +69,7 @@ $success = $success ?? '';
 
     <footer class="site-footer">
         <div class="container">
-            <p>&copy; <?= date('Y') ?> <?= e($lang['site_name'] ?? 'Agora') ?></p>
+            <p>&copy; <?= date('Y') ?> <?= e($lang['site_name'] ?? 'Moothold') ?></p>
         </div>
     </footer>
 </body>

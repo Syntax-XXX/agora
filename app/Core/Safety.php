@@ -1,5 +1,5 @@
 <?php
-namespace Agora\Core;
+namespace Moothold\Core;
 
 /** Registration + posting safety (SPEC A3 invites, A4): invite codes, word filter, link limits. */
 class Safety

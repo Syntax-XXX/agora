@@ -1,10 +1,10 @@
 <?php
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
-use Agora\Core\Auth\AuthManager;
+use Moothold\Core\Auth\AuthManager;
 
 AuthManager::require_admin();
-$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
+$lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 ?>
 <?php $pageTitle='Categories'; $adminActive='categories'; $adminSubtitle='Organize your forum content into groups'; require __DIR__.'/_admin_top.php'; ?>
             <?php if (!empty($success)): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>

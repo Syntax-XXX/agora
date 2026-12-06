@@ -18,7 +18,7 @@ what is planned.
 ## Maintenance mode
 
 When maintenance mode is on, only administrators can use the forum. Everyone else sees a short notice. Use it while
-you update Agora or restructure categories.
+you update Moothold or restructure categories.
 
 ## Extensions from the command line
 

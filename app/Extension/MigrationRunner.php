@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Extension Migration Runner
+ * Moothold Forum — Extension Migration Runner
  * 
  * Executes migration files for an extension.
  * Migration files are numbered: 001_create_posts.up.sql, 001_create_posts.down.sql
@@ -8,7 +8,7 @@
  * Migration state is stored in: storage/data/migrations.json
  */
 
-namespace Agora\Extension;
+namespace Moothold\Extension;
 
 class MigrationRunner
 {

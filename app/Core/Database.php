@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Database Connection Manager
+ * Moothold Forum — Database Connection Manager
  * 
  * Manages connections to the GBDB storage backend.
  * Provides a clean interface for data operations.
@@ -9,7 +9,7 @@
  * storage backend. Supports SQL fallback via PDO.
  */
 
-namespace Agora\Core;
+namespace Moothold\Core;
 
 class Database {
     private static ?self $instance = null;
@@ -274,7 +274,7 @@ class Database {
     public function getStats(): array {
         $threads = $this->select('threads');
         $posts = $this->select('posts');
-        $users = \Agora\Core\Auth\User::all();
+        $users = \Moothold\Core\Auth\User::all();
 
         $totalThreads = count($threads);
         $openThreads = count(array_filter($threads, fn($t) => !($t['is_locked'] ?? false)));

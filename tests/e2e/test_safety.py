@@ -13,7 +13,7 @@ class C:
 tmp=tempfile.mkdtemp(); app=tmp+"/app"
 shutil.copytree(ROOT,app,ignore=shutil.ignore_patterns(".git",".devteam","storage","extensions"))
 os.makedirs(app+"/storage",exist_ok=True)
-subprocess.run(["php","bin/agora","install","--name","T","--admin-user","boss","--admin-email","b@example.org","--admin-password-stdin","--flavor","bare"],cwd=app,input=PW+"\n",text=True,capture_output=True)
+subprocess.run(["php","bin/moothold","install","--name","T","--admin-user","boss","--admin-email","b@example.org","--admin-password-stdin","--flavor","bare"],cwd=app,input=PW+"\n",text=True,capture_output=True)
 s=socket.socket(); s.bind(("127.0.0.1",0)); port=s.getsockname()[1]; s.close()
 log=open(tmp+"/s.log","w")
 srv=subprocess.Popen(["php","-S",f"127.0.0.1:{port}","-t","public","public/serve.php"],cwd=app,stdout=log,stderr=log); time.sleep(1.2)

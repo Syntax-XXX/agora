@@ -1,8 +1,8 @@
 <?php
-namespace Agora\test\comments;
+namespace Moothold\test\comments;
 
-use Agora\Extension\Api;
-use Agora\Extension\ExtensionInterface;
+use Moothold\Extension\Api;
+use Moothold\Extension\ExtensionInterface;
 
 class Extension implements ExtensionInterface {
     public function register(Api $api): void {

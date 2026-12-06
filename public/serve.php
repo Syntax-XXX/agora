@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Static File Router
+ * Moothold Forum — Static File Router
  *
  * PHP built-in server entry point that:
  * 1. Serves static files (CSS, JS, images, etc.) directly

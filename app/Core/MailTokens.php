@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Mail Tokens
+ * Moothold Forum — Mail Tokens
  *
  * Single-use tokens for email verification and password reset.
  * Hash of token stored (never the token itself).
@@ -8,7 +8,7 @@
  * consume() deletes the token after successful validation.
  */
 
-namespace Agora\Core;
+namespace Moothold\Core;
 
 class MailTokens
 {

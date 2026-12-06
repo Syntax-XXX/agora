@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Extension Manager
+ * Moothold Forum — Extension Manager
  * 
  * Manages the full extension lifecycle:
  * - listExtensions(): list all installed extensions
@@ -16,7 +16,7 @@
  * - hasVersionUpgrade(): check if new version > current version
  */
 
-namespace Agora\Extension;
+namespace Moothold\Extension;
 
 class ExtensionManager
 {
@@ -120,7 +120,7 @@ class ExtensionManager
 
     /**
      * Get a specific installed extension's details.
-     * @param string $id Extension ID (e.g. 'agora/reactions')
+     * @param string $id Extension ID (e.g. 'moothold/reactions')
      * @return array|null Extension data or null if not found
      */
     public function getInstalledExtension(string $id): ?array
@@ -229,7 +229,7 @@ class ExtensionManager
 
         require_once $bootstrap;
         
-        $className = 'Agora\\' . str_replace('/', '\\', $ext['id']);
+        $className = 'Moothold\\' . str_replace('/', '\\', $ext['id']);
         if (class_exists($className)) {
             $instance = new $className();
             if (method_exists($instance, $callback)) {
@@ -258,14 +258,14 @@ class ExtensionManager
         require_once $bootstrap;
         
         // Resolve class name from extension ID
-        // ID format: vendor/name (e.g., agora/auth-oidc, agora/reactions)
-        // Namespace: Vendor\\Name\\Extension (e.g., Agora\\auth_oidc\\Extension)
+        // ID format: vendor/name (e.g., moothold/auth-oidc, moothold/reactions)
+        // Namespace: Vendor\\Name\\Extension (e.g., Moothold\\auth_oidc\\Extension)
         // Class: Extension
         $parts = explode('/', $ext['id']);
         if (count($parts) !== 2) return;
         $vendor = $parts[0];
         $name = str_replace('-', '_', $parts[1]);
-        $className = "Agora\\{$name}\\Extension\\Extension";
+        $className = "Moothold\\{$name}\\Extension\\Extension";
 
         if (!class_exists($className)) return;
 
@@ -314,7 +314,7 @@ class ExtensionManager
             };
             
             // Register with Router
-            \Agora\Core\Router::add($method, $routerPattern, $wrappedCallback);
+            \Moothold\Core\Router::add($method, $routerPattern, $wrappedCallback);
         }
     }
 
@@ -724,7 +724,7 @@ class ExtensionManager
      * Downloads from registry URL, verifies integrity, atomically swaps files.
      * Rollback on any failure.
      * @param string  Extension ID (e.g. 'vendor/name')
-     * @param string  Base URL of the registry (e.g. 'https://registry.agora.example/api')
+     * @param string  Base URL of the registry (e.g. 'https://registry.moothold.example/api')
      * @param string  API key for the registry (optional)
      * @return array ['ok'=>true, 'new_version'=>..., 'old_version'=>...] or error
      */
@@ -740,7 +740,7 @@ class ExtensionManager
 
         // 1. Download from registry
         $downloadUrl = rtrim($registryUrl, '/') . '/extensions/' . urlencode($extensionId) . '/download';
-        $zipPath = sys_get_temp_dir() . '/agora_ext_' . preg_replace('/[^a-zA-Z0-9_]/', '_', $extensionId) . '.zip';
+        $zipPath = sys_get_temp_dir() . '/moothold_ext_' . preg_replace('/[^a-zA-Z0-9_]/', '_', $extensionId) . '.zip';
 
         $context = stream_context_create([
             'http' => [

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Supervisor acceptance test for Agora (M1 + M2 + M3 basics). DO NOT EDIT - the supervisor owns this file and
+"""Supervisor acceptance test for Moothold (M1 + M2 + M3 basics). DO NOT EDIT - the supervisor owns this file and
 checks its hash. Fix the application until this passes:  python3 tests/acceptance/acceptance.py
 
 It copies the repository to a temp dir (your working tree is untouched), starts the PHP built-in server with the
@@ -77,7 +77,7 @@ def free_port():
 
 
 def main():
-    tmp = tempfile.mkdtemp(prefix="agora-accept-")
+    tmp = tempfile.mkdtemp(prefix="moothold-accept-")
     app = os.path.join(tmp, "app")
     shutil.copytree(ROOT, app, ignore=shutil.ignore_patterns(".git", ".devteam", "storage", "extensions"))
     os.makedirs(os.path.join(app, "storage"), exist_ok=True)
@@ -100,16 +100,16 @@ def main():
         st, h, body, url = c.req("/install/")
         check("GET /install/ returns 200", st == 200, f"status {st} {body[:200]}")
         check("installer page contains a form", "<form" in body.lower(), body[:200])
-        st, h, body, url = c.req("/assets/css/agora_design.css")
+        st, h, body, url = c.req("/assets/css/moothold_design.css")
         check("core CSS served with 200 + text/css", st == 200 and "text/css" in (h.get("Content-Type") or ""), f"status {st} type {h.get('Content-Type') if h else None}")
         st, h, body, url = c.req("/install/", data={"x": "1"}, follow=False)
         check("POST to installer without CSRF token is rejected (400/403/419, not 200/500)", st in (400, 403, 419), f"status {st}")
 
-        print("== headless install: bin/agora install")
-        p = subprocess.run(["php", "bin/agora", "install", "--name", "Acceptance Forum", "--admin-user", "boss",
+        print("== headless install: bin/moothold install")
+        p = subprocess.run(["php", "bin/moothold", "install", "--name", "Acceptance Forum", "--admin-user", "boss",
                             "--admin-email", "boss@example.org", "--admin-password-stdin", "--flavor", "bare"],
                            cwd=app, input="Sup3r-Secret!pw\n", capture_output=True, text=True, timeout=120)
-        check("bin/agora install exits 0", p.returncode == 0, (p.stdout + p.stderr)[-400:])
+        check("bin/moothold install exits 0", p.returncode == 0, (p.stdout + p.stderr)[-400:])
         check("install created storage/installed.lock", os.path.exists(os.path.join(app, "storage", "installed.lock")), (p.stdout + p.stderr)[-300:])
 
         print("== after install")

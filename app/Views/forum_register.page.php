@@ -1,27 +1,27 @@
 <?php
 /**
- * Agora Forum — Register Page
+ * Moothold Forum — Register Page
  * Uses DESIGN.md §7 pattern: centered card 400px max, two-column register screen on desktop
  */
 
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 
-use Agora\Core\Auth\AuthManager;
+use Moothold\Core\Auth\AuthManager;
 
 // Load language
 $langFile = __DIR__ . '/../../app/Lang/en.php';
 $lang = [];
-if (function_exists("agora_lang")) { $lang = agora_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
+if (function_exists("moothold_lang")) { $lang = moothold_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
 
 // Load config for forum name
 $configFile = __DIR__ . '/../../storage/app.config.json';
 $config = [];
 if (file_exists($configFile)) { $config = json_decode(file_get_contents($configFile), true) ?: []; }
-$forumName = $config['forum_name'] ?? $config['site_name'] ?? $lang['forum_name'] ?? 'Agora Forum';
+$forumName = $config['forum_name'] ?? $config['site_name'] ?? $lang['forum_name'] ?? 'Moothold Forum';
 
 // Get theme
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 if ($theme === 'system') { $theme = 'light'; }
 
 // Flash messages
@@ -43,7 +43,7 @@ if (AuthManager::is_authenticated()) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($lang['register_title'] ?? 'Create Account') ?> — <?= e($forumName) ?></title>
     <script src="/assets/js/theme.js"></script>
-    <link rel="stylesheet" href="/assets/css/agora_design.css">
+    <link rel="stylesheet" href="/assets/css/moothold_design.css">
     <link rel="stylesheet" href="/assets/css/forum.css">
     <script src="/assets/js/forum_interactions.js" defer></script>
     <meta name="color-scheme" content="light dark">
@@ -127,7 +127,7 @@ if (AuthManager::is_authenticated()) {
           <?php endif; ?>
 
           <form method="POST" action="/register" class="auth-form" novalidate>
-            <input type="hidden" name="csrf_token" value="<?= e($_SESSION['agora_csrf_token'] ?? '') ?>">
+            <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
             <input type="hidden" name="redirect" value="<?= e($_GET['redirect'] ?? '/') ?>">
             <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
             <?php foreach (['required','csrf','system','code','question'] as $__k): if (!empty($errors[$__k])): ?>
@@ -271,7 +271,7 @@ if (AuthManager::is_authenticated()) {
 
     <!-- Theme toggle script -->
     <script>
-      (function() { var theme = localStorage.getItem('agora_theme') || 'light'; document.documentElement.setAttribute('data-theme', theme); })();
+      (function() { var theme = localStorage.getItem('moothold_theme') || 'light'; document.documentElement.setAttribute('data-theme', theme); })();
     </script>
 
     <!-- Password toggle & strength -->

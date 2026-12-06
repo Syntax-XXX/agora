@@ -1,6 +1,6 @@
 # Roadmap
 
-Agora is built in milestones. Each milestone is finished only when its automated acceptance tests pass and the
+Moothold is built in milestones. Each milestone is finished only when its automated acceptance tests pass and the
 pages have been reviewed in the browser on desktop and mobile, in light and dark mode.
 
 ## Done
@@ -28,6 +28,6 @@ pages have been reviewed in the browser on desktop and mobile, in light and dark
 
 - **M16 Theme SDK**: `theme.json`, customizer with live preview, theme commands
 - **M17 Extension SDK**: core events, scaffolding and validation commands, generated API reference, example extension
-- **M18** The remaining official extensions from the [catalog](https://syntax-xxx.github.io/agora-extensions/)
+- **M18** The remaining official extensions from the [catalog](https://syntax-xxx.github.io/moothold-extensions/)
 
-Dates are not promised. Follow the [repository](https://github.com/Syntax-XXX/agora) for progress.
+Dates are not promised. Follow the [repository](https://github.com/Syntax-XXX/moothold) for progress.

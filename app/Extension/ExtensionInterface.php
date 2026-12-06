@@ -1,11 +1,11 @@
 <?php
 /**
- * Agora Forum — Extension Interface
+ * Moothold Forum — Extension Interface
  * 
  * Every extension bootstrap class must implement this interface.
  */
 
-namespace Agora\Extension;
+namespace Moothold\Extension;
 
 interface ExtensionInterface
 {

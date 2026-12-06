@@ -12,7 +12,7 @@ STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing
 ### M2: Install — ✅ COMPLETE
 - `install.sh` — ✅ file exists and passes tests
 - Web wizard pages — ✅ templates exist (welcome, database, admin, complete)
-- Headless `bin/agora install` — ✅ works with CLI args (--name, --admin-user, --admin-email, --admin-password-stdin, --flavor)
+- Headless `bin/moothold install` — ✅ works with CLI args (--name, --admin-user, --admin-email, --admin-password-stdin, --flavor)
 - `/install` route — ✅ GET/POST with CSRF protection
 - `/setup/database` route — ✅ creates GBDB DB
 - `/install/admin` route — ✅ creates admin user
@@ -39,7 +39,7 @@ STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing
 - Admin CSS (admin.css) — ✅ for admin panel
 - Install CSS (install.css) — ✅ for wizard
 - Router: passes $params to route handlers
-- CLI tool (bin/agora) — ✅ with version, serve, config commands
+- CLI tool (bin/moothold) — ✅ with version, serve, config commands
 - Dev server script (bin/serve.sh) — ✅
 - Static file router (public/serve.php) — ✅
 - Route definitions (forum_routes.php) — ✅
@@ -50,7 +50,7 @@ STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing
 - **Extension/Api.php** — ✅ `addRoute()`, `addEventListener()`, `addAssets()`, `addPermission()`, `addAdminPage()`, `addAdminSetting()`, `dispatchEvent()`
 - **ExtensionManager** — ✅ `listExtensions()`, `getInstalledExtension()`, `enableExtension()`, `disableExtension()`, `installExtension()`, `updateExtension()`, `uninstallExtension()`, `enableSafeMode()`, `disableSafeMode()`, `isSafeMode()`, `semverCompare()`, `hasVersionUpgrade()`, `runMigrations()`
 - **MigrationRunner** — ✅ `migrateUp()`, `migrateDown()`, `getApplied()`, `getPending()`, numbered `.sql` file execution
-- **CLI** — ✅ `bin/agora ext list`, `ext info`, `ext install`, `ext enable`, `ext disable`, `ext update`, `ext uninstall`, `ext safe-mode`
+- **CLI** — ✅ `bin/moothold ext list`, `ext info`, `ext install`, `ext enable`, `ext disable`, `ext update`, `ext uninstall`, `ext safe-mode`
 - **API routes** — ✅ `/api/extensions/list`, `/api/extensions/install`, `/api/extensions/enable`, `/api/extensions/disable`, `/api/extensions/uninstall`, `/api/extensions/update`, `/api/extensions/safe-mode`
 - **Admin page** — ✅ `/admin/extensions` with enable/disable/uninstall actions, safe mode banner
 - **Unit tests** — ✅ 12/12 passing
@@ -74,8 +74,8 @@ STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing
 - CronManager — ✅ schedule(), run(), pseudoCron(), listTasks() — supports 5 frequencies (every_5min, every_15min, hourly, daily, weekly), persists to storage/cron_tasks.json
 
 ### M8: Official Extensions & Registry — ✅ COMPLETE
-- Registry repo (../agora-extensions) — ✅ .gitignore, tools/keygen.php, tools/sign.php, tools/build.php, .github/workflows/pages.yml, README.md
-- 5 official extensions in extensions/agora/:
+- Registry repo (../moothold-extensions) — ✅ .gitignore, tools/keygen.php, tools/sign.php, tools/build.php, .github/workflows/pages.yml, README.md
+- 5 official extensions in extensions/moothold/:
   - **reactions** — ✅ extension.json, src/Extension.php, migrations/, assets/, register/addEvent/addRoute/addPermission/addAssets
   - **mentions** — ✅ extension.json, src/Extension.php, migrations/, assets/, register/addEvent/addRoute/addPermission/addAssets
   - **auth-2fa** — ✅ extension.json, src/Extension.php (TOTP, otpauth URI, QR SVG, recovery codes), migrations/, assets/
@@ -93,7 +93,7 @@ STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing
 ## How to Start
 ```bash
 # Shell installer (non-destructive)
-./install.sh --dir /var/www/agora --web builtin
+./install.sh --dir /var/www/moothold --web builtin
 
 # Or manually:
 cd /mnt/Volume/devteam/forum
@@ -101,7 +101,7 @@ php public/index.php          # or use built-in server:
 bin/serve.sh                  # starts php -S 127.0.0.1:8088
 
 # Headless install
-php bin/agora install --name "My Forum" --admin-user admin --admin-email admin@example.org --admin-password-stdin --flavor bare
+php bin/moothold install --name "My Forum" --admin-user admin --admin-email admin@example.org --admin-password-stdin --flavor bare
 # (type password on stdin)
 
 # Run tests
@@ -136,15 +136,15 @@ python tests/acceptance/acceptance.py
 
 ## Who Did What
 - **Lead**: Fixed test patterns, moved page templates, created 404.page.php, updated paths, wrote PLAN.md/PROGRESS.md, created storage/installed.lock, README.md, docs/EXTENSIONS.md, fixed AuthManager namespace issues, added helpers, created forum CSS, admin CSS, install CSS, CLI tool, serve.php, forum_routes.php, added 23 extension acceptance tests to run.sh, fixed M7 test OR patterns (`\|` → `|` in ERE), committed and updated PROGRESS.md
-- **Workers (session 1)**: Implemented bin/agora install with CLI arg parsing, added Router::any(), User model methods (findByUsernameOrEmail, verifyPassword, isSuspended), added logout button action, login.page.php, forum_admin logout handling
+- **Workers (session 1)**: Implemented bin/moothold install with CLI arg parsing, added Router::any(), User model methods (findByUsernameOrEmail, verifyPassword, isSuspended), added logout button action, login.page.php, forum_admin logout handling
 - **Lead (fixes)**: Fixed forum_home.page.php forum_name from config, fixed install_welcome.page.php installed.lock check, fixed logout route to POST, fixed login route to any (GET+POST)
 - **Lead (M5)**: Created ExtensionInterface, Api.php, ExtensionManager.php, MigrationRunner.php, admin_extensions.page.php, forum_routes extension API routes; fixed installExtension directory copy bug, fixed runCallback missing `id`, fixed CLI ternary parse error; created 12 unit tests + test fixtures
 - **Workers (M7 session 3)**: ExtensionManager::updateFromRegistry() — download from registry, SHA-256 hash verification, ZipArchive extract, atomic swap with backup, MigrationRunner integration, onEnable callback; CoreUpdater.php — checkForUpdates(), update() with maintenance mode, rollback(), extension compatibility check; CronManager.php — schedule(), run(), pseudoCron(), listTasks() with 5 frequencies
-|- **Lead (this session)**: Fixed CSRF token consistency across `csrf_token()`, `validate_csrf()`, and `AuthManager::login()` — all now use `agora_csrf_token` session key. This fixed the 2 failing acceptance_forum.py tests (admin header showing Login/Register instead of logged-in user, and member thread creation form missing).
+|- **Lead (this session)**: Fixed CSRF token consistency across `csrf_token()`, `validate_csrf()`, and `AuthManager::login()` — all now use `moothold_csrf_token` session key. This fixed the 2 failing acceptance_forum.py tests (admin header showing Login/Register instead of logged-in user, and member thread creation form missing).
 
 ### M9: Priority 2 Extensions — ✅ COMPLETE
-- **8 official extensions** in extensions/agora/:
-  - **private-messages** — ✅ extension.json, src/Extension.php, migrations/ (conversations + messages tables), assets/, register/addEvent/addPermission/addAssets, namespace Agora\private_messages\Extension
+- **8 official extensions** in extensions/moothold/:
+  - **private-messages** — ✅ extension.json, src/Extension.php, migrations/ (conversations + messages tables), assets/, register/addEvent/addPermission/addAssets, namespace Moothold\private_messages\Extension
   - **polls** — ✅ extension.json, src/Extension.php, migrations/ (polls + poll_options tables), assets/, multiple choice/end date support, register/addEvent/addPermission/addAssets
   - **solved** — ✅ extension.json, src/Extension.php, migrations/ (solutions table), assets/, mark/unmark solution, register/addEvent/addPermission/addAssets
   - **post-voting** — ✅ extension.json, src/Extension.php, migrations/ (post_votes + vote_counts tables), assets/, upvote/downvote with sort by votes, register/addEvent/addPermission/addAssets
@@ -158,16 +158,16 @@ python tests/acceptance/acceptance.py
 - **428 tests passing (0 failures)**
 
 ### M10: Priority 3 Extensions — ✅ COMPLETE
-- **9 official extensions** in extensions/agora/ (agora-extensions repo):
-  - **search-advanced** — ✅ extension.json, src/Extension.php, migrations/, assets/, full-text search, filters, sort by relevance, snippet highlighting, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\search_advanced\\Extension
-  - **link-previews** — ✅ extension.json, src/Extension.php, migrations/, assets/, OpenGraph og: metadata extraction, link preview cards, ssrf/SSRF protection, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\link_previews\\Extension
-  - **drafts** — ✅ extension.json, src/Extension.php, migrations/ (drafts table), assets/, draft save/load/restore, autosave, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\drafts\\Extension
-  - **wiki-posts** — ✅ extension.json, src/Extension.php, migrations/ (wiki_posts + wiki_revisions tables), assets/, version history, diff, rollback, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\wiki_posts\\Extension
-  - **notifications-plus** — ✅ extension.json, src/Extension.php, migrations/ (notifications table), assets/, real-time/email digest/priority, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\notifications_plus\\Extension
-  - **seo-feeds** — ✅ extension.json, src/Extension.php, migrations/ (seo_redirects table), assets/, RSS feeds, sitemap.xml, canonical URLs, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\seo_feeds\\Extension
-  - **api-webhooks** — ✅ extension.json, src/Extension.php, migrations/ (webhooks + webhook_deliveries tables), assets/, REST API v1, webhook delivery, HMAC signature verification, ApiKey auth, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\api_webhooks\\Extension
-  - **statistics** — ✅ extension.json, src/Extension.php, migrations/ (statistics table), assets/, analytics dashboard, activity tracking, CSV export, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\statistics\\Extension
-  - **announcements** — ✅ extension.json, src/Extension.php, migrations/ (announcements table), assets/, forum-wide banners, group targeting, dismiss functionality, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\announcements\\Extension
+- **9 official extensions** in extensions/moothold/ (moothold-extensions repo):
+  - **search-advanced** — ✅ extension.json, src/Extension.php, migrations/, assets/, full-text search, filters, sort by relevance, snippet highlighting, register/addRoute/addEvent/addPermission/addAssets, namespace Moothold\\search_advanced\\Extension
+  - **link-previews** — ✅ extension.json, src/Extension.php, migrations/, assets/, OpenGraph og: metadata extraction, link preview cards, ssrf/SSRF protection, register/addRoute/addEvent/addPermission/addAssets, namespace Moothold\\link_previews\\Extension
+  - **drafts** — ✅ extension.json, src/Extension.php, migrations/ (drafts table), assets/, draft save/load/restore, autosave, register/addRoute/addEvent/addPermission/addAssets, namespace Moothold\\drafts\\Extension
+  - **wiki-posts** — ✅ extension.json, src/Extension.php, migrations/ (wiki_posts + wiki_revisions tables), assets/, version history, diff, rollback, register/addRoute/addEvent/addPermission/addAssets, namespace Moothold\\wiki_posts\\Extension
+  - **notifications-plus** — ✅ extension.json, src/Extension.php, migrations/ (notifications table), assets/, real-time/email digest/priority, register/addRoute/addEvent/addPermission/addAssets, namespace Moothold\\notifications_plus\\Extension
+  - **seo-feeds** — ✅ extension.json, src/Extension.php, migrations/ (seo_redirects table), assets/, RSS feeds, sitemap.xml, canonical URLs, register/addRoute/addEvent/addPermission/addAssets, namespace Moothold\\seo_feeds\\Extension
+  - **api-webhooks** — ✅ extension.json, src/Extension.php, migrations/ (webhooks + webhook_deliveries tables), assets/, REST API v1, webhook delivery, HMAC signature verification, ApiKey auth, register/addRoute/addEvent/addPermission/addAssets, namespace Moothold\\api_webhooks\\Extension
+  - **statistics** — ✅ extension.json, src/Extension.php, migrations/ (statistics table), assets/, analytics dashboard, activity tracking, CSV export, register/addRoute/addEvent/addPermission/addAssets, namespace Moothold\\statistics\\Extension
+  - **announcements** — ✅ extension.json, src/Extension.php, migrations/ (announcements table), assets/, forum-wide banners, group targeting, dismiss functionality, register/addRoute/addEvent/addPermission/addAssets, namespace Moothold\\announcements\\Extension
 - All 9 migration SQL files pass `CREATE TABLE` check
 - All 9 Extension.php files pass namespace, interface, method, and pattern tests
 - **608 tests passing (0 failures)**

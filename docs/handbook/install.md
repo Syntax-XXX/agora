@@ -1,13 +1,13 @@
 # Install
 
 !!! warning "Beta software"
-    Install Agora to try it out, not to run a community you depend on. Updates may still require a fresh install.
+    Install Moothold to try it out, not to run a community you depend on. Updates may still require a fresh install.
 
 ## Requirements
 
 - PHP **8.1 or newer** with the extensions `curl`, `mbstring`, `openssl`, `sodium`, `gd`, `zip` and `fileinfo`
 - A web server that can run PHP (Apache, nginx with PHP-FPM, Caddy, or PHP's built-in server for testing)
-- No database server: Agora stores its data in files through the bundled GBDB framework
+- No database server: Moothold stores its data in files through the bundled GBDB framework
 - Write access to the `storage/` directory
 
 Check your PHP with:
@@ -20,10 +20,10 @@ php -m | grep -E 'curl|mbstring|openssl|sodium|gd|zip|fileinfo'
 ## Install from the command line
 
 ```bash
-git clone https://github.com/Syntax-XXX/agora.git
-cd agora
+git clone https://github.com/Syntax-XXX/moothold.git
+cd moothold
 mkdir -p storage
-echo 'choose-a-strong-password' | php bin/agora install \
+echo 'choose-a-strong-password' | php bin/moothold install \
     --name "My Forum" \
     --admin-user admin \
     --admin-email admin@example.org \
@@ -48,15 +48,15 @@ remove extensions later.
 Flavors other than `bare` download their extensions from a registry. Pass the official one explicitly:
 
 ```bash
-curl -sO https://syntax-xxx.github.io/agora-extensions/registry.pub
-echo 'choose-a-strong-password' | php bin/agora install --name "My Forum" --admin-user admin \
+curl -sO https://syntax-xxx.github.io/moothold-extensions/registry.pub
+echo 'choose-a-strong-password' | php bin/moothold install --name "My Forum" --admin-user admin \
     --admin-email admin@example.org --admin-password-stdin --flavor community \
-    --registry https://syntax-xxx.github.io/agora-extensions/index.json --registry-key registry.pub
+    --registry https://syntax-xxx.github.io/moothold-extensions/index.json --registry-key registry.pub
 ```
 
 !!! note
     Most extensions in the registry are still placeholders. A flavor installs them, but they do not add features
-    yet. The [catalog](https://syntax-xxx.github.io/agora-extensions/) shows what works.
+    yet. The [catalog](https://syntax-xxx.github.io/moothold-extensions/) shows what works.
 
 ## Start the forum
 
@@ -77,7 +77,7 @@ to `public/index.php`. Never make the project root itself the document root: you
     ```nginx
     server {
         server_name forum.example.org;
-        root /var/www/agora/public;
+        root /var/www/moothold/public;
         index index.php;
 
         location / {
@@ -96,8 +96,8 @@ to `public/index.php`. Never make the project root itself the document root: you
     ```apache
     <VirtualHost *:80>
         ServerName forum.example.org
-        DocumentRoot /var/www/agora/public
-        <Directory /var/www/agora/public>
+        DocumentRoot /var/www/moothold/public
+        <Directory /var/www/moothold/public>
             AllowOverride None
             Require all granted
             FallbackResource /index.php
@@ -109,7 +109,7 @@ to `public/index.php`. Never make the project root itself the document root: you
 
     ```caddy
     forum.example.org {
-        root * /var/www/agora/public
+        root * /var/www/moothold/public
         php_fastcgi unix//run/php/php8.3-fpm.sock
         file_server
     }
@@ -124,5 +124,5 @@ extensions, and create the admin account. Until it is finished, use the command 
 
 ## Uninstall
 
-Agora keeps everything inside its directory. Stop the web server and delete the directory. Back up `storage/` and
+Moothold keeps everything inside its directory. Stop the web server and delete the directory. Back up `storage/` and
 `gbdb_framework/GBDB_GQL/.DB/` first if you want to keep the data.

@@ -1,5 +1,5 @@
 <?php
-namespace Agora\Core;
+namespace Moothold\Core;
 
 /** Theme customizer settings (REVIEW/SPEC A1): stored in storage/app.config.json under key "appearance". */
 class Appearance

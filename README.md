@@ -1,13 +1,13 @@
-# Agora
+# Moothold
 
 > ⚠️ **Early beta / test version. Do not use in production.**
-> Agora is under active development. Large parts of the forum are not finished yet (see "Status" below), and most
-> extensions in the [registry](https://syntax-xxx.github.io/agora-extensions/) are still placeholders.
+> Moothold is under active development. Large parts of the forum are not finished yet (see "Status" below), and most
+> extensions in the [registry](https://syntax-xxx.github.io/moothold-extensions/) are still placeholders.
 
-**Documentation and handbook:** https://syntax-xxx.github.io/agora/ ·
-**Extension catalog:** https://syntax-xxx.github.io/agora-extensions/
+**Documentation and handbook:** https://syntax-xxx.github.io/moothold/ ·
+**Extension catalog:** https://syntax-xxx.github.io/moothold-extensions/
 
-Agora is a modern, self-hosted community forum written in plain PHP on the
+Moothold is a modern, self-hosted community forum written in plain PHP on the
 [GBDB / GreenQL framework](https://github.com/Troyer05/gbdb_greenql_framework). No Composer, no Node build step,
 no external database server: everything runs on a normal PHP host.
 
@@ -16,8 +16,8 @@ The idea follows XWiki's distribution model:
 - **Core (this repository):** a small, complete forum with a basic shell installer (`install.sh`), a web setup wizard,
   an extension manager and an updater. A fresh install is empty: no demo content.
 - **Official extensions, themes and language packs** live in
-  [agora-extensions](https://github.com/Syntax-XXX/agora-extensions) and are published as a signed extension
-  registry on [GitHub Pages](https://syntax-xxx.github.io/agora-extensions/). In the setup wizard and the admin area you choose what you want: a bare-bones forum, or a
+  [moothold-extensions](https://github.com/Syntax-XXX/moothold-extensions) and are published as a signed extension
+  registry on [GitHub Pages](https://syntax-xxx.github.io/moothold-extensions/). In the setup wizard and the admin area you choose what you want: a bare-bones forum, or a
   "flavor" such as Community, Support/Q&A or Company/Intranet.
 
 ## Status (beta, December 2026)
@@ -25,7 +25,7 @@ The idea follows XWiki's distribution model:
 | Area | State |
 |---|---|
 | Design system (light/dark, responsive) | ✅ working |
-| Headless install (`php bin/agora install ...`), installer locks itself afterwards | ✅ working |
+| Headless install (`php bin/moothold install ...`), installer locks itself afterwards | ✅ working |
 | Login, logout, protected admin area, CSRF protection, 404 pages | ✅ working |
 | Web setup wizard, `install.sh` | 🟡 present, not fully tested |
 | Extension manager (admin page, CLI) | 🟡 skeleton |
@@ -42,10 +42,10 @@ open review findings in [REVIEW.md](REVIEW.md).
 Requirements: PHP 8.1+ with `curl`, `mbstring`, `openssl`, `sodium`, `gd`, `zip`, `fileinfo`.
 
 ```bash
-git clone https://github.com/Syntax-XXX/agora.git
-cd agora
+git clone https://github.com/Syntax-XXX/moothold.git
+cd moothold
 mkdir -p storage
-echo 'choose-a-password' | php bin/agora install --name "My Forum" --admin-user admin \
+echo 'choose-a-password' | php bin/moothold install --name "My Forum" --admin-user admin \
      --admin-email admin@example.org --admin-password-stdin --flavor bare
 php -S 127.0.0.1:8088 -t public public/serve.php
 ```
@@ -62,7 +62,7 @@ bash tests/run.sh                              # full suite
 
 ## How it is built
 
-Agora is an experiment in building software with **local AI models**: a team of local LLM agents (Qwen3.6-35B-A3B
+Moothold is an experiment in building software with **local AI models**: a team of local LLM agents (Qwen3.6-35B-A3B
 running on llama.cpp, orchestrated with Hermes Agent) writes the code; a supervisor reviews it, runs the acceptance
 tests and reports problems back to the team.
 
@@ -72,4 +72,4 @@ tests and reports problems back to the team.
   [gbdb_framework/LICENSE.txt](gbdb_framework/LICENSE.txt). The bundled framework copy is unmodified except where noted.
   Note: the framework's sample key material in `gbdb_framework/.config/.runtime/` comes from upstream; a real
   install must generate its own keys.
-- A license for Agora itself has not been chosen yet. Until then, all rights reserved.
+- A license for Moothold itself has not been chosen yet. Until then, all rights reserved.

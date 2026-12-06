@@ -1,30 +1,30 @@
 <?php
 /**
- * Agora Forum — Route Definitions
+ * Moothold Forum — Route Definitions
  *
  * This file is included by Router::boot() to register all application routes.
  * Each .page.php template in app/Views/ is loaded by a matching route handler.
  */
 
-use Agora\Core\Router;
+use Moothold\Core\Router;
 
 /** Word filter + link limit for new members (admin settings). Returns an error message or ''. */
-function agora_post_safety_error(string $text, $user): string {
+function moothold_post_safety_error(string $text, $user): string {
     require_once __DIR__ . '/app/Core/Safety.php';
     $cfg = @json_decode((string)@file_get_contents(__DIR__ . '/storage/app.config.json'), true) ?: [];
-    if (\Agora\Core\Safety::bannedWord($text, (string)($cfg['word_filter'] ?? '')) !== null) {
+    if (\Moothold\Core\Safety::bannedWord($text, (string)($cfg['word_filter'] ?? '')) !== null) {
         return 'Your post contains a word that is not allowed on this forum.';
     }
     $limit = (int)($cfg['new_user_link_limit'] ?? 0);
     $isStaff = in_array($user->role ?? '', ['admin', 'moderator'], true);
-    if ($limit > 0 && !$isStaff && (int)($user->post_count ?? 0) < 3 && \Agora\Core\Safety::linkCount($text) > $limit) {
+    if ($limit > 0 && !$isStaff && (int)($user->post_count ?? 0) < 3 && \Moothold\Core\Safety::linkCount($text) > $limit) {
         return 'New members can include at most ' . $limit . ' link(s) per post.';
     }
     return '';
 }
 
 /** UI strings: English default, overlaid with the language the admin picked in Settings (config 'language'). */
-function agora_lang(): array {
+function moothold_lang(): array {
     static $cache = null;
     if ($cache !== null) { return $cache; }
     $lang = require __DIR__ . '/app/Lang/en.php';
@@ -40,25 +40,25 @@ function agora_lang(): array {
 
 // Home page
 Router::get('/', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/forum_home.page.php';
 });
 
 // Thread listing (all threads)
 Router::get('/threads', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/forum_home.page.php';
 });
 
 // Individual thread page
 Router::get('/t/{id}', function ($params) {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $threadId = (int)($params['id'] ?? 0);
     $viewSlots = [];
 
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $thread = $db->getThread($threadId);
 
     if (!$thread) {
@@ -79,7 +79,7 @@ Router::get('/t/{id}', function ($params) {
         $post['avatar_url'] = '';
         $postId = $post['user_id'] ?? null;
         if ($postId) {
-            $u = \Agora\Core\Auth\User::findUserById((int)$postId);
+            $u = \Moothold\Core\Auth\User::findUserById((int)$postId);
             if ($u) {
                 $post['author'] = $u->username;
                 $post['author_id'] = $u->id;
@@ -98,7 +98,7 @@ Router::get('/t/{id}', function ($params) {
     $thread['author'] = '';
     $thread['author_id'] = null;
     if ($thread['user_id'] ?? null) {
-        $u = \Agora\Core\Auth\User::findUserById((int)$thread['user_id']);
+        $u = \Moothold\Core\Auth\User::findUserById((int)$thread['user_id']);
         if ($u) {
             $thread['author'] = $u->username;
             $thread['author_id'] = $u->id;
@@ -131,15 +131,15 @@ Router::get('/t/{id}', function ($params) {
 
 // POST /t/{id}/reply - Handle thread reply
 Router::post('/t/{id}/reply', function ($params) {
-    if (!\Agora\Core\Auth\AuthManager::is_authenticated()) {
+    if (!\Moothold\Core\Auth\AuthManager::is_authenticated()) {
         header('Location: /login');
         exit;
     }
 
     $threadId = (int)($params['id'] ?? 0);
-    $lang = agora_lang();
+    $lang = moothold_lang();
 
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $thread = $db->getThread($threadId);
 
     if (!$thread) {
@@ -163,16 +163,16 @@ Router::post('/t/{id}/reply', function ($params) {
         http_response_code(400);
         exit;
     }
-    if (agora_post_safety_error($content, \Agora\Core\Auth\AuthManager::get_current_user()) !== '') {
+    if (moothold_post_safety_error($content, \Moothold\Core\Auth\AuthManager::get_current_user()) !== '') {
         http_response_code(422);
         echo 'Your reply was rejected by the forum rules (word filter / link limit).';
         exit;
     }
 
     // Sanitize and render markdown
-    $sanitizedContent = \Agora\Core\MarkdownRenderer::sanitize_post($content);
+    $sanitizedContent = \Moothold\Core\MarkdownRenderer::sanitize_post($content);
 
-    $currentUser = \Agora\Core\Auth\AuthManager::get_current_user();
+    $currentUser = \Moothold\Core\Auth\AuthManager::get_current_user();
     if (!$currentUser) {
         header('Location: /login');
         exit;
@@ -206,7 +206,7 @@ Router::post('/t/{id}/reply', function ($params) {
 
 // Forum post (reply) page
 Router::get('/post/{id}', function ($params) {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $threadId = $params['id'] ?? '0';
     $viewSlots = [];
     include __DIR__ . '/app/Views/forum_post.page.php';
@@ -214,12 +214,12 @@ Router::get('/post/{id}', function ($params) {
 
 // Admin page (protected)
 Router::get('/admin', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $stats = [];
     try {
         $stats['total_threads'] = count($db->getThreads());
@@ -227,7 +227,7 @@ Router::get('/admin', function () {
         $stats['total_threads'] = 0;
     }
     try {
-        $stats['total_users'] = count(\Agora\Core\Auth\User::all());
+        $stats['total_users'] = count(\Moothold\Core\Auth\User::all());
     } catch (\Exception $e) {
         $stats['total_users'] = 0;
     }
@@ -250,14 +250,14 @@ Router::get('/admin', function () {
 
 // Installer welcome page (handles GET + POST)
 Router::any('/install', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/install_welcome.page.php';
 });
 
 // Database setup redirect (POST from welcome page)
 Router::post('/setup/database', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
 
     // Validate CSRF token
     require_once __DIR__ . '/app/Core/helpers.php';
@@ -280,7 +280,7 @@ Router::post('/setup/database', function () {
 
 // Installer admin setup page (handles GET + POST)
 Router::any('/install/admin', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/install_admin.page.php';
 });
@@ -308,7 +308,7 @@ Router::any('/login', function () {
             exit;
         }
 
-        $user = \Agora\Core\Auth\AuthManager::attempt($identifier, $password);
+        $user = \Moothold\Core\Auth\AuthManager::attempt($identifier, $password);
         if ($user !== null) {
             // Set redirect after login
             $redirect = $_POST['redirect'] ?? $_GET['redirect'] ?? '/';
@@ -324,7 +324,7 @@ Router::any('/login', function () {
     // Generate CSRF token for the form
     csrf_token();
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
     // Load OIDC providers for SSO buttons
@@ -340,7 +340,7 @@ Router::any('/login', function () {
 // Logout page
 Router::post('/logout', function () {
     require_once __DIR__ . '/app/Core/Auth/AuthManager.php';
-    \Agora\Core\Auth\AuthManager::logout();
+    \Moothold\Core\Auth\AuthManager::logout();
     header('Location: /');
     exit;
 });
@@ -355,7 +355,7 @@ Router::api('GET', '/extensions/list', function () {
     require_once __DIR__ . '/app/Extension/Api.php';
     require_once __DIR__ . '/app/Extension/ExtensionManager.php';
 
-    $manager = new \Agora\Extension\ExtensionManager(__DIR__);
+    $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
     $extensions = $manager->listExtensions();
     header('Content-Type: application/json');
     echo json_encode(['ok' => true, 'extensions' => $extensions]);
@@ -368,7 +368,7 @@ Router::api('GET', '/extensions/info', function () {
     require_once __DIR__ . '/app/Extension/ExtensionManager.php';
 
     $id = $_GET['id'] ?? '';
-    $manager = new \Agora\Extension\ExtensionManager(__DIR__);
+    $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
     $ext = $manager->getInstalledExtension($id);
     header('Content-Type: application/json');
     if ($ext) {
@@ -391,7 +391,7 @@ Router::api('POST', '/extensions/install', function () {
         return;
     }
 
-    $manager = new \Agora\Extension\ExtensionManager(__DIR__);
+    $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
     $result = $manager->installExtension($zipPath);
     header('Content-Type: application/json');
     if ($result['ok']) {
@@ -409,7 +409,7 @@ Router::api('POST', '/extensions/enable', function () {
     require_once __DIR__ . '/app/Extension/ExtensionManager.php';
 
     $id = $_POST['id'] ?? '';
-    $manager = new \Agora\Extension\ExtensionManager(__DIR__);
+    $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
     $result = $manager->enableExtension($id);
     header('Content-Type: application/json');
     if ($result['ok']) {
@@ -427,7 +427,7 @@ Router::api('POST', '/extensions/disable', function () {
     require_once __DIR__ . '/app/Extension/ExtensionManager.php';
 
     $id = $_POST['id'] ?? '';
-    $manager = new \Agora\Extension\ExtensionManager(__DIR__);
+    $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
     $result = $manager->disableExtension($id);
     header('Content-Type: application/json');
     if ($result['ok']) {
@@ -445,7 +445,7 @@ Router::api('POST', '/extensions/uninstall', function () {
     require_once __DIR__ . '/app/Extension/ExtensionManager.php';
 
     $id = $_POST['id'] ?? '';
-    $manager = new \Agora\Extension\ExtensionManager(__DIR__);
+    $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
     $result = $manager->uninstallExtension($id);
     header('Content-Type: application/json');
     if ($result['ok']) {
@@ -464,7 +464,7 @@ Router::api('POST', '/extensions/update', function () {
 
     $id = $_POST['id'] ?? '';
     $newPath = $_POST['path'] ?? '';
-    $manager = new \Agora\Extension\ExtensionManager(__DIR__);
+    $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
     $result = $manager->updateExtension($id, $newPath);
     header('Content-Type: application/json');
     if ($result['ok']) {
@@ -482,7 +482,7 @@ Router::api('POST', '/extensions/safe-mode', function () {
     require_once __DIR__ . '/app/Extension/ExtensionManager.php';
 
     $action = $_POST['action'] ?? 'status';
-    $manager = new \Agora\Extension\ExtensionManager(__DIR__);
+    $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
 
     if ($action === 'on') {
         $result = $manager->enableSafeMode();
@@ -501,10 +501,10 @@ Router::get('/admin/extensions', function () {
     require_once __DIR__ . '/app/Extension/Api.php';
     require_once __DIR__ . '/app/Extension/ExtensionManager.php';
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
-    $manager = new \Agora\Extension\ExtensionManager(__DIR__);
+    $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
     $extensions = $manager->listExtensions();
     $inSafeMode = $manager->isSafeMode();
 
@@ -555,10 +555,10 @@ Router::any('/register', function () {
             $regErrors['password'] = 'Password must be at least 6 characters.';
         }
         if (!$regErrors) {
-            $existing = \Agora\Core\Auth\User::find($username);
+            $existing = \Moothold\Core\Auth\User::find($username);
             if ($existing) {
                 $regErrors['username'] = 'Username already taken.';
-            } elseif (\Agora\Core\Auth\User::findByEmail($email)) {
+            } elseif (\Moothold\Core\Auth\User::findByEmail($email)) {
                 $regErrors['email'] = 'Email already registered.';
             } else {
                 // Get registration mode
@@ -571,12 +571,12 @@ Router::any('/register', function () {
 
                 if ($regMode === 'closed') {
                     $regErrors['system'] = 'Registration is currently closed.';
-                } elseif ($regMode === 'invite' && !\Agora\Core\Safety::inviteValid(trim((string)($_POST['invite_code'] ?? '')))) {
+                } elseif ($regMode === 'invite' && !\Moothold\Core\Safety::inviteValid(trim((string)($_POST['invite_code'] ?? '')))) {
                     $regErrors['code'] = 'A valid invite code is required.';
                 } elseif (trim((string)($config['signup_question'] ?? '')) !== '' && mb_strtolower(trim((string)($_POST['signup_reply'] ?? ''))) !== mb_strtolower(trim((string)($config['signup_answer'] ?? '')))) {
                     $regErrors['question'] = 'The answer to the security question is wrong.';
                 } else {
-                    if ($regMode === 'invite') { \Agora\Core\Safety::consumeInvite(trim((string)$_POST['invite_code'])); }
+                    if ($regMode === 'invite') { \Moothold\Core\Safety::consumeInvite(trim((string)$_POST['invite_code'])); }
                     // Create user
                     $storageDir = __DIR__ . '/storage/data/';
                     $usersFile = $storageDir . 'users.json';
@@ -608,16 +608,16 @@ Router::any('/register', function () {
                             require_once __DIR__ . '/app/Core/Mailer.php';
                             require_once __DIR__ . '/app/Core/MailTokens.php';
                             require_once __DIR__ . '/app/Core/MailTemplates.php';
-                            $token = \Agora\Core\MailTokens::create($maxId + 1, 'verify');
-                            $baseUrl = \Agora\Core\Mailer::baseUrl();
+                            $token = \Moothold\Core\MailTokens::create($maxId + 1, 'verify');
+                            $baseUrl = \Moothold\Core\Mailer::baseUrl();
                             $link = $baseUrl . '/verify/' . $token;
-                            $rendered = \Agora\Core\MailTemplates::render('verify', [
-                                'site' => $lang['site_name'] ?? 'Agora',
+                            $rendered = \Moothold\Core\MailTemplates::render('verify', [
+                                'site' => $lang['site_name'] ?? 'Moothold',
                                 'user' => $username,
                                 'link' => $link,
                             ]);
-                            \Agora\Core\Mailer::queue($email, $rendered['subject'], $rendered['body']);
-                            \Agora\Core\Mailer::drain(5);
+                            \Moothold\Core\Mailer::queue($email, $rendered['subject'], $rendered['body']);
+                            \Moothold\Core\Mailer::drain(5);
                         } catch (\Throwable $e) {
                             // Silently fail - don't break registration
                             error_log('Verification email failed: ' . $e->getMessage());
@@ -638,7 +638,7 @@ Router::any('/register', function () {
     // Generate CSRF token for the form
     csrf_token();
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     $regCfg = @json_decode((string)@file_get_contents(__DIR__ . '/storage/app.config.json'), true) ?: [];
     $regMode = $regCfg['registration_mode'] ?? 'public';
@@ -658,7 +658,7 @@ Router::any('/forgot', function () {
     require_once __DIR__ . '/app/Core/MailTokens.php';
     require_once __DIR__ . '/app/Core/MailTemplates.php';
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $error = '';
     $success = '';
 
@@ -673,7 +673,7 @@ Router::any('/forgot', function () {
             
             // Find user by email (case-insensitive)
             if ($email !== '') {
-                $users = \Agora\Core\Auth\User::all();
+                $users = \Moothold\Core\Auth\User::all();
                 $user = null;
                 foreach ($users as $u) {
                     if (strcasecmp($u->email ?? '', $email) === 0) {
@@ -684,16 +684,16 @@ Router::any('/forgot', function () {
                 
                 if ($user) {
                     try {
-                        $token = \Agora\Core\MailTokens::create($user->id, 'reset');
-                        $baseUrl = \Agora\Core\Mailer::baseUrl();
+                        $token = \Moothold\Core\MailTokens::create($user->id, 'reset');
+                        $baseUrl = \Moothold\Core\Mailer::baseUrl();
                         $link = $baseUrl . '/reset/' . $token;
-                        $rendered = \Agora\Core\MailTemplates::render('reset', [
-                            'site' => $lang['site_name'] ?? 'Agora',
+                        $rendered = \Moothold\Core\MailTemplates::render('reset', [
+                            'site' => $lang['site_name'] ?? 'Moothold',
                             'user' => $user->username,
                             'link' => $link,
                         ]);
-                        \Agora\Core\Mailer::queue($user->email, $rendered['subject'], $rendered['body']);
-                        \Agora\Core\Mailer::drain(5);
+                        \Moothold\Core\Mailer::queue($user->email, $rendered['subject'], $rendered['body']);
+                        \Moothold\Core\Mailer::drain(5);
                     } catch (\Throwable $e) {
                         // Silently fail - don't reveal whether email exists
                         error_log('Password reset email failed: ' . $e->getMessage());
@@ -717,18 +717,18 @@ Router::any('/reset/{token}', function ($params) {
     require_once __DIR__ . '/app/Core/Auth/User.php';
     require_once __DIR__ . '/app/Core/MailTokens.php';
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $token = $params['token'] ?? '';
     $error = '';
     $success = '';
 
     // Validate token first
-    $userId = \Agora\Core\MailTokens::check($token, 'reset');
+    $userId = \Moothold\Core\MailTokens::check($token, 'reset');
     if (!$userId) {
         $error = $lang['auth_reset_invalid'] ?? 'This reset link is invalid or has expired.';
     }
 
-    $user = $userId ? \Agora\Core\Auth\User::findUserById($userId) : null;
+    $user = $userId ? \Moothold\Core\Auth\User::findUserById($userId) : null;
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user) {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
@@ -743,7 +743,7 @@ Router::any('/reset/{token}', function ($params) {
                 $error = $lang['auth_password_mismatch'] ?? 'Passwords do not match.';
             } else {
                 // Consume the token (single-use)
-                $consumed = \Agora\Core\MailTokens::consume($token, 'reset');
+                $consumed = \Moothold\Core\MailTokens::consume($token, 'reset');
                 if ($consumed === $userId) {
                     // Update password using the same code path as /settings
                     $user->password_hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
@@ -770,14 +770,14 @@ Router::get('/verify/{token}', function ($params) {
     require_once __DIR__ . '/app/Core/Auth/User.php';
     require_once __DIR__ . '/app/Core/MailTokens.php';
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $token = $params['token'] ?? '';
     $error = '';
     $success = '';
 
-    $userId = \Agora\Core\MailTokens::consume($token, 'verify');
+    $userId = \Moothold\Core\MailTokens::consume($token, 'verify');
     if ($userId) {
-        $user = \Agora\Core\Auth\User::findUserById($userId);
+        $user = \Moothold\Core\Auth\User::findUserById($userId);
         if ($user) {
             $user->email_verified_at = date('Y-m-d H:i:s');
             $user->status = 'active';
@@ -799,17 +799,17 @@ Router::get('/verify/{token}', function ($params) {
 
 // GET /new - New thread form (requires login); guests get redirect
 Router::any('/new', function () {
-    if (!\Agora\Core\Auth\AuthManager::is_authenticated()) {
+    if (!\Moothold\Core\Auth\AuthManager::is_authenticated()) {
         header('Location: /login');
         exit;
     }
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     $error = '';
     $success = false;
 
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $routeHandledPost = true; // the view must not process the POST a second time
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -822,10 +822,10 @@ Router::any('/new', function () {
 
             if (!$title || !$content) {
                 $error = 'Title and content are required.';
-            } elseif (($safety = agora_post_safety_error($title . "\n" . $content, \Agora\Core\Auth\AuthManager::get_current_user())) !== '') {
+            } elseif (($safety = moothold_post_safety_error($title . "\n" . $content, \Moothold\Core\Auth\AuthManager::get_current_user())) !== '') {
                 $error = $safety;
             } else {
-                $currentUserId = \Agora\Core\Auth\AuthManager::get_current_user_id();
+                $currentUserId = \Moothold\Core\Auth\AuthManager::get_current_user_id();
 
                 $thread = $db->insert('threads', [
                     'user_id' => $currentUserId,
@@ -842,7 +842,7 @@ Router::any('/new', function () {
                 $threadId = $thread['id'];
 
                 // Create the first post (the thread starter) - sanitize and render markdown
-                $sanitizedContent = \Agora\Core\MarkdownRenderer::sanitize_post($content);
+                $sanitizedContent = \Moothold\Core\MarkdownRenderer::sanitize_post($content);
                 $db->insert('posts', [
                     'thread_id' => $threadId,
                     'user_id' => $currentUserId,
@@ -853,7 +853,7 @@ Router::any('/new', function () {
                 ]);
 
                 // Update user post count
-                $user = \Agora\Core\Auth\User::findUserById($currentUserId);
+                $user = \Moothold\Core\Auth\User::findUserById($currentUserId);
                 if ($user) {
                     $user->incrementPosts();
                     $user->save();
@@ -879,10 +879,10 @@ Router::any('/new', function () {
 
 // GET /latest - Latest threads
 Router::get('/latest', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $rawThreads = $db->getThreads();
 
     $threads = [];
@@ -890,7 +890,7 @@ Router::get('/latest', function () {
         $author = $t['author_name'] ?? ($t['author'] ?? 'Unknown');
         $userId = $t['user_id'] ?? null;
         if ($userId) {
-            $user = \Agora\Core\Auth\User::findUserById((int)$userId);
+            $user = \Moothold\Core\Auth\User::findUserById((int)$userId);
             if ($user) $author = $user->username;
         }
         $categoryName = '';
@@ -921,10 +921,10 @@ Router::get('/latest', function () {
 
 // GET /unread - Unread threads
 Router::get('/unread', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $rawThreads = $db->getThreads();
 
     $threads = [];
@@ -932,7 +932,7 @@ Router::get('/unread', function () {
         $author = $t['author_name'] ?? ($t['author'] ?? 'Unknown');
         $userId = $t['user_id'] ?? null;
         if ($userId) {
-            $user = \Agora\Core\Auth\User::findUserById((int)$userId);
+            $user = \Moothold\Core\Auth\User::findUserById((int)$userId);
             if ($user) $author = $user->username;
         }
         $categoryName = '';
@@ -963,11 +963,11 @@ Router::get('/unread', function () {
 
 // GET /profile - Current user's profile (redirect to /u/{username})
 Router::get('/profile', function () {
-    if (!\Agora\Core\Auth\AuthManager::is_authenticated()) {
+    if (!\Moothold\Core\Auth\AuthManager::is_authenticated()) {
         header('Location: /login');
         exit;
     }
-    $user = \Agora\Core\Auth\AuthManager::get_current_user();
+    $user = \Moothold\Core\Auth\AuthManager::get_current_user();
     if ($user) {
         header('Location: /u/' . urlencode($user->username));
         exit;
@@ -978,11 +978,11 @@ Router::get('/profile', function () {
 
 // GET /u/{name} - User profile
 Router::get('/u/{name}', function ($params) {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
     $username = $params['name'] ?? '';
-    $user = \Agora\Core\Auth\User::find($username);
+    $user = \Moothold\Core\Auth\User::find($username);
 
     if (!$user) {
         http_response_code(404);
@@ -993,7 +993,7 @@ Router::get('/u/{name}', function ($params) {
     }
 
     // Get user's threads
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $threads = [];
     try {
         $rawThreads = $db->getThreads();
@@ -1012,18 +1012,18 @@ Router::get('/u/{name}', function ($params) {
 
 // GET /settings - User settings page
 Router::any('/settings', function () {
-    if (!\Agora\Core\Auth\AuthManager::is_authenticated()) {
+    if (!\Moothold\Core\Auth\AuthManager::is_authenticated()) {
         header('Location: /login');
         exit;
     }
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     $success = '';
     $error = '';
 
-    $currentUserId = \Agora\Core\Auth\AuthManager::get_current_user_id();
-    $user = \Agora\Core\Auth\User::findUserById($currentUserId);
+    $currentUserId = \Moothold\Core\Auth\AuthManager::get_current_user_id();
+    $user = \Moothold\Core\Auth\User::findUserById($currentUserId);
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
@@ -1050,14 +1050,14 @@ Router::any('/settings', function () {
 
 // GET /search - Search
 Router::get('/search', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
     $q = trim($_GET['q'] ?? '');
     $threads = [];
 
     if ($q) {
-        $db = \Agora\Core\Database::getInstance();
+        $db = \Moothold\Core\Database::getInstance();
         $allThreads = $db->getThreads();
         $qLower = mb_strtolower($q);
 
@@ -1075,7 +1075,7 @@ Router::get('/search', function () {
 
 // GET /notifications - Notifications page
 Router::get('/notifications', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
     include __DIR__ . '/app/Views/notifications.page.php';
@@ -1085,21 +1085,21 @@ Router::get('/notifications', function () {
 
 // GET /legal/imprint
 Router::get('/legal/imprint', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/legal_imprint.page.php';
 });
 
 // GET /legal/privacy
 Router::get('/legal/privacy', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/legal_privacy.page.php';
 });
 
 // GET /legal/rules
 Router::get('/legal/rules', function () {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/legal_rules.page.php';
 });
@@ -1108,13 +1108,13 @@ Router::get('/legal/rules', function () {
 
 // GET /admin/categories - Admin categories page
 Router::any('/admin/categories', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     $success = '';
 
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $categories = [];
     try {
         $categories = $db->select('categories');
@@ -1157,21 +1157,21 @@ Router::any('/admin/categories', function () {
 
 // GET|POST /admin/appearance - theme customizer (A1): accent colours, radius, density, tagline, footer, custom CSS
 Router::any('/admin/appearance', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
     require_once __DIR__ . '/app/Core/Appearance.php';
-    $lang = agora_lang(); $viewSlots = []; $success = ''; $error = '';
+    $lang = moothold_lang(); $viewSlots = []; $success = ''; $error = '';
     $configFile = __DIR__ . '/storage/app.config.json';
     $config = file_exists($configFile) ? (json_decode(file_get_contents($configFile), true) ?: []) : [];
-    $cur = array_merge(\Agora\Core\Appearance::defaults(), (array)($config['appearance'] ?? []));
+    $cur = array_merge(\Moothold\Core\Appearance::defaults(), (array)($config['appearance'] ?? []));
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
             $error = 'Invalid CSRF token.';
         } elseif (!empty($_POST['reset'])) {
-            unset($config['appearance']); $cur = \Agora\Core\Appearance::defaults();
+            unset($config['appearance']); $cur = \Moothold\Core\Appearance::defaults();
             file_put_contents($configFile, json_encode($config, JSON_PRETTY_PRINT), LOCK_EX);
             $success = 'Appearance reset to the defaults.';
         } else {
-            [$new, $errs] = \Agora\Core\Appearance::sanitize($_POST, $cur);
+            [$new, $errs] = \Moothold\Core\Appearance::sanitize($_POST, $cur);
             if ($errs) { $error = implode(' ', $errs); $cur = array_merge($cur, array_intersect_key($_POST, $cur)); }
             else {
                 $config['appearance'] = $new; $cur = $new;
@@ -1185,28 +1185,28 @@ Router::any('/admin/appearance', function () {
 
 // GET|POST /admin/invites - invite links (single/multi use, expiry)
 Router::any('/admin/invites', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
     require_once __DIR__ . '/app/Core/Safety.php';
-    $lang = agora_lang(); $viewSlots = []; $success = ''; $error = '';
+    $lang = moothold_lang(); $viewSlots = []; $success = ''; $error = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) { http_response_code(403); $error = 'Invalid CSRF token.'; }
-        elseif (($_POST['do'] ?? '') === 'revoke') { \Agora\Core\Safety::revokeInvite((string)($_POST['code'] ?? '')); $success = 'Invite revoked.'; }
+        elseif (($_POST['do'] ?? '') === 'revoke') { \Moothold\Core\Safety::revokeInvite((string)($_POST['code'] ?? '')); $success = 'Invite revoked.'; }
         else {
             $uses = max(0, min(10000, (int)($_POST['max_uses'] ?? 1)));
             $days = max(0, min(365, (int)($_POST['days'] ?? 0)));
-            \Agora\Core\Safety::createInvite($uses, $days, (string)($_POST['note'] ?? ''));
+            \Moothold\Core\Safety::createInvite($uses, $days, (string)($_POST['note'] ?? ''));
             $success = 'Invite created.';
         }
     }
-    $invites = array_reverse(\Agora\Core\Safety::invites());
+    $invites = array_reverse(\Moothold\Core\Safety::invites());
     include __DIR__ . '/app/Views/admin_invites.page.php';
 });
 
 // GET|POST /admin/email - Admin email templates page
 Router::any('/admin/email', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
     require_once __DIR__ . '/app/Core/MailTemplates.php';
-    $lang = agora_lang(); $viewSlots = []; $success = ''; $error = '';
+    $lang = moothold_lang(); $viewSlots = []; $success = ''; $error = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
             $error = 'Invalid CSRF token.';
@@ -1216,36 +1216,36 @@ Router::any('/admin/email', function () {
                     $subj = trim((string)($_POST['subject_' . $name] ?? ''));
                     $body = trim((string)($_POST['body_' . $name] ?? ''));
                     if ($subj && $body) {
-                        \Agora\Core\MailTemplates::set($name, $subj, $body);
+                        \Moothold\Core\MailTemplates::set($name, $subj, $body);
                         $success = 'Email templates saved.';
                     }
                 } elseif (isset($_POST['reset_' . $name])) {
-                    \Agora\Core\MailTemplates::reset($name);
+                    \Moothold\Core\MailTemplates::reset($name);
                     $success = 'Template reset to default.';
                 }
             }
         }
     }
-    $templates = \Agora\Core\MailTemplates::all();
+    $templates = \Moothold\Core\MailTemplates::all();
     include __DIR__ . '/app/Views/admin_email.page.php';
 });
 
 // GET|POST /admin/jobs - background job queue (email etc.)
 Router::any('/admin/jobs', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
     foreach (['JobQueue', 'Worker', 'Mailer'] as $c) { require_once __DIR__ . '/app/Core/' . $c . '.php'; }
-    $lang = agora_lang(); $viewSlots = []; $success = ''; $error = '';
-    $queue = new \Agora\Core\JobQueue(__DIR__);
+    $lang = moothold_lang(); $viewSlots = []; $success = ''; $error = '';
+    $queue = new \Moothold\Core\JobQueue(__DIR__);
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) { http_response_code(403); $error = 'Invalid CSRF token.'; }
         else {
             $do = (string)($_POST['do'] ?? '');
-            if ($do === 'run') { $success = \Agora\Core\Mailer::drain(20) . ' mail job(s) processed.'; }
+            if ($do === 'run') { $success = \Moothold\Core\Mailer::drain(20) . ' mail job(s) processed.'; }
             elseif ($do === 'cleanup') { $success = $queue->cleanup(86400) . ' old job(s) removed.'; }
             elseif ($do === 'test') {
-                $me = \Agora\Core\Auth\AuthManager::get_current_user();
-                $id = $me ? \Agora\Core\Mailer::queue((string)$me->email, 'Agora test email', "This is a test email from your forum.\n") : '';
-                if ($id === '') { $error = 'Your account has no valid email address.'; } else { \Agora\Core\Mailer::drain(1); $success = 'Test email queued and processed.'; }
+                $me = \Moothold\Core\Auth\AuthManager::get_current_user();
+                $id = $me ? \Moothold\Core\Mailer::queue((string)$me->email, 'Moothold test email', "This is a test email from your forum.\n") : '';
+                if ($id === '') { $error = 'Your account has no valid email address.'; } else { \Moothold\Core\Mailer::drain(1); $success = 'Test email queued and processed.'; }
             }
         }
     }
@@ -1256,7 +1256,7 @@ Router::any('/admin/jobs', function () {
 
 // GET|POST /admin/legal - edit imprint / privacy / rules
 Router::any('/admin/legal', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
     $lang = []; $viewSlots = []; $success = '';
     $configFile = __DIR__ . '/storage/app.config.json';
     $config = file_exists($configFile) ? (json_decode(file_get_contents($configFile), true) ?: []) : [];
@@ -1276,9 +1276,9 @@ Router::any('/admin/legal', function () {
 
 // POST /admin/categories/delete/{id} - delete a category (threads are moved to "no category")
 Router::post('/admin/categories/delete/{id}', function ($params) {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
     if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) { http_response_code(403); echo 'Invalid CSRF token.'; exit; }
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $id = (int)($params['id'] ?? 0);
     $db->update('threads', ['category_id' => null], ['category_id' => $id]);
     $db->deleteWhere('categories', ['id' => $id]);
@@ -1288,9 +1288,9 @@ Router::post('/admin/categories/delete/{id}', function ($params) {
 
 // GET|POST /admin/categories/edit/{id} - edit a category
 Router::any('/admin/categories/edit/{id}', function ($params) {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
     $lang = []; $viewSlots = []; $success = '';
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $id = (int)($params['id'] ?? 0);
     $rows = $db->select('categories', [], ['id' => $id]);
     if (empty($rows)) { http_response_code(404); include __DIR__ . '/app/Views/404.page.php'; exit; }
@@ -1318,24 +1318,24 @@ Router::any('/admin/categories/edit/{id}', function ($params) {
 
 // GET /admin/users - Admin users page
 Router::get('/admin/users', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
-    $users = \Agora\Core\Auth\User::all();
+    $users = \Moothold\Core\Auth\User::all();
 
     include __DIR__ . '/app/Views/admin_users.page.php';
 });
 
 // POST /admin/users/action/{id} - suspend / unsuspend / ban / unban / role / delete
 Router::post('/admin/users/action/{id}', function ($params) {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
     if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) { http_response_code(403); echo 'Invalid CSRF token.'; exit; }
     $id = (int)($params['id'] ?? 0);
     $action = (string)($_POST['action'] ?? '');
-    $u = \Agora\Core\Auth\User::findUserById($id);
-    $me = \Agora\Core\Auth\AuthManager::get_current_user();
+    $u = \Moothold\Core\Auth\User::findUserById($id);
+    $me = \Moothold\Core\Auth\AuthManager::get_current_user();
     $msg = 'error=1';
     if ($u && $u->role !== 'admin' && (!$me || (int)$me->id !== $id)) {
         if (in_array($action, ['suspend', 'ban'], true)) { $u->status = $action === 'ban' ? 'banned' : 'suspended'; $u->remember_token = null; $u->save(); $msg = 'ok=' . $action; }
@@ -1349,12 +1349,12 @@ Router::post('/admin/users/action/{id}', function ($params) {
 
 // GET /admin/users.csv - CSV export
 Router::get('/admin/users.csv', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="users.csv"');
     $out = fopen('php://output', 'w');
     fputcsv($out, ['id', 'username', 'email', 'role', 'status', 'created_at']);
-    foreach (\Agora\Core\Auth\User::all() as $u) {
+    foreach (\Moothold\Core\Auth\User::all() as $u) {
         $cell = fn($v) => preg_match('/^[=+\-@]/', (string)$v) ? "'" . $v : $v;
         fputcsv($out, [$u->id, $cell($u->username), $cell($u->email), $u->role, $u->status, $u->created_at]);
     }
@@ -1377,9 +1377,9 @@ Router::get('/media/{file}', function ($params) {
 
 // GET /admin/settings - Admin settings page
 Router::any('/admin/settings', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
     $success = '';
 
@@ -1453,12 +1453,12 @@ Router::any('/admin/settings', function () {
 
 // GET /admin/threads - Admin threads management
 Router::get('/admin/threads', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
     $threads = [];
     try {
         $threads = $db->getThreads();
@@ -1477,9 +1477,9 @@ Router::get('/admin/threads', function () {
 
 // GET /admin/logs - Admin logs page
 Router::get('/admin/logs', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
     $logs = [];
@@ -1496,9 +1496,9 @@ Router::get('/admin/logs', function () {
 
 // GET /admin/backups - Admin backups page
 Router::get('/admin/backups', function () {
-    \Agora\Core\Auth\AuthManager::require_admin();
+    \Moothold\Core\Auth\AuthManager::require_admin();
 
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
     require_once __DIR__ . '/app/Services/BackupService.php';
@@ -1507,11 +1507,11 @@ Router::get('/admin/backups', function () {
 
 // GET /c/{id} - Category threads
 Router::get('/c/{id}', function ($params) {
-    $lang = agora_lang();
+    $lang = moothold_lang();
     $viewSlots = [];
 
     $categoryId = (int)($params['id'] ?? 0);
-    $db = \Agora\Core\Database::getInstance();
+    $db = \Moothold\Core\Database::getInstance();
 
     // Get category
     $category = null;
@@ -1538,7 +1538,7 @@ Router::get('/c/{id}', function ($params) {
                 $author = '';
                 $userId = $t['user_id'] ?? null;
                 if ($userId) {
-                    $user = \Agora\Core\Auth\User::findUserById((int)$userId);
+                    $user = \Moothold\Core\Auth\User::findUserById((int)$userId);
                     if ($user) $author = $user->username;
                 }
                 if (!$author) { $author = $t['author_name'] ?? ($t['author'] ?? 'Unknown'); }
@@ -1590,7 +1590,7 @@ Router::get('/c/{id}', function ($params) {
 // GET /api/notifications/count
 Router::get('/api/notifications/count', function () {
     header('Content-Type: application/json');
-    if (!\Agora\Core\Auth\AuthManager::is_authenticated()) {
+    if (!\Moothold\Core\Auth\AuthManager::is_authenticated()) {
         echo json_encode(['count' => 0]);
         exit;
     }

@@ -8,8 +8,8 @@
 require_once __DIR__ . '/../../app/Core/JobQueue.php';
 require_once __DIR__ . '/../../app/Core/Worker.php';
 
-use Agora\Core\JobQueue;
-use Agora\Core\Worker;
+use Moothold\Core\JobQueue;
+use Moothold\Core\Worker;
 
 class WorkerTest {
     private $tmpDir;
@@ -18,7 +18,7 @@ class WorkerTest {
     private $handlerResults = [];
 
     public function setUp(): void {
-        $this->tmpDir = sys_get_temp_dir() . '/agora-wrk-test-' . uniqid();
+        $this->tmpDir = sys_get_temp_dir() . '/moothold-wrk-test-' . uniqid();
         mkdir($this->tmpDir . '/storage/queue', 0755, true);
         $this->queue = new JobQueue($this->tmpDir);
         $this->worker = new Worker($this->queue);

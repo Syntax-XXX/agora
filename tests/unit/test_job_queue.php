@@ -7,14 +7,14 @@
 
 require_once __DIR__ . '/../../app/Core/JobQueue.php';
 
-use Agora\Core\JobQueue;
+use Moothold\Core\JobQueue;
 
 class JobQueueTest {
     private $tmpDir;
     private $queue;
 
     public function setUp(): void {
-        $this->tmpDir = sys_get_temp_dir() . '/agora-jq-test-' . uniqid();
+        $this->tmpDir = sys_get_temp_dir() . '/moothold-jq-test-' . uniqid();
         mkdir($this->tmpDir . '/storage/queue', 0755, true);
         $this->queue = new JobQueue($this->tmpDir);
     }

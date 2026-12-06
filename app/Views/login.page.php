@@ -1,17 +1,17 @@
 <?php
 /**
- * Agora Forum — Login Page
+ * Moothold Forum — Login Page
  */
 
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/User.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 
-$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
+$lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 
 // If already logged in, redirect to home
-if (\Agora\Core\Auth\AuthManager::is_authenticated()) {
-    $redirect = $_SESSION['agora_redirect_after_login'] ?? '/';
+if (\Moothold\Core\Auth\AuthManager::is_authenticated()) {
+    $redirect = $_SESSION['moothold_redirect_after_login'] ?? '/';
     header('Location: ' . $redirect);
     exit;
 }
@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($identifier === '' || $password === '') {
             $error = $lang['auth_login_error'] ?? 'Please enter your username and password.';
         } else {
-            $user = \Agora\Core\Auth\AuthManager::attempt($identifier, $password);
+            $user = \Moothold\Core\Auth\AuthManager::attempt($identifier, $password);
             if ($user !== null) {
                 header('Location: /');
                 exit;
@@ -37,15 +37,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="<?= e($theme) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — <?= e($lang['forum_name'] ?? 'Agora') ?></title>
-    <link rel="stylesheet" href="/assets/css/agora_design.css">
+    <title>Login — <?= e($lang['forum_name'] ?? 'Moothold') ?></title>
+    <link rel="stylesheet" href="/assets/css/moothold_design.css">
     <link rel="stylesheet" href="/assets/css/forum.css">
     <style>
         .login-container { max-width: 400px; margin: 80px auto; }
@@ -57,7 +57,7 @@ $theme = $_COOKIE['agora_theme'] ?? 'light';
 
     <div class="container login-container">
         <div class="card login-card">
-            <h1 class="login-title"><?= e($lang['auth_login_title'] ?? 'Login to Agora') ?></h1>
+            <h1 class="login-title"><?= e($lang['auth_login_title'] ?? 'Login to Moothold') ?></h1>
 
             <?php if ($error): ?>
                 <div class="alert alert-danger"><?= e($error) ?></div>

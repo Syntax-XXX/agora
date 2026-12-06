@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Simple Router
+ * Moothold Forum — Simple Router
  * 
  * A minimal PSR-15-like router that:
  * - Parses the URL path
@@ -11,7 +11,7 @@
  * Route registration happens in forum_routes.php.
  */
 
-namespace Agora\Core;
+namespace Moothold\Core;
 
 class Router {
     /**
@@ -105,7 +105,7 @@ class Router {
         }
 
         // Load extension routes
-        $manager = new \Agora\Extension\ExtensionManager(FORUM_ROOT);
+        $manager = new \Moothold\Extension\ExtensionManager(FORUM_ROOT);
         $manager->registerAllEnabledExtensionRoutes();
     }
 

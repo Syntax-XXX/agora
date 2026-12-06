@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Admin Thread Management
+ * Moothold Forum — Admin Thread Management
  * 
  * Administrators-only panel for thread moderation:
  * - View, pin/unpin, lock/unlock, delete threads
@@ -12,13 +12,13 @@
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 
-use Agora\Core\Auth\AuthManager;
+use Moothold\Core\Auth\AuthManager;
 
 // Require admin access
 AuthManager::require_admin();
 
-$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../..//app/Lang/en.php');
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../..//app/Lang/en.php');
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 
 // Handle actions
 $action = $_POST['action'] ?? $_GET['action'] ?? '';

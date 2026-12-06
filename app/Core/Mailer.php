@@ -1,5 +1,5 @@
 <?php
-namespace Agora\Core;
+namespace Moothold\Core;
 
 /** Outgoing email: messages are queued (JobQueue 'send_email', queue 'mail'); Worker delivers them. */
 class Mailer
@@ -61,7 +61,7 @@ class Mailer
         if ($host !== '') {
             self::smtp($cfg, $host, $from, $to, $subject, $body);
             $log['transport'] = 'smtp';
-        } elseif (getenv('AGORA_MAIL_LOG_ONLY') !== '1' && function_exists('mail') && ($sp = (string)ini_get('sendmail_path')) !== '' && is_executable(strtok($sp, ' '))) {
+        } elseif (getenv('MOOTHOLD_MAIL_LOG_ONLY') !== '1' && function_exists('mail') && ($sp = (string)ini_get('sendmail_path')) !== '' && is_executable(strtok($sp, ' '))) {
             if (!@mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body,
                 "From: $from\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0")) {
                 throw new \RuntimeException('mail() failed');
@@ -85,11 +85,11 @@ class Mailer
             if ($r === '' || $r[0] !== $ok[0]) { throw new \RuntimeException('SMTP error: ' . trim($r)); }
             return $r;
         };
-        $cmd('', '2'); $cmd('EHLO agora', '2');
+        $cmd('', '2'); $cmd('EHLO moothold', '2');
         if ($port !== 465 && $port !== 25) {
             $cmd('STARTTLS', '2');
             if (!stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) { throw new \RuntimeException('STARTTLS failed'); }
-            $cmd('EHLO agora', '2');
+            $cmd('EHLO moothold', '2');
         }
         if (($cfg['smtp_username'] ?? '') !== '') {
             $cmd('AUTH LOGIN', '3'); $cmd(base64_encode((string)$cfg['smtp_username']), '3'); $cmd(base64_encode((string)($cfg['smtp_password'] ?? '')), '2');

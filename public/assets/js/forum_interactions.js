@@ -1,5 +1,5 @@
 /**
- * Agora Forum — Interactive JavaScript
+ * Moothold Forum — Interactive JavaScript
  * 
  * Handles AJAX interactions, moderation tools, quote-replies,
  * post reactions, notifications, and theme switching.
@@ -18,7 +18,7 @@
 (function() {
     'use strict';
 
-    var Agora = window.Agora = window.Agora || {};
+    var Moothold = window.Moothold = window.Moothold || {};
 
     // ============================================================
     // CSRF Token Management
@@ -28,7 +28,7 @@
      * Get CSRF token from meta tag or cookie.
      * @returns {string|null}
      */
-    Agora.getCsrfToken = function() {
+    Moothold.getCsrfToken = function() {
         var metaTag = document.querySelector('meta[name="csrf-token"]');
         if (metaTag) return metaTag.getAttribute('content');
         return null;
@@ -40,7 +40,7 @@
      * @param {Object} options
      * @returns {Promise<Response>}
      */
-    Agora.fetchJson = function(url, options) {
+    Moothold.fetchJson = function(url, options) {
         options = options || {};
         options.method = options.method || 'POST';
         options.headers = options.headers || {};
@@ -51,7 +51,7 @@
         }
 
         // Add CSRF token
-        var csrfToken = Agora.getCsrfToken();
+        var csrfToken = Moothold.getCsrfToken();
         if (csrfToken) {
             options.headers['X-CSRF-Token'] = csrfToken;
         }
@@ -82,12 +82,12 @@
      * @param {Function} onSuccess
      * @param {Function} onError
      */
-    Agora.ajax = function(method, url, data, onSuccess, onError) {
+    Moothold.ajax = function(method, url, data, onSuccess, onError) {
         var xhr = new XMLHttpRequest();
         xhr.open(method, url, true);
         xhr.setRequestHeader('Content-Type', 'application/json');
 
-        var csrfToken = Agora.getCsrfToken();
+        var csrfToken = Moothold.getCsrfToken();
         if (csrfToken) {
             xhr.setRequestHeader('X-CSRF-Token', csrfToken);
         }
@@ -114,7 +114,7 @@
     /**
      * Initialize quote-reply functionality.
      */
-    Agora.initQuoteReply = function() {
+    Moothold.initQuoteReply = function() {
         var buttons = document.querySelectorAll('[data-action="quote"]');
         buttons.forEach(function(btn) {
             btn.addEventListener('click', function() {
@@ -148,11 +148,11 @@
      * Toggle a post reaction (like/unlike).
      * @param {number} postId
      */
-    Agora.toggleReaction = function(postId) {
+    Moothold.toggleReaction = function(postId) {
         var likeBtn = document.querySelector('[data-action="like"][data-post-id="' + postId + '"]');
         if (!likeBtn) return;
 
-        Agora.fetchJson('/api/reaction/' + postId, {
+        Moothold.fetchJson('/api/reaction/' + postId, {
             method: 'POST',
             body: JSON.stringify({})
         }).then(function(result) {
@@ -169,12 +169,12 @@
     /**
      * Initialize reaction buttons.
      */
-    Agora.initReactions = function() {
+    Moothold.initReactions = function() {
         var likeBtns = document.querySelectorAll('[data-action="like"]');
         likeBtns.forEach(function(btn) {
             btn.addEventListener('click', function() {
                 var postId = btn.getAttribute('data-post-id');
-                Agora.toggleReaction(postId);
+                Moothold.toggleReaction(postId);
             });
         });
     };
@@ -187,7 +187,7 @@
      * Update notification count in header.
      * @param {number} count
      */
-    Agora.updateNotifications = function(count) {
+    Moothold.updateNotifications = function(count) {
         var bell = document.getElementById('notificationBell');
         if (!bell) return;
 
@@ -205,10 +205,10 @@
     /**
      * Poll for new notifications.
      */
-    Agora.pollNotifications = function() {
-        Agora.fetchJson('/api/notifications/count').then(function(result) {
+    Moothold.pollNotifications = function() {
+        Moothold.fetchJson('/api/notifications/count').then(function(result) {
             if (result.data) {
-                Agora.updateNotifications(result.data.count || 0);
+                Moothold.updateNotifications(result.data.count || 0);
             }
         }).catch(function() {});
     };
@@ -216,10 +216,10 @@
     /**
      * Initialize notification polling.
      */
-    Agora.initNotifications = function() {
-        Agora.pollNotifications();
+    Moothold.initNotifications = function() {
+        Moothold.pollNotifications();
         // Poll every 60 seconds
-        setInterval(Agora.pollNotifications, 60000);
+        setInterval(Moothold.pollNotifications, 60000);
     };
 
     // ============================================================
@@ -230,7 +230,7 @@
      * Apply theme (light, dark, or auto for system preference).
      * @param {string} theme
      */
-    Agora.applyTheme = function(theme) {
+    Moothold.applyTheme = function(theme) {
         var html = document.documentElement;
         if (theme === 'system') {
             var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -238,21 +238,21 @@
         } else {
             html.setAttribute('data-theme', theme);
         }
-        localStorage.setItem('agora_theme', theme);
+        localStorage.setItem('moothold_theme', theme);
     };
 
     /**
      * Initialize theme toggle.
      */
-    Agora.initTheme = function() {
+    Moothold.initTheme = function() {
         // Initialize theme from localStorage or default
-        var theme = localStorage.getItem('agora_theme') || 'system';
-        Agora.applyTheme(theme);
+        var theme = localStorage.getItem('moothold_theme') || 'system';
+        Moothold.applyTheme(theme);
 
         // Listen for system theme changes
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
-            if (localStorage.getItem('agora_theme') === 'system') {
-                Agora.applyTheme('system');
+            if (localStorage.getItem('moothold_theme') === 'system') {
+                Moothold.applyTheme('system');
             }
         });
 
@@ -261,7 +261,7 @@
         if (themeSelect) {
             themeSelect.value = theme;
             themeSelect.addEventListener('change', function() {
-                Agora.applyTheme(this.value);
+                Moothold.applyTheme(this.value);
             });
         }
     };
@@ -273,7 +273,7 @@
     /**
      * Toggle markdown preview.
      */
-    Agora.initMarkdownPreview = function() {
+    Moothold.initMarkdownPreview = function() {
         var previewBtn = document.querySelector('.md-preview-btn');
         var previewContent = document.getElementById('previewContent');
         var textarea = document.getElementById('replyContent');
@@ -285,7 +285,7 @@
                 // Show preview
                 var text = textarea.value;
                 previewContent.textContent = '';
-                previewContent.innerHTML = Agora.markdownToHtml(text);
+                previewContent.innerHTML = Moothold.markdownToHtml(text);
                 previewContent.style.display = 'block';
             } else {
                 previewContent.style.display = 'none';
@@ -299,7 +299,7 @@
             debounceTimer = setTimeout(function() {
                 if (previewContent.style.display !== 'none') {
                     var text = textarea.value;
-                    previewContent.innerHTML = Agora.markdownToHtml(text);
+                    previewContent.innerHTML = Moothold.markdownToHtml(text);
                 }
             }, 300);
         });
@@ -310,7 +310,7 @@
      * @param {string} markdown
      * @returns {string}
      */
-    Agora.markdownToHtml = function(markdown) {
+    Moothold.markdownToHtml = function(markdown) {
         var html = markdown
             // Code blocks
             .replace(/```(\w*)\n([\s\S]*?)```/g, function(match, lang, code) {
@@ -369,11 +369,11 @@
      * Pin a thread.
      * @param {number} threadId
      */
-    Agora.pinThread = function(threadId) {
-        Agora.fetchJson('/api/threads/' + threadId + '/pin', { method: 'POST' })
+    Moothold.pinThread = function(threadId) {
+        Moothold.fetchJson('/api/threads/' + threadId + '/pin', { method: 'POST' })
             .then(function(result) {
                 if (result.data && result.data.success) {
-                    Agora.showNotification('Thread pinned.');
+                    Moothold.showNotification('Thread pinned.');
                 }
             }).catch(function() {});
     };
@@ -382,11 +382,11 @@
      * Unpin a thread.
      * @param {number} threadId
      */
-    Agora.unpinThread = function(threadId) {
-        Agora.fetchJson('/api/threads/' + threadId + '/unpin', { method: 'POST' })
+    Moothold.unpinThread = function(threadId) {
+        Moothold.fetchJson('/api/threads/' + threadId + '/unpin', { method: 'POST' })
             .then(function(result) {
                 if (result.data && result.data.success) {
-                    Agora.showNotification('Thread unpinned.');
+                    Moothold.showNotification('Thread unpinned.');
                 }
             }).catch(function() {});
     };
@@ -395,11 +395,11 @@
      * Lock a thread.
      * @param {number} threadId
      */
-    Agora.lockThread = function(threadId) {
-        Agora.fetchJson('/api/threads/' + threadId + '/lock', { method: 'POST' })
+    Moothold.lockThread = function(threadId) {
+        Moothold.fetchJson('/api/threads/' + threadId + '/lock', { method: 'POST' })
             .then(function(result) {
                 if (result.data && result.data.success) {
-                    Agora.showNotification('Thread locked.');
+                    Moothold.showNotification('Thread locked.');
                 }
             }).catch(function() {});
     };
@@ -408,11 +408,11 @@
      * Unlock a thread.
      * @param {number} threadId
      */
-    Agora.unlockThread = function(threadId) {
-        Agora.fetchJson('/api/threads/' + threadId + '/unlock', { method: 'POST' })
+    Moothold.unlockThread = function(threadId) {
+        Moothold.fetchJson('/api/threads/' + threadId + '/unlock', { method: 'POST' })
             .then(function(result) {
                 if (result.data && result.data.success) {
-                    Agora.showNotification('Thread unlocked.');
+                    Moothold.showNotification('Thread unlocked.');
                 }
             }).catch(function() {});
     };
@@ -421,9 +421,9 @@
      * Delete a thread.
      * @param {number} threadId
      */
-    Agora.deleteThread = function(threadId) {
+    Moothold.deleteThread = function(threadId) {
         if (!confirm('Are you sure you want to delete this thread?')) return;
-        Agora.fetchJson('/api/threads/' + threadId, { method: 'DELETE' })
+        Moothold.fetchJson('/api/threads/' + threadId, { method: 'DELETE' })
             .then(function(result) {
                 if (result.data && result.data.success) {
                     window.location.href = '/threads';
@@ -435,9 +435,9 @@
      * Delete a post.
      * @param {number} postId
      */
-    Agora.deletePost = function(postId) {
+    Moothold.deletePost = function(postId) {
         if (!confirm('Are you sure you want to delete this post?')) return;
-        Agora.fetchJson('/api/posts/' + postId, { method: 'DELETE' })
+        Moothold.fetchJson('/api/posts/' + postId, { method: 'DELETE' })
             .then(function(result) {
                 if (result.data && result.data.success) {
                     var post = document.querySelector('[data-post-id="' + postId + '"]');
@@ -449,12 +449,12 @@
     /**
      * Initialize moderation toolbar.
      */
-    Agora.initModeration = function() {
+    Moothold.initModeration = function() {
         var pinBtn = document.querySelector('[data-action="pin"]');
         if (pinBtn) {
             pinBtn.addEventListener('click', function() {
                 var threadId = pinBtn.getAttribute('data-thread-id');
-                Agora.pinThread(threadId);
+                Moothold.pinThread(threadId);
             });
         }
 
@@ -463,10 +463,10 @@
             lockBtn.addEventListener('click', function() {
                 var threadId = lockBtn.getAttribute('data-thread-id');
                 if (lockBtn.classList.contains('locked')) {
-                    Agora.unlockThread(threadId);
+                    Moothold.unlockThread(threadId);
                     lockBtn.classList.remove('locked');
                 } else {
-                    Agora.lockThread(threadId);
+                    Moothold.lockThread(threadId);
                     lockBtn.classList.add('locked');
                 }
             });
@@ -476,7 +476,7 @@
         if (deleteBtn) {
             deleteBtn.addEventListener('click', function() {
                 var threadId = deleteBtn.getAttribute('data-thread-id');
-                Agora.deleteThread(threadId);
+                Moothold.deleteThread(threadId);
             });
         }
     };
@@ -490,7 +490,7 @@
      * @param {string} message
      * @param {string} type - 'success', 'error', 'info'
      */
-    Agora.showNotification = function(message, type) {
+    Moothold.showNotification = function(message, type) {
         type = type || 'info';
 
         var container = document.getElementById('notificationContainer');
@@ -530,11 +530,11 @@
      * Check for new posts on a thread.
      * @param {number} threadId
      */
-    Agora.checkThreadUpdates = function(threadId) {
-        Agora.fetchJson('/api/threads/' + threadId + '/updates')
+    Moothold.checkThreadUpdates = function(threadId) {
+        Moothold.fetchJson('/api/threads/' + threadId + '/updates')
             .then(function(result) {
                 if (result.data && result.data.newPosts && result.data.newPosts.length > 0) {
-                    Agora.showNotification(result.data.newPosts.length + ' new reply' + (result.data.newPosts.length > 1 ? 's' : '') + '!');
+                    Moothold.showNotification(result.data.newPosts.length + ' new reply' + (result.data.newPosts.length > 1 ? 's' : '') + '!');
                 }
             }).catch(function() {});
     };
@@ -542,7 +542,7 @@
     /**
      * Initialize auto-refresh on thread pages.
      */
-    Agora.initAutoRefresh = function() {
+    Moothold.initAutoRefresh = function() {
         var threadContainer = document.querySelector('.thread-container');
         if (!threadContainer) return;
 
@@ -551,7 +551,7 @@
 
         // Check every 30 seconds for new posts
         setInterval(function() {
-            Agora.checkThreadUpdates(parseInt(threadId));
+            Moothold.checkThreadUpdates(parseInt(threadId));
         }, 30000);
     };
 
@@ -562,7 +562,7 @@
     /**
      * Initialize search autocomplete (if available).
      */
-    Agora.initSearch = function() {
+    Moothold.initSearch = function() {
         var searchInput = document.querySelector('.header-search input[name="q"]');
         if (!searchInput) return;
 
@@ -583,7 +583,7 @@
     /**
      * Prevent form submission if textarea is empty.
      */
-    Agora.initFormValidation = function() {
+    Moothold.initFormValidation = function() {
         var replyForm = document.getElementById('replyForm');
         if (!replyForm) return;
 
@@ -591,7 +591,7 @@
             var content = document.getElementById('replyContent');
             if (!content || !content.value.trim()) {
                 e.preventDefault();
-                Agora.showNotification('Please write something before posting.', 'error');
+                Moothold.showNotification('Please write something before posting.', 'error');
                 content.focus();
             }
         });
@@ -604,7 +604,7 @@
     /**
      * Initialize markdown formatting toolbar.
      */
-    Agora.initMarkdownToolbar = function() {
+    Moothold.initMarkdownToolbar = function() {
         var buttons = document.querySelectorAll('.md-btn[data-md]');
         buttons.forEach(function(btn) {
             btn.addEventListener('click', function() {
@@ -668,7 +668,7 @@
     /**
      * Initialize dropdown menus.
      */
-    Agora.initDropdowns = function() {
+    Moothold.initDropdowns = function() {
         document.addEventListener('click', function(e) {
             var userMenu = e.target.closest('.user-menu');
             if (!userMenu) return;
@@ -694,7 +694,7 @@
     /**
      * Highlight active nav link.
      */
-    Agora.initNavHighlight = function() {
+    Moothold.initNavHighlight = function() {
         var path = window.location.pathname;
         var navLinks = document.querySelectorAll('.nav-link');
         navLinks.forEach(function(link) {
@@ -711,7 +711,7 @@
     /**
      * Update all relative time elements.
      */
-    Agora.updateRelativeTime = function() {
+    Moothold.updateRelativeTime = function() {
         var timeElements = document.querySelectorAll('[data-relative-time]');
         timeElements.forEach(function(el) {
             var timestamp = new Date(el.getAttribute('data-relative-time'));
@@ -743,7 +743,7 @@
     /**
      * Scroll to bottom of page (useful for new replies).
      */
-    Agora.scrollToBottom = function() {
+    Moothold.scrollToBottom = function() {
         window.scrollTo(0, document.body.scrollHeight);
     };
 
@@ -752,22 +752,22 @@
     // ============================================================
 
     document.addEventListener('DOMContentLoaded', function() {
-        Agora.initTheme();
-        Agora.initQuoteReply();
-        Agora.initReactions();
-        Agora.initNotifications();
-        Agora.initModeration();
-        Agora.initMarkdownPreview();
-        Agora.initMarkdownToolbar();
-        Agora.initFormValidation();
-        Agora.initDropdowns();
-        Agora.initNavHighlight();
-        Agora.initSearch();
-        Agora.initAutoRefresh();
-        Agora.updateRelativeTime();
+        Moothold.initTheme();
+        Moothold.initQuoteReply();
+        Moothold.initReactions();
+        Moothold.initNotifications();
+        Moothold.initModeration();
+        Moothold.initMarkdownPreview();
+        Moothold.initMarkdownToolbar();
+        Moothold.initFormValidation();
+        Moothold.initDropdowns();
+        Moothold.initNavHighlight();
+        Moothold.initSearch();
+        Moothold.initAutoRefresh();
+        Moothold.updateRelativeTime();
 
         // Update relative time every minute
-        setInterval(Agora.updateRelativeTime, 60000);
+        setInterval(Moothold.updateRelativeTime, 60000);
     });
 
 })();

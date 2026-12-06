@@ -1,13 +1,13 @@
 <?php
 /**
- * Agora Forum — Mail Templates
+ * Moothold Forum — Mail Templates
  *
  * Default templates for 'reset', 'verify', 'notification'.
  * Overridable in storage/data/mail_templates.json.
  * render($name, $vars) replaces variables (plain text, strip CR/LF from subject).
  */
 
-namespace Agora\Core;
+namespace Moothold\Core;
 
 class MailTemplates
 {

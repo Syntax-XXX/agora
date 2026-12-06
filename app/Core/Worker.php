@@ -1,9 +1,9 @@
 <?php
 
-namespace Agora\Core;
+namespace Moothold\Core;
 
 /**
- * Agora Forum — Background job worker.
+ * Moothold Forum — Background job worker.
  *
  * Claims jobs from a JobQueue and executes them via registered handlers.
  * Supports built-in handlers (send_email, cleanup_sessions, digest_notifications)
@@ -127,7 +127,7 @@ class Worker
     {
         $this->handlers['send_email'] = function (array $payload): array {
             require_once __DIR__ . '/Mailer.php';
-            return \Agora\Core\Mailer::deliver((string)($payload['to'] ?? ''), (string)($payload['subject'] ?? ''), (string)($payload['body'] ?? ''));
+            return \Moothold\Core\Mailer::deliver((string)($payload['to'] ?? ''), (string)($payload['subject'] ?? ''), (string)($payload['body'] ?? ''));
         };
 
         $this->handlers['cleanup_sessions'] = function (array $payload): array {

@@ -1,9 +1,9 @@
-site_name: Agora
-site_description: Documentation and handbook for Agora, a modular, self-hosted PHP forum.
-site_url: https://syntax-xxx.github.io/agora/
+site_name: Moothold
+site_description: Documentation and handbook for Moothold, a modular, self-hosted PHP forum.
+site_url: https://syntax-xxx.github.io/moothold/
 # no repo_url: Material would then fetch star counts from api.github.com in every visitor's browser.
 # The source link lives in extra.social instead (a plain link, no request).
-copyright: Agora is an early beta. Documentation licensed like the project.
+copyright: Moothold is an early beta. Documentation licensed like the project.
 
 docs_dir: docs
 # internal notes for the build team, not part of the public docs
@@ -46,14 +46,14 @@ extra:
   generator: false
   social:
     - icon: material/source-branch
-      link: https://github.com/Syntax-XXX/agora
+      link: https://github.com/Syntax-XXX/moothold
       name: Source code on GitHub
     - icon: material/puzzle
-      link: https://syntax-xxx.github.io/agora-extensions/
+      link: https://syntax-xxx.github.io/moothold-extensions/
       name: Extension catalog
 
 extra_css:
-  - assets/agora.css
+  - assets/moothold.css
 
 markdown_extensions:
   - admonition

@@ -60,7 +60,7 @@ def check(name, ok, info=""):
 
 tmp = tempfile.mkdtemp()
 app = tmp + "/app"
-os.environ['AGORA_MAIL_LOG_ONLY'] = '1'
+os.environ['MOOTHOLD_MAIL_LOG_ONLY'] = '1'
 try:
     shutil.copytree(ROOT, app, ignore=shutil.ignore_patterns(".git", ".devteam", "storage", "extensions", "__pycache__", "*.pyc"))
     os.makedirs(app + "/storage", exist_ok=True)
@@ -78,7 +78,7 @@ try:
 
     # Install
     subprocess.run(
-        ["php", "bin/agora", "install", "--name", "T", "--admin-user", "boss", "--admin-email", "b@example.org", "--admin-password-stdin", "--flavor", "bare"],
+        ["php", "bin/moothold", "install", "--name", "T", "--admin-user", "boss", "--admin-email", "b@example.org", "--admin-password-stdin", "--flavor", "bare"],
         cwd=app, input=PW + "\n", text=True, capture_output=True, env=os.environ.copy()
     )
 

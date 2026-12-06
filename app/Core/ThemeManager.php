@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Theme Manager
+ * Moothold Forum — Theme Manager
  *
  * Manages forum themes: listing installed themes, loading theme data,
  * applying themes globally and per-user, and previewing themes.
@@ -9,7 +9,7 @@
  * extension.json manifest file.
  */
 
-namespace Agora\Core;
+namespace Moothold\Core;
 
 class ThemeManager
 {

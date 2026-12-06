@@ -1,30 +1,30 @@
 # Single sign-on (OpenID Connect)
 
-The `agora/auth-oidc` extension lets members log in with an existing account from an identity provider (IdP) that
+The `moothold/auth-oidc` extension lets members log in with an existing account from an identity provider (IdP) that
 speaks OpenID Connect: Keycloak, Authentik, Authelia, Zitadel, Microsoft Entra ID (Azure AD), Google Workspace,
 GitLab and many others. Local accounts keep working, so an administrator can always log in even if the IdP is down.
 
 !!! note "Existing accounts are never taken over"
-    A login through the identity provider is never attached to an existing Agora account just because the email
+    A login through the identity provider is never attached to an existing Moothold account just because the email
     address matches. If the address already belongs to a local account, or the IdP does not mark it as verified,
     the new account is created without an email address. Linking an existing local account to SSO from the
     member's profile is planned.
 
 ## How it works
 
-Agora uses the Authorization Code flow with PKCE (S256), a random `state` and `nonce`, and checks the ID token's
+Moothold uses the Authorization Code flow with PKCE (S256), a random `state` and `nonce`, and checks the ID token's
 signature against the IdP's published keys (RS256), as well as its issuer, audience and expiry. Tokens signed with
 `alg=none`, a wrong key, for another client or after their expiry are rejected.
 
 ## 1. Install the extension
 
 ```bash
-curl -sO https://syntax-xxx.github.io/agora-extensions/registry.pub
-php bin/agora ext install agora/auth-oidc \
-    --registry https://syntax-xxx.github.io/agora-extensions/index.json --registry-key registry.pub
+curl -sO https://syntax-xxx.github.io/moothold-extensions/registry.pub
+php bin/moothold ext install moothold/auth-oidc \
+    --registry https://syntax-xxx.github.io/moothold-extensions/index.json --registry-key registry.pub
 ```
 
-## 2. Register Agora at your identity provider
+## 2. Register Moothold at your identity provider
 
 Create a new OIDC client (sometimes called "application" or "relying party") with these values:
 
@@ -38,12 +38,12 @@ Create a new OIDC client (sometimes called "application" or "relying party") wit
 
 `<slug>` is a short name you choose for this provider, for example `keycloak` or `company`. It appears in the URLs.
 
-## 3. Add the provider to Agora
+## 3. Add the provider to Moothold
 
 ```bash
-php bin/agora oidc add --slug company \
+php bin/moothold oidc add --slug company \
     --issuer https://login.example.org/realms/company \
-    --client-id agora-forum \
+    --client-id moothold-forum \
     --client-secret 'the-secret-from-your-idp' \
     --auto-create
 ```
@@ -51,16 +51,16 @@ php bin/agora oidc add --slug company \
 | Option | Meaning |
 |---|---|
 | `--slug` | Short name used in the URLs (`/auth/oidc/company`) |
-| `--issuer` | The issuer URL. Agora reads `<issuer>/.well-known/openid-configuration` |
+| `--issuer` | The issuer URL. Moothold reads `<issuer>/.well-known/openid-configuration` |
 | `--client-id`, `--client-secret` | From the client you created in step 2 |
-| `--auto-create` | Create an Agora account on the first login |
+| `--auto-create` | Create an Moothold account on the first login |
 | `--sso-only` | Stored with the provider; meant to hide the password form for members. Not enforced yet in the beta |
 
 The login page now shows a **Log in with company** button.
 
 ## Usernames
 
-On the first login Agora takes the username from the `preferred_username` claim, then the name, and otherwise
+On the first login Moothold takes the username from the `preferred_username` claim, then the name, and otherwise
 generates one. Characters other than letters, digits, `-` and `_` are replaced, and a number is appended if the name
 is taken.
 

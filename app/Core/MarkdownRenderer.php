@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Safe Markdown Renderer
+ * Moothold Forum — Safe Markdown Renderer
  * 
  * Renders user-submitted markdown to HTML with strict sanitisation:
  * - Strips all HTML tags (no raw HTML from users)
@@ -15,7 +15,7 @@
  * - markdown_to_html(string $markdown): Convert markdown to safe HTML
  */
 
-namespace Agora\Core;
+namespace Moothold\Core;
 
 class MarkdownRenderer
 {

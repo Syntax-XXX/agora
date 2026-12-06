@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Rate Limiter
+ * Moothold Forum — Rate Limiter
  * 
  * Simple file-based rate limiter using storage/cache/.
  * Tracks failed login attempts, registration attempts, and POST frequency.
@@ -12,7 +12,7 @@
  *   $limiter->check('login_' . $ip, 5, 900); // 5 attempts per 15 minutes
  */
 
-namespace Agora\Security;
+namespace Moothold\Security;
 
 class RateLimiter
 {

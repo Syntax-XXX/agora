@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Flavor Manager
+ * Moothold Forum — Flavor Manager
  *
  * Manages forum flavors: listing available flavors, installing them
  * (with dependency resolution), and retrieving feature toggles.
@@ -9,7 +9,7 @@
  * extension.json manifest file.
  */
 
-namespace Agora\Core;
+namespace Moothold\Core;
 
 class FlavorManager
 {

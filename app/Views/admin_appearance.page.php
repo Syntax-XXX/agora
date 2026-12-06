@@ -53,7 +53,7 @@ $ap = $cur;
     if(!doc||!doc.documentElement)return;
     var radius={sharp:['2px','3px'],default:['6px','10px'],round:['10px','18px']}[document.getElementById('radius').value];
     var dark=doc.documentElement.getAttribute('data-theme')==='dark';
-    var st=doc.getElementById('agora-preview')||doc.head.appendChild(Object.assign(doc.createElement('style'),{id:'agora-preview'}));
+    var st=doc.getElementById('moothold-preview')||doc.head.appendChild(Object.assign(doc.createElement('style'),{id:'moothold-preview'}));
     st.textContent=':root,[data-theme]{--accent:'+(dark?d:a)+' !important;--radius-control:'+radius[0]+' !important;--radius-panel:'+radius[1]+' !important}'+document.getElementById('custom_css').value.replace(/@import|<\/?style|expression\s*\(/gi,'');
   }
   ['accent','accent_dark','radius','density','custom_css'].forEach(function(id){document.getElementById(id).addEventListener('input',apply)});

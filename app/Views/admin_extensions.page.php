@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Extensions Management Page
+ * Moothold Forum — Extensions Management Page
  * 
  * Lists all installed extensions with their status
  * and provides enable/disable/uninstall actions.
@@ -13,14 +13,14 @@ require_once __DIR__ . '/../../app/Extension/Api.php';
 require_once __DIR__ . '/../../app/Extension/ExtensionManager.php';
 require_once __DIR__ . '/../../app/Extension/MigrationRunner.php';
 
-use Agora\Core\Auth\AuthManager;
-use Agora\Extension\ExtensionManager;
+use Moothold\Core\Auth\AuthManager;
+use Moothold\Extension\ExtensionManager;
 
 // Require admin access
 AuthManager::require_admin();
 
-$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../../app/Lang/en.php');
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 $manager = new ExtensionManager(__DIR__ . '/..');
 $extensions = $manager->listExtensions();
 $inSafeMode = $manager->isSafeMode();

@@ -3,7 +3,7 @@
 ## Items 1-8: Foundation & Structure — FIXED
 1. ✅ FORUM_SPEC.md v2 PLAN.md/PROGRESS.md written
 2. ✅ `docs/GBDB_CHEATSHEET.md` with tested examples
-3. ✅ Core CSS in `public/assets/css/agora_design.css`
+3. ✅ Core CSS in `public/assets/css/moothold_design.css`
 4. ✅ M1 committed with tests passing
 5. ✅ GBDB data dir added to .gitignore
 6. ✅ Page templates moved from `public/includes/` to `app/Views/`
@@ -23,11 +23,11 @@
 ## Item 15: Supervisor acceptance test — PASSING
 - `python3 tests/acceptance/acceptance.py` — **22/22 passed**
   - Before install: installer page 200, form present, CSS 200, CSRF rejection, unknown URL 404
-  - Headless install: `bin/agora install` creates `storage/installed.lock`
+  - Headless install: `bin/moothold install` creates `storage/installed.lock`
   - After install: home 200, forum name, installer 404, login 200 with CSRF token, auth flow works, admin/guest permissions correct, logout works, no PHP errors
 
-## Item 16: `bin/agora install` CLI — FIXED
-- `bin/agora install` with `--name`, `--admin-user`, `--admin-email`, `--admin-password-stdin`, `--flavor` creates secrets, GBDB instance, admin user, config, `storage/installed.lock`
+## Item 16: `bin/moothold install` CLI — FIXED
+- `bin/moothold install` with `--name`, `--admin-user`, `--admin-email`, `--admin-password-stdin`, `--flavor` creates secrets, GBDB instance, admin user, config, `storage/installed.lock`
 - Unknown commands exit 1
 - CLI and web wizard share `app/Install/Installer.php`
 
@@ -43,7 +43,7 @@ Acceptance part 1 (`acceptance.py`): 22/22 - good work on installer/login/admin/
 New **acceptance part 2: `python3 tests/acceptance/acceptance_forum.py`** (supervisor-owned, do not edit):
 **6/20 passed.** Until it passes 20/20: NO work on extensions, themes or later milestones.
 
-17. A person cannot use the forum. Found by clicking through a fresh install (`bin/agora install` + php -S):
+17. A person cannot use the forum. Found by clicking through a fresh install (`bin/moothold install` + php -S):
     - Header always shows "Login / Register", also when logged in (no user menu, no logout in the header).
     - 404: `/register`, `/latest`, `/unread`, `/new`, `/u/<name>`, `/settings`, `/search`, `/notifications`,
       `/legal/imprint|privacy|rules`, `/admin/categories|users|settings|logs|backups|threads`, `/api/notifications/count`.
@@ -70,8 +70,8 @@ PROGRESS.md says "STATUS: COMPLETE - all milestones M1-M11 done" - that is not t
 22. The registry tools do not follow the spec: `tools/keygen.php` makes RSA PEM keys (spec: Ed25519 via sodium),
     `tools/build.php` packs one extension (spec: all packages + index.json), `tools/sign.php` signs one zip
     (spec: index.json -> index.json.sig). See the new contract FORUM_SPEC.md C7.
-23. `bin/agora install --flavor community --registry ...` exits 0 but installs no extension; `ext install` only
-    takes paths; `bin/agora oidc ...` does not exist; there is no `/auth/oidc/<slug>` route. Items 18 (stubs,
+23. `bin/moothold install --flavor community --registry ...` exits 0 but installs no extension; `ext install` only
+    takes paths; `bin/moothold oidc ...` does not exist; there is no `/auth/oidc/<slug>` route. Items 18 (stubs,
     OIDC login bypass) is still open.
 24. New supervisor acceptance test part 3: `python3 tests/acceptance/acceptance_platform.py` (registry build +
     signature, flavor install, tamper refusal, real OIDC login against a mock provider with 7 attack cases).
@@ -84,7 +84,7 @@ PROGRESS.md says "STATUS: COMPLETE - all milestones M1-M11 done" - that is not t
     - Thread page is almost unstyled: author shows as "member" with avatar "U" instead of the real user (anna);
       raw list bullets; post header/actions missing; breadcrumb + title cramped; raw datetime "2026-12-06 13:14:40";
       "Login to reply" box in cyan alert style.
-    - Forum name differs between pages ("Agora Test" on home, "Agora Forum" on the thread page and admin).
+    - Forum name differs between pages ("Moothold Test" on home, "Moothold Forum" on the thread page and admin).
     - Home sidebar: categories with default list bullets and large filled pills; "Latest: No new threads yet"
       while a thread exists; thread row is a big card instead of a dense list row; no category shown on the row.
     - Mobile header overflows (nav + buttons cut off at 390 px) - needs the mobile pattern from DESIGN.md 4.
@@ -93,7 +93,7 @@ PROGRESS.md says "STATUS: COMPLETE - all milestones M1-M11 done" - that is not t
     Fix these in M13 (after acceptance part 3 is green). Product roadmap: FORUM_SPEC.md section 10.
 
 ## Supervisor visual review 15:45 of the M13 work in progress (screenshots desktop + mobile)
-Good direction: warm paper background, agora green, Lucide icons, mobile bottom tab bar, dots instead of pills.
+Good direction: warm paper background, moothold green, Lucide icons, mobile bottom tab bar, dots instead of pills.
 26. **The fonts are not fonts.** All 5 files in `public/assets/fonts/*.woff2` are HTML pages (~225 KB each, a GitHub
     web page saved under a .woff2 name; check with `file public/assets/fonts/*`). The browser falls back to Times /
     Arial, so nothing uses IBM Plex or Fraunces. Get real woff2 files, e.g. from the npm packages
@@ -117,9 +117,9 @@ Runtime check of 9 pages: zero requests to other hosts - keep it that way (rule 
 30. **Self-hosting rule (permanent):** every asset (fonts, icons, JS, CSS, images, avatars, emoji) is served by the
     forum itself. No Google Fonts, no CDNs (jsdelivr/unpkg/cdnjs), no Gravatar, no external analytics, no embeds that
     load before a click. Link previews/embeds are fetched server-side or click-to-load only (spec 4, link-previews).
-    Replace the placeholder links `https://github.com/your-org/agora-forum` in forum_post, install_admin and
-    install_welcome views with `https://github.com/Syntax-XXX/agora`.
-31. **Per-install secrets:** `bin/agora install` and the wizard must generate fresh secrets for every installation
+    Replace the placeholder links `https://github.com/your-org/moothold-forum` in forum_post, install_admin and
+    install_welcome views with `https://github.com/Syntax-XXX/moothold`.
+31. **Per-install secrets:** `bin/moothold install` and the wizard must generate fresh secrets for every installation
     (an app key in `storage/` with 0600 perms) and must not depend on the sample key material in
     `gbdb_framework/.config/.runtime/` that every copy of the repo shares. The OIDC client secret is stored in plain
     text (auth-oidc Extension.php ~l.270); spec 4.1 requires encrypting it with the install's secret key (sodium
@@ -129,31 +129,31 @@ Runtime check of 9 pages: zero requests to other hosts - keep it that way (rule 
     in. Put `OFL.txt` next to the fonts. Every extension's extension.json has a `license` and the zip contains it.
 33. **Legal pages are templates, not legal advice:** imprint/privacy/rules ship as clearly marked templates
     ("Vorlage - bitte vom Betreiber anpassen") with placeholders, editable in the admin (spec 10.1 A10). Remove
-    generic claims like "we use industry-standard encryption". The privacy template lists what Agora actually
+    generic claims like "we use industry-standard encryption". The privacy template lists what Moothold actually
     stores and which cookies it sets (only the session/CSRF cookie - no consent banner needed for that).
     Members can export and delete their data (C2/C4).
 
 ## Supervisor review 16:40 - registry, docs site, security (owner asked the supervisor to build registry + docs)
-The supervisor built and published: `agora-extensions/tools/publish.sh` + `tools/catalog.php` (registry on GitHub
+The supervisor built and published: `moothold-extensions/tools/publish.sh` + `tools/catalog.php` (registry on GitHub
 Pages, branch gh-pages) and the documentation site (`mkdocs.yml`, `docs/handbook/*`, `docs/developers/*`,
 `docs/roadmap.md`, workflow `.github/workflows/docs.yml`). Rules for the team:
 - **Docs are part of "done".** When you add or change a feature, CLI option, route or extension API, update the page in
   `docs/` in the same commit. Never describe planned things as working. `docs/GBDB_CHEATSHEET.md` stays internal.
 - Build check: `mkdocs build --strict` must pass (venv: `~/devteam/.mkdocs-venv/bin/mkdocs`).
-34. **FIXED 17:33 (agora-extensions 9bb5a38), verified by the supervisor on clean clones (28/28).** Was: **CRITICAL security (auth-oidc, Extension.php ~l.566):** with `auto_create`, a first OIDC login is linked to ANY
+34. **FIXED 17:33 (moothold-extensions 9bb5a38), verified by the supervisor on clean clones (28/28).** Was: **CRITICAL security (auth-oidc, Extension.php ~l.566):** with `auto_create`, a first OIDC login is linked to ANY
     existing local account with the same email - including the admin - without checking `email_verified`. An IdP user
     who sets their email to the admin's address takes over the admin account. Fix: never auto-link to an existing
     local account by email (or only when `email_verified === true` AND the account is not an admin/moderator AND the
     member confirms by entering their local password). Linking must otherwise be done by the logged-in member
     (`/auth/oidc/link`). The docs (handbook/sso.md) carry a warning until this is fixed; the supervisor will add an
     acceptance check.
-35. The core repo ships a stray `extensions/agora/reactions` (v2.0.0). A fresh core must contain no extensions; with
+35. The core repo ships a stray `extensions/moothold/reactions` (v2.0.0). A fresh core must contain no extensions; with
     it, `install --flavor community` fails on the reactions dependency ("already installed"). Remove it from git.
-36. `bin/agora install` prints the admin password in clear text ("Admin user: admin / <password>"). Never print
+36. `bin/moothold install` prints the admin password in clear text ("Admin user: admin / <password>"). Never print
     secrets; print only the username.
 37. No default registry: `install --flavor X` and `ext install <id>` without `--registry` should use the official
-    registry `https://syntax-xxx.github.io/agora-extensions/index.json` and the bundled public key
-    (`keys/registry.pub`, copy of agora-extensions/keys/registry.pub, fingerprint shown on the catalog page).
+    registry `https://syntax-xxx.github.io/moothold-extensions/index.json` and the bundled public key
+    (`keys/registry.pub`, copy of moothold-extensions/keys/registry.pub, fingerprint shown on the catalog page).
     Document it in docs/handbook/extensions.md when done.
 38. `--sso-only` is stored but not enforced (no code reads `sso_only`). Either implement it (hide the password form
     for members, keep local admin login) or remove the option. Update docs/handbook/sso.md.
@@ -216,8 +216,8 @@ Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-
     request is logged out; banned user via OIDC -> refused.
 
 ## Status of items 47-48 (Sonnet round)
-47. **FIXED** - (a) one language function `agora_lang()` (English default, overlay of the language chosen in Settings -> "Forum language", en/de, de.php now complete) used by all pages; home empty states go through it. (b) sidebar category counts are computed from the threads. (c) thread page < 640 px: avatar + name + badge + number in one row above the text. (d) post number is a `#N` permalink (`#post-N` anchor, aria-label). (e) admin badge uses the accent colour. Also fixed a real bug found by the live test: posting a thread via /new crashed (`RateLimiter` unqualified + inverted check). Test: tests/e2e/test_i18n_home.py.
-48. **FIXED** - `AuthManager::get_current_user()` drops session + remember token of suspended/banned users; suspend/ban clears the remember token; auth-oidc refuses suspended/banned accounts (agora-extensions). Test: tests/e2e/test_admin_users.py ("ban ends existing session").
+47. **FIXED** - (a) one language function `moothold_lang()` (English default, overlay of the language chosen in Settings -> "Forum language", en/de, de.php now complete) used by all pages; home empty states go through it. (b) sidebar category counts are computed from the threads. (c) thread page < 640 px: avatar + name + badge + number in one row above the text. (d) post number is a `#N` permalink (`#post-N` anchor, aria-label). (e) admin badge uses the accent colour. Also fixed a real bug found by the live test: posting a thread via /new crashed (`RateLimiter` unqualified + inverted check). Test: tests/e2e/test_i18n_home.py.
+48. **FIXED** - `AuthManager::get_current_user()` drops session + remember token of suspended/banned users; suspend/ban clears the remember token; auth-oidc refuses suspended/banned accounts (moothold-extensions). Test: tests/e2e/test_admin_users.py ("ban ends existing session").
 49. **FIXED (css_bypass_check.php 9x PASS; test tests/unit/test_css_filter.php)** (supervisor, M14 A1 custom CSS) The filter in app/Core/Appearance.php is a good start but can be bypassed, which
     would let a custom CSS load from foreign servers (self-hosting rule, REVIEW 30): CSS escapes (`@\69mport`,
     `u\72l(`, `"\68ttps://..."`), `image-set("https://...")` and `-webkit-image-set` take plain strings without url(),
@@ -234,27 +234,27 @@ The Sonnet round reused the number 49 for its invite fix (now renumbered 50), so
 Use the next free number (51+) for new items.
 
 ## Supervisor check 21:10 - items 35-39 and 46 are still OPEN (never worked on, not marked FIXED)
-Checked in the code: 35 extensions/agora/{pwa,reactions,themes} still in the core repo; 36 bin/agora:495 prints
-"Admin user: $adminUser / $adminPassword"; 37 no default registry URL in bin/agora; 38 nothing reads `sso_only`;
+Checked in the code: 35 extensions/moothold/{pwa,reactions,themes} still in the core repo; 36 bin/moothold:495 prints
+"Admin user: $adminUser / $adminPassword"; 37 no default registry URL in bin/moothold; 38 nothing reads `sso_only`;
 39 dispatchEvent has 1 call site; 46 the "No external providers configured" block is still rendered. Item 49 is FIXED
 (verified: php tests/acceptance/css_bypass_check.php . -> 9x PASS). These six items block the first public beta.
 
-51. **RENAME "Agora" -> "Moothold" (owner decision 21:30, trademark risk with Agora.io). TOP PRIORITY: do it FIRST in
+51. **RENAME "Moothold" -> "Moothold" (owner decision 21:30, trademark risk with Moothold.io). TOP PRIORITY: do it FIRST in
     the round, before any other work, as ONE mechanical step, in BOTH repositories.** The GitHub repos are already
     renamed and public: github.com/Syntax-XXX/moothold and github.com/Syntax-XXX/moothold-extensions, registry/Pages at
     https://syntax-xxx.github.io/moothold-extensions/ (docs: https://syntax-xxx.github.io/moothold/).
     Mapping (case-preserving, everywhere: code, file and directory names, JS, CSS, tests, docs, mkdocs.yml, README,
     LICENSE/NOTICE, spec, DESIGN.md, lang files, extension manifests and ids, themes, installer output, cookies):
-      Agora -> Moothold   agora -> moothold   AGORA -> MOOTHOLD
-      e.g. bin/agora -> bin/moothold, agora_lang() -> moothold_lang(), agora_design.css -> moothold_design.css,
-      extension ids agora/reactions -> moothold/reactions, AGORA_EXTENSIONS_ROOT -> MOOTHOLD_EXTENSIONS_ROOT,
-      JS global Agora.* -> Moothold.*, syntax-xxx.github.io/agora-extensions -> syntax-xxx.github.io/moothold-extensions,
-      github.com/Syntax-XXX/agora -> github.com/Syntax-XXX/moothold.
-    The sibling directory ../agora-extensions becomes ../moothold-extensions (mv it; it is its own git repo).
+      Moothold -> Moothold   moothold -> moothold   MOOTHOLD -> MOOTHOLD
+      e.g. bin/moothold -> bin/moothold, moothold_lang() -> moothold_lang(), moothold_design.css -> moothold_design.css,
+      extension ids moothold/reactions -> moothold/reactions, MOOTHOLD_EXTENSIONS_ROOT -> MOOTHOLD_EXTENSIONS_ROOT,
+      JS global Moothold.* -> Moothold.*, syntax-xxx.github.io/moothold-extensions -> syntax-xxx.github.io/moothold-extensions,
+      github.com/Syntax-XXX/moothold -> github.com/Syntax-XXX/moothold.
+    The sibling directory ../moothold-extensions becomes ../moothold-extensions (mv it; it is its own git repo).
     Registry signing key: ~/.config/moothold/registry.key (the supervisor already copied it there).
     Method: write tools/rename_brand.py (git mv for paths, then text replacement in tracked text files; skip .git,
-    binary files and vendor/gbdb_framework), run it once per repo, then `grep -ri agora` must only show REVIEW.md/PROGRESS
+    binary files and vendor/gbdb_framework), run it once per repo, then `grep -ri moothold` must only show REVIEW.md/PROGRESS
     history. EXCEPTION to the usual rule: tests/acceptance/*.py and fixtures may be changed by THIS mechanical rename only
     (no other edits; the supervisor diffs them). Done when: all three acceptance tests, tests/run.sh and the e2e tests
     pass, the installer and the web wizard show "Moothold", and the registry tools build + sign with the new ids.
-    Commit as "rename: Agora -> Moothold" in each repo.
+    Commit as "rename: Moothold -> Moothold" in each repo.

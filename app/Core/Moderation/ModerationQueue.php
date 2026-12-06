@@ -6,9 +6,9 @@
  * and dismissing or resolving them.
  */
 
-namespace Agora\Core\Moderation;
+namespace Moothold\Core\Moderation;
 
-use Agora\Core\Database;
+use Moothold\Core\Database;
 
 class ModerationQueue
 {

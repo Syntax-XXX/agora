@@ -1,5 +1,5 @@
 #!/bin/bash
-# tests/run.sh — Agora Forum test runner (spec v2)
+# tests/run.sh — Moothold Forum test runner (spec v2)
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PASS=0
@@ -59,7 +59,7 @@ check_php_function() {
 
 echo ""
 echo "========================================="
-echo " Agora Forum Test Suite (spec v2)"
+echo " Moothold Forum Test Suite (spec v2)"
 echo "========================================="
 
 # ============================================================
@@ -67,14 +67,14 @@ echo "========================================="
 # ============================================================
 echo ""
 echo "--- M1: Design System ---"
-check_file "public/assets/css/agora_design.css"
-check_grep "public/assets/css/agora_design.css" '\-\-primary:' "CSS custom property --primary"
-check_grep "public/assets/css/agora_design.css" '\-\-bg:' "CSS custom property --bg"
-check_grep "public/assets/css/agora_design.css" '@media.*768px' "Responsive breakpoint at 768px"
-check_grep "public/assets/css/agora_design.css" '\.thread-item' "Thread item styling"
-check_grep "public/assets/css/agora_design.css" '\.post-card' "Post card styling"
-check_grep "public/assets/css/agora_design.css" '\.btn' "Button styling"
-check_grep "public/assets/css/agora_design.css" '\[data-theme="dark"\]' "Dark mode support"
+check_file "public/assets/css/moothold_design.css"
+check_grep "public/assets/css/moothold_design.css" '\-\-primary:' "CSS custom property --primary"
+check_grep "public/assets/css/moothold_design.css" '\-\-bg:' "CSS custom property --bg"
+check_grep "public/assets/css/moothold_design.css" '@media.*768px' "Responsive breakpoint at 768px"
+check_grep "public/assets/css/moothold_design.css" '\.thread-item' "Thread item styling"
+check_grep "public/assets/css/moothold_design.css" '\.post-card' "Post card styling"
+check_grep "public/assets/css/moothold_design.css" '\.btn' "Button styling"
+check_grep "public/assets/css/moothold_design.css" '\[data-theme="dark"\]' "Dark mode support"
 
 # ============================================================
 # M1: Foundation — Router & Front Controller
@@ -196,8 +196,8 @@ check_grep "forum_routes.php" "/api/extensions" "Extension API routes"
 check_grep "forum_routes.php" "/admin/extensions" "Extensions admin page route"
 
 # CLI extension commands
-check_grep "bin/agora" "ext.*list" "CLI ext list command"
-check_grep "bin/agora" "ext.*install" "CLI ext install command"
+check_grep "bin/moothold" "ext.*list" "CLI ext list command"
+check_grep "bin/moothold" "ext.*install" "CLI ext install command"
 
 # Unit tests
 check_file "tests/unit/test_extension_manager.php"
@@ -333,86 +333,86 @@ echo ""
 echo "--- M8: Official Extensions ---"
 
 # Registry tooling
-check_file "../agora-extensions/tools/build.php" "Registry build tool exists"
-check_file "../agora-extensions/tools/sign.php" "Registry sign tool exists"
-check_file "../agora-extensions/tools/keygen.php" "Registry keygen tool exists"
-check_file "../agora-extensions/.gitignore" "Registry .gitignore exists"
+check_file "../moothold-extensions/tools/build.php" "Registry build tool exists"
+check_file "../moothold-extensions/tools/sign.php" "Registry sign tool exists"
+check_file "../moothold-extensions/tools/keygen.php" "Registry keygen tool exists"
+check_file "../moothold-extensions/.gitignore" "Registry .gitignore exists"
 
 # Extensions exist with correct structure
-check_file "../agora-extensions/extensions/agora/reactions/extension.json" "reactions extension.json exists"
-check_file "../agora-extensions/extensions/agora/mentions/extension.json" "mentions extension.json exists"
-check_file "../agora-extensions/extensions/agora/auth-2fa/extension.json" "auth-2fa extension.json exists"
-check_file "../agora-extensions/extensions/agora/anti-spam/extension.json" "anti-spam extension.json exists"
-check_file "../agora-extensions/extensions/agora/auth-oidc/extension.json" "auth-oidc extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/reactions/extension.json" "reactions extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/mentions/extension.json" "mentions extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/auth-2fa/extension.json" "auth-2fa extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/anti-spam/extension.json" "anti-spam extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/auth-oidc/extension.json" "auth-oidc extension.json exists"
 
 # Each extension has a bootstrap class
-check_file "../agora-extensions/extensions/agora/reactions/src/Extension.php" "reactions bootstrap exists"
-check_file "../agora-extensions/extensions/agora/mentions/src/Extension.php" "mentions bootstrap exists"
-check_file "../agora-extensions/extensions/agora/auth-2fa/src/Extension.php" "auth-2fa bootstrap exists"
-check_file "../agora-extensions/extensions/agora/anti-spam/src/Extension.php" "anti-spam bootstrap exists"
-check_file "../agora-extensions/extensions/agora/auth-oidc/src/Extension.php" "auth-oidc bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/reactions/src/Extension.php" "reactions bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/mentions/src/Extension.php" "mentions bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/auth-2fa/src/Extension.php" "auth-2fa bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/anti-spam/src/Extension.php" "anti-spam bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/auth-oidc/src/Extension.php" "auth-oidc bootstrap exists"
 
 # Extension IDs in manifest
-check_grep "../agora-extensions/extensions/agora/reactions/extension.json" '"id".*"agora/reactions"' "reactions ID correct"
-check_grep "../agora-extensions/extensions/agora/mentions/extension.json" '"id".*"agora/mentions"' "mentions ID correct"
-check_grep "../agora-extensions/extensions/agora/auth-2fa/extension.json" '"id".*"agora/auth-2fa"' "auth-2fa ID correct"
-check_grep "../agora-extensions/extensions/agora/anti-spam/extension.json" '"id".*"agora/anti-spam"' "anti-spam ID correct"
-check_grep "../agora-extensions/extensions/agora/auth-oidc/extension.json" '"id".*"agora/auth-oidc"' "auth-oidc ID correct"
+check_grep "../moothold-extensions/extensions/moothold/reactions/extension.json" '"id".*"moothold/reactions"' "reactions ID correct"
+check_grep "../moothold-extensions/extensions/moothold/mentions/extension.json" '"id".*"moothold/mentions"' "mentions ID correct"
+check_grep "../moothold-extensions/extensions/moothold/auth-2fa/extension.json" '"id".*"moothold/auth-2fa"' "auth-2fa ID correct"
+check_grep "../moothold-extensions/extensions/moothold/anti-spam/extension.json" '"id".*"moothold/anti-spam"' "anti-spam ID correct"
+check_grep "../moothold-extensions/extensions/moothold/auth-oidc/extension.json" '"id".*"moothold/auth-oidc"' "auth-oidc ID correct"
 
 # Type and version fields
-check_grep "../agora-extensions/extensions/agora/reactions/extension.json" '"type".*"extension"' "reactions type is extension"
-check_grep "../agora-extensions/extensions/agora/reactions/extension.json" '"version"' "reactions has version"
+check_grep "../moothold-extensions/extensions/moothold/reactions/extension.json" '"type".*"extension"' "reactions type is extension"
+check_grep "../moothold-extensions/extensions/moothold/reactions/extension.json" '"version"' "reactions has version"
 
 # reactions: has reaction types listed
-check_file "../agora-extensions/extensions/agora/reactions/migrations" "reactions migrations directory exists"
+check_file "../moothold-extensions/extensions/moothold/reactions/migrations" "reactions migrations directory exists"
 
 # mentions: has migrations
-check_file "../agora-extensions/extensions/agora/mentions/migrations" "mentions migrations directory exists"
+check_file "../moothold-extensions/extensions/moothold/mentions/migrations" "mentions migrations directory exists"
 
 # auth-2fa: has TOTP references
-check_grep "../agora-extensions/extensions/agora/auth-2fa/src/Extension.php" 'totp|TOTP|otpauth' "auth-2fa implements TOTP"
+check_grep "../moothold-extensions/extensions/moothold/auth-2fa/src/Extension.php" 'totp|TOTP|otpauth' "auth-2fa implements TOTP"
 
 # anti-spam: has registration question / word filter references
-check_grep "../agora-extensions/extensions/agora/anti-spam/src/Extension.php" 'anti.?spam|spam|word.?filter|honeypot' "anti-spam has spam prevention"
+check_grep "../moothold-extensions/extensions/moothold/anti-spam/src/Extension.php" 'anti.?spam|spam|word.?filter|honeypot' "anti-spam has spam prevention"
 
 # auth-oidc: has OIDC references
-check_grep "../agora-extensions/extensions/agora/auth-oidc/src/Extension.php" 'oidc|OIDC|openid|JWKS|discovery|issuer|client.?secret' "auth-oidc implements OIDC"
+check_grep "../moothold-extensions/extensions/moothold/auth-oidc/src/Extension.php" 'oidc|OIDC|openid|JWKS|discovery|issuer|client.?secret' "auth-oidc implements OIDC"
 
 # Each extension registers in Api::register
-check_grep "../agora-extensions/extensions/agora/reactions/src/Extension.php" 'function register' "reactions has register method"
-check_grep "../agora-extensions/extensions/agora/mentions/src/Extension.php" 'function register' "mentions has register method"
-check_grep "../agora-extensions/extensions/agora/auth-2fa/src/Extension.php" 'function register' "auth-2fa has register method"
-check_grep "../agora-extensions/extensions/agora/anti-spam/src/Extension.php" 'function register' "anti-spam has register method"
-check_grep "../agora-extensions/extensions/agora/auth-oidc/src/Extension.php" 'function register' "auth-oidc has register method"
+check_grep "../moothold-extensions/extensions/moothold/reactions/src/Extension.php" 'function register' "reactions has register method"
+check_grep "../moothold-extensions/extensions/moothold/mentions/src/Extension.php" 'function register' "mentions has register method"
+check_grep "../moothold-extensions/extensions/moothold/auth-2fa/src/Extension.php" 'function register' "auth-2fa has register method"
+check_grep "../moothold-extensions/extensions/moothold/anti-spam/src/Extension.php" 'function register' "anti-spam has register method"
+check_grep "../moothold-extensions/extensions/moothold/auth-oidc/src/Extension.php" 'function register' "auth-oidc has register method"
 
 # auth-oidc: has event listeners (post.created, user.login, etc.)
-check_grep "../agora-extensions/extensions/agora/auth-oidc/src/Extension.php" 'addEvent' "auth-oidc registers events"
-check_grep "../agora-extensions/extensions/agora/auth-oidc/src/Extension.php" 'addRoute' "auth-oidc registers routes"
+check_grep "../moothold-extensions/extensions/moothold/auth-oidc/src/Extension.php" 'addEvent' "auth-oidc registers events"
+check_grep "../moothold-extensions/extensions/moothold/auth-oidc/src/Extension.php" 'addRoute' "auth-oidc registers routes"
 
 # reactions: registers events and routes
-check_grep "../agora-extensions/extensions/agora/reactions/src/Extension.php" 'addEvent' "reactions registers events"
-check_grep "../agora-extensions/extensions/agora/reactions/src/Extension.php" 'addRoute' "reactions registers routes"
+check_grep "../moothold-extensions/extensions/moothold/reactions/src/Extension.php" 'addEvent' "reactions registers events"
+check_grep "../moothold-extensions/extensions/moothold/reactions/src/Extension.php" 'addRoute' "reactions registers routes"
 
 # mentions: registers events and routes
-check_grep "../agora-extensions/extensions/agora/mentions/src/Extension.php" 'addEvent' "mentions registers events"
-check_grep "../agora-extensions/extensions/agora/mentions/src/Extension.php" 'addRoute' "mentions registers routes"
+check_grep "../moothold-extensions/extensions/moothold/mentions/src/Extension.php" 'addEvent' "mentions registers events"
+check_grep "../moothold-extensions/extensions/moothold/mentions/src/Extension.php" 'addRoute' "mentions registers routes"
 
 # auth-2fa: registers routes
-check_grep "../agora-extensions/extensions/agora/auth-2fa/src/Extension.php" 'addRoute' "auth-2fa registers routes"
+check_grep "../moothold-extensions/extensions/moothold/auth-2fa/src/Extension.php" 'addRoute' "auth-2fa registers routes"
 
 # anti-spam: registers events
-check_grep "../agora-extensions/extensions/agora/anti-spam/src/Extension.php" 'addEvent' "anti-spam registers events"
-check_grep "../agora-extensions/extensions/agora/anti-spam/src/Extension.php" 'addPermission' "anti-spam registers permissions"
+check_grep "../moothold-extensions/extensions/moothold/anti-spam/src/Extension.php" 'addEvent' "anti-spam registers events"
+check_grep "../moothold-extensions/extensions/moothold/anti-spam/src/Extension.php" 'addPermission' "anti-spam registers permissions"
 
 # Extensions implement ExtensionInterface methods
 for ext in reactions mentions auth-2fa anti-spam auth-oidc; do
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'implements ExtensionInterface' "$ext implements ExtensionInterface"
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'implements ExtensionInterface' "$ext implements ExtensionInterface"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
 done
 
 # GitHub Pages workflow
-check_file "../agora-extensions/.github/workflows/pages.yml" "GitHub Pages workflow exists"
+check_file "../moothold-extensions/.github/workflows/pages.yml" "GitHub Pages workflow exists"
 
 # ============================================================
 # M9: Official Extensions priority 2 — private-messages, polls, solved, post-voting, tags, bookmarks, trust-levels, badges
@@ -424,59 +424,59 @@ M9_EXT="private-messages polls solved post-voting tags bookmarks trust-levels ba
 
 for ext in $M9_EXT; do
     # extension.json exists
-    check_file "../agora-extensions/extensions/agora/$ext/extension.json" "$ext extension.json exists"
+    check_file "../moothold-extensions/extensions/moothold/$ext/extension.json" "$ext extension.json exists"
 
     # Correct ID in manifest
-    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"id\".*\"agora/$ext\"" "$ext has correct ID"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/extension.json" "\"id\".*\"moothold/$ext\"" "$ext has correct ID"
 
     # Type is extension
-    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"type\".*\"extension\"" "$ext type is extension"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/extension.json" "\"type\".*\"extension\"" "$ext type is extension"
 
     # Has version
-    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"version\"" "$ext has version"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/extension.json" "\"version\"" "$ext has version"
 
     # Bootstrap file referenced
-    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "src/Extension.php" "$ext has bootstrap"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/extension.json" "src/Extension.php" "$ext has bootstrap"
 
     # src/Extension.php exists
-    check_file "../agora-extensions/extensions/agora/$ext/src/Extension.php" "$ext bootstrap exists"
+    check_file "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" "$ext bootstrap exists"
 
     # Correct namespace (hyphens -> underscores in namespace)
     NS=$(echo "$ext" | tr '-' '_')
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" "namespace Agora\\\\${NS}\\\\Extension" "$ext has correct namespace"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" "namespace Moothold\\\\${NS}\\\\Extension" "$ext has correct namespace"
 
     # Implements ExtensionInterface
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'implements ExtensionInterface' "$ext implements ExtensionInterface"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'implements ExtensionInterface' "$ext implements ExtensionInterface"
 
     # Has register method
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function register' "$ext has register method"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function register' "$ext has register method"
 
     # Has onEnable method
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
 
     # Has onDisable method
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
 
     # Has onUninstall method
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onUninstall' "$ext has onUninstall"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onUninstall' "$ext has onUninstall"
 
     # Registers routes (addRoute)
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
 
     # Registers events (addEvent)
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addEvent' "$ext registers events"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addEvent' "$ext registers events"
 
     # Registers permissions (addPermission)
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
 
     # Registers assets (addAssets)
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addAssets' "$ext registers assets"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addAssets' "$ext registers assets"
 
     # Has migrations directory
-    check_file "../agora-extensions/extensions/agora/$ext/migrations" "$ext migrations directory exists"
+    check_file "../moothold-extensions/extensions/moothold/$ext/migrations" "$ext migrations directory exists"
 
     # Has migration SQL file
-    if grep -rq "CREATE TABLE" "../agora-extensions/extensions/agora/$ext/migrations/"; then
+    if grep -rq "CREATE TABLE" "../moothold-extensions/extensions/moothold/$ext/migrations/"; then
         echo "  PASS: $ext has migration SQL"
     else
         echo "  FAIL: $ext has migration SQL"
@@ -515,100 +515,100 @@ echo ""
 echo "--- M9: Official Extensions (Priority 2) ---"
 
 # Private Messages
-check_file "../agora-extensions/extensions/agora/private-messages/extension.json" "private-messages extension.json exists"
-check_file "../agora-extensions/extensions/agora/private-messages/src/Extension.php" "private-messages bootstrap exists"
-check_file "../agora-extensions/extensions/agora/private-messages/migrations" "private-messages migrations directory exists"
-check_grep "../agora-extensions/extensions/agora/private-messages/extension.json" '"id".*"agora/private-messages"' "private-messages ID correct"
-check_grep "../agora-extensions/extensions/agora/private-messages/src/Extension.php" 'private_messages|pm|conversations' "private-messages implements conversations"
-check_grep "../agora-extensions/extensions/agora/private-messages/src/Extension.php" 'block|Block' "private-messages has block user"
-check_grep "../agora-extensions/extensions/agora/private-messages/src/Extension.php" 'unread|Unread' "private-messages tracks unread"
-check_grep "../agora-extensions/extensions/agora/private-messages/src/Extension.php" 'function register' "private-messages has register method"
-check_grep "../agora-extensions/extensions/agora/private-messages/src/Extension.php" 'implements ExtensionInterface' "private-messages implements ExtensionInterface"
+check_file "../moothold-extensions/extensions/moothold/private-messages/extension.json" "private-messages extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" "private-messages bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/private-messages/migrations" "private-messages migrations directory exists"
+check_grep "../moothold-extensions/extensions/moothold/private-messages/extension.json" '"id".*"moothold/private-messages"' "private-messages ID correct"
+check_grep "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" 'private_messages|pm|conversations' "private-messages implements conversations"
+check_grep "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" 'block|Block' "private-messages has block user"
+check_grep "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" 'unread|Unread' "private-messages tracks unread"
+check_grep "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" 'function register' "private-messages has register method"
+check_grep "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" 'implements ExtensionInterface' "private-messages implements ExtensionInterface"
 
 # Polls
-check_file "../agora-extensions/extensions/agora/polls/extension.json" "polls extension.json exists"
-check_file "../agora-extensions/extensions/agora/polls/src/Extension.php" "polls bootstrap exists"
-check_file "../agora-extensions/extensions/agora/polls/migrations" "polls migrations directory exists"
-check_grep "../agora-extensions/extensions/agora/polls/extension.json" '"id".*"agora/polls"' "polls ID correct"
-check_grep "../agora-extensions/extensions/agora/polls/src/Extension.php" 'poll|Poll' "polls implements polls"
-check_grep "../agora-extensions/extensions/agora/polls/src/Extension.php" 'multiple|choice|end.?date' "polls has multiple choice/end date"
-check_grep "../agora-extensions/extensions/agora/polls/src/Extension.php" 'function register' "polls has register method"
-check_grep "../agora-extensions/extensions/agora/polls/src/Extension.php" 'implements ExtensionInterface' "polls implements ExtensionInterface"
+check_file "../moothold-extensions/extensions/moothold/polls/extension.json" "polls extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/polls/src/Extension.php" "polls bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/polls/migrations" "polls migrations directory exists"
+check_grep "../moothold-extensions/extensions/moothold/polls/extension.json" '"id".*"moothold/polls"' "polls ID correct"
+check_grep "../moothold-extensions/extensions/moothold/polls/src/Extension.php" 'poll|Poll' "polls implements polls"
+check_grep "../moothold-extensions/extensions/moothold/polls/src/Extension.php" 'multiple|choice|end.?date' "polls has multiple choice/end date"
+check_grep "../moothold-extensions/extensions/moothold/polls/src/Extension.php" 'function register' "polls has register method"
+check_grep "../moothold-extensions/extensions/moothold/polls/src/Extension.php" 'implements ExtensionInterface' "polls implements ExtensionInterface"
 
 # Solved
-check_file "../agora-extensions/extensions/agora/solved/extension.json" "solved extension.json exists"
-check_file "../agora-extensions/extensions/agora/solved/src/Extension.php" "solved bootstrap exists"
-check_file "../agora-extensions/extensions/agora/solved/migrations" "solved migrations directory exists"
-check_grep "../agora-extensions/extensions/agora/solved/extension.json" '"id".*"agora/solved"' "solved ID correct"
-check_grep "../agora-extensions/extensions/agora/solved/src/Extension.php" 'solved|solution|Solution' "solved implements solutions"
-check_grep "../agora-extensions/extensions/agora/solved/src/Extension.php" 'mark|unmark' "solved has mark/unmark"
-check_grep "../agora-extensions/extensions/agora/solved/src/Extension.php" 'function register' "solved has register method"
-check_grep "../agora-extensions/extensions/agora/solved/src/Extension.php" 'implements ExtensionInterface' "solved implements ExtensionInterface"
+check_file "../moothold-extensions/extensions/moothold/solved/extension.json" "solved extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/solved/src/Extension.php" "solved bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/solved/migrations" "solved migrations directory exists"
+check_grep "../moothold-extensions/extensions/moothold/solved/extension.json" '"id".*"moothold/solved"' "solved ID correct"
+check_grep "../moothold-extensions/extensions/moothold/solved/src/Extension.php" 'solved|solution|Solution' "solved implements solutions"
+check_grep "../moothold-extensions/extensions/moothold/solved/src/Extension.php" 'mark|unmark' "solved has mark/unmark"
+check_grep "../moothold-extensions/extensions/moothold/solved/src/Extension.php" 'function register' "solved has register method"
+check_grep "../moothold-extensions/extensions/moothold/solved/src/Extension.php" 'implements ExtensionInterface' "solved implements ExtensionInterface"
 
 # Post Voting
-check_file "../agora-extensions/extensions/agora/post-voting/extension.json" "post-voting extension.json exists"
-check_file "../agora-extensions/extensions/agora/post-voting/src/Extension.php" "post-voting bootstrap exists"
-check_file "../agora-extensions/extensions/agora/post-voting/migrations" "post-voting migrations directory exists"
-check_grep "../agora-extensions/extensions/agora/post-voting/extension.json" '"id".*"agora/post-voting"' "post-voting ID correct"
-check_grep "../agora-extensions/extensions/agora/post-voting/src/Extension.php" 'vote|Vote|upvote|downvote' "post-voting implements voting"
-check_grep "../agora-extensions/extensions/agora/post-voting/src/Extension.php" 'upvote|up_vote|UpVote' "post-voting has upvote"
-check_grep "../agora-extensions/extensions/agora/post-voting/src/Extension.php" 'sort.*vote|vote.*sort' "post-voting supports sort by votes"
-check_grep "../agora-extensions/extensions/agora/post-voting/src/Extension.php" 'function register' "post-voting has register method"
-check_grep "../agora-extensions/extensions/agora/post-voting/src/Extension.php" 'implements ExtensionInterface' "post-voting implements ExtensionInterface"
+check_file "../moothold-extensions/extensions/moothold/post-voting/extension.json" "post-voting extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/post-voting/src/Extension.php" "post-voting bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/post-voting/migrations" "post-voting migrations directory exists"
+check_grep "../moothold-extensions/extensions/moothold/post-voting/extension.json" '"id".*"moothold/post-voting"' "post-voting ID correct"
+check_grep "../moothold-extensions/extensions/moothold/post-voting/src/Extension.php" 'vote|Vote|upvote|downvote' "post-voting implements voting"
+check_grep "../moothold-extensions/extensions/moothold/post-voting/src/Extension.php" 'upvote|up_vote|UpVote' "post-voting has upvote"
+check_grep "../moothold-extensions/extensions/moothold/post-voting/src/Extension.php" 'sort.*vote|vote.*sort' "post-voting supports sort by votes"
+check_grep "../moothold-extensions/extensions/moothold/post-voting/src/Extension.php" 'function register' "post-voting has register method"
+check_grep "../moothold-extensions/extensions/moothold/post-voting/src/Extension.php" 'implements ExtensionInterface' "post-voting implements ExtensionInterface"
 
 # Tags
-check_file "../agora-extensions/extensions/agora/tags/extension.json" "tags extension.json exists"
-check_file "../agora-extensions/extensions/agora/tags/src/Extension.php" "tags bootstrap exists"
-check_file "../agora-extensions/extensions/agora/tags/migrations" "tags migrations directory exists"
-check_grep "../agora-extensions/extensions/agora/tags/extension.json" '"id".*"agora/tags"' "tags ID correct"
-check_grep "../agora-extensions/extensions/agora/tags/src/Extension.php" 'tag|Tag' "tags implements tags"
-check_grep "../agora-extensions/extensions/agora/tags/src/Extension.php" 'max.*5|tag.*count' "tags has max 5 per thread"
-check_grep "../agora-extensions/extensions/agora/tags/src/Extension.php" 'function register' "tags has register method"
-check_grep "../agora-extensions/extensions/agora/tags/src/Extension.php" 'implements ExtensionInterface' "tags implements ExtensionInterface"
+check_file "../moothold-extensions/extensions/moothold/tags/extension.json" "tags extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/tags/src/Extension.php" "tags bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/tags/migrations" "tags migrations directory exists"
+check_grep "../moothold-extensions/extensions/moothold/tags/extension.json" '"id".*"moothold/tags"' "tags ID correct"
+check_grep "../moothold-extensions/extensions/moothold/tags/src/Extension.php" 'tag|Tag' "tags implements tags"
+check_grep "../moothold-extensions/extensions/moothold/tags/src/Extension.php" 'max.*5|tag.*count' "tags has max 5 per thread"
+check_grep "../moothold-extensions/extensions/moothold/tags/src/Extension.php" 'function register' "tags has register method"
+check_grep "../moothold-extensions/extensions/moothold/tags/src/Extension.php" 'implements ExtensionInterface' "tags implements ExtensionInterface"
 
 # Bookmarks
-check_file "../agora-extensions/extensions/agora/bookmarks/extension.json" "bookmarks extension.json exists"
-check_file "../agora-extensions/extensions/agora/bookmarks/src/Extension.php" "bookmarks bootstrap exists"
-check_file "../agora-extensions/extensions/agora/bookmarks/migrations" "bookmarks migrations directory exists"
-check_grep "../agora-extensions/extensions/agora/bookmarks/extension.json" '"id".*"agora/bookmarks"' "bookmarks ID correct"
-check_grep "../agora-extensions/extensions/agora/bookmarks/src/Extension.php" 'bookmark|Bookmark|watch|Watch|follow|Follow' "bookmarks implements bookmarks/watch/follow"
-check_grep "../agora-extensions/extensions/agora/bookmarks/src/Extension.php" 'notification' "bookmarks has notifications"
-check_grep "../agora-extensions/extensions/agora/bookmarks/src/Extension.php" 'function register' "bookmarks has register method"
-check_grep "../agora-extensions/extensions/agora/bookmarks/src/Extension.php" 'implements ExtensionInterface' "bookmarks implements ExtensionInterface"
+check_file "../moothold-extensions/extensions/moothold/bookmarks/extension.json" "bookmarks extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/bookmarks/src/Extension.php" "bookmarks bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/bookmarks/migrations" "bookmarks migrations directory exists"
+check_grep "../moothold-extensions/extensions/moothold/bookmarks/extension.json" '"id".*"moothold/bookmarks"' "bookmarks ID correct"
+check_grep "../moothold-extensions/extensions/moothold/bookmarks/src/Extension.php" 'bookmark|Bookmark|watch|Watch|follow|Follow' "bookmarks implements bookmarks/watch/follow"
+check_grep "../moothold-extensions/extensions/moothold/bookmarks/src/Extension.php" 'notification' "bookmarks has notifications"
+check_grep "../moothold-extensions/extensions/moothold/bookmarks/src/Extension.php" 'function register' "bookmarks has register method"
+check_grep "../moothold-extensions/extensions/moothold/bookmarks/src/Extension.php" 'implements ExtensionInterface' "bookmarks implements ExtensionInterface"
 
 # Trust Levels
-check_file "../agora-extensions/extensions/agora/trust-levels/extension.json" "trust-levels extension.json exists"
-check_file "../agora-extensions/extensions/agora/trust-levels/src/Extension.php" "trust-levels bootstrap exists"
-check_file "../agora-extensions/extensions/agora/trust-levels/migrations" "trust-levels migrations directory exists"
-check_grep "../agora-extensions/extensions/agora/trust-levels/extension.json" '"id".*"agora/trust-levels"' "trust-levels ID correct"
-check_grep "../agora-extensions/extensions/agora/trust-levels/src/Extension.php" 'trust.?level|reputation|Reputation' "trust-levels implements reputation"
-check_grep "../agora-extensions/extensions/agora/trust-levels/src/Extension.php" 'threshold|Threshold' "trust-levels has thresholds"
-check_grep "../agora-extensions/extensions/agora/trust-levels/src/Extension.php" 'function register' "trust-levels has register method"
-check_grep "../agora-extensions/extensions/agora/trust-levels/src/Extension.php" 'implements ExtensionInterface' "trust-levels implements ExtensionInterface"
+check_file "../moothold-extensions/extensions/moothold/trust-levels/extension.json" "trust-levels extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/trust-levels/src/Extension.php" "trust-levels bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/trust-levels/migrations" "trust-levels migrations directory exists"
+check_grep "../moothold-extensions/extensions/moothold/trust-levels/extension.json" '"id".*"moothold/trust-levels"' "trust-levels ID correct"
+check_grep "../moothold-extensions/extensions/moothold/trust-levels/src/Extension.php" 'trust.?level|reputation|Reputation' "trust-levels implements reputation"
+check_grep "../moothold-extensions/extensions/moothold/trust-levels/src/Extension.php" 'threshold|Threshold' "trust-levels has thresholds"
+check_grep "../moothold-extensions/extensions/moothold/trust-levels/src/Extension.php" 'function register' "trust-levels has register method"
+check_grep "../moothold-extensions/extensions/moothold/trust-levels/src/Extension.php" 'implements ExtensionInterface' "trust-levels implements ExtensionInterface"
 
 # Badges
-check_file "../agora-extensions/extensions/agora/badges/extension.json" "badges extension.json exists"
-check_file "../agora-extensions/extensions/agora/badges/src/Extension.php" "badges bootstrap exists"
-check_file "../agora-extensions/extensions/agora/badges/migrations" "badges migrations directory exists"
-check_grep "../agora-extensions/extensions/agora/badges/extension.json" '"id".*"agora/badges"' "badges ID correct"
-check_grep "../agora-extensions/extensions/agora/badges/src/Extension.php" 'badge|Badge|leaderboard|Leaderboard' "badges implements badges/leaderboard"
-check_grep "../agora-extensions/extensions/agora/badges/src/Extension.php" 'first.?post|popular|veteran|regular' "badges has predefined badges"
-check_grep "../agora-extensions/extensions/agora/badges/src/Extension.php" 'function register' "badges has register method"
-check_grep "../agora-extensions/extensions/agora/badges/src/Extension.php" 'implements ExtensionInterface' "badges implements ExtensionInterface"
+check_file "../moothold-extensions/extensions/moothold/badges/extension.json" "badges extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/badges/src/Extension.php" "badges bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/badges/migrations" "badges migrations directory exists"
+check_grep "../moothold-extensions/extensions/moothold/badges/extension.json" '"id".*"moothold/badges"' "badges ID correct"
+check_grep "../moothold-extensions/extensions/moothold/badges/src/Extension.php" 'badge|Badge|leaderboard|Leaderboard' "badges implements badges/leaderboard"
+check_grep "../moothold-extensions/extensions/moothold/badges/src/Extension.php" 'first.?post|popular|veteran|regular' "badges has predefined badges"
+check_grep "../moothold-extensions/extensions/moothold/badges/src/Extension.php" 'function register' "badges has register method"
+check_grep "../moothold-extensions/extensions/moothold/badges/src/Extension.php" 'implements ExtensionInterface' "badges implements ExtensionInterface"
 
 # All 8 M9 extensions register in Api::register
 for ext in private-messages polls solved post-voting tags bookmarks trust-levels badges; do
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addEvent' "$ext registers events"
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addEvent' "$ext registers events"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
 done
 
 # Assets directories
 for ext in private-messages polls solved post-voting tags bookmarks trust-levels badges; do
-    check_file "../agora-extensions/extensions/agora/$ext/assets/css" "$ext CSS assets exist"
-    check_file "../agora-extensions/extensions/agora/$ext/assets/js" "$ext JS assets exist"
+    check_file "../moothold-extensions/extensions/moothold/$ext/assets/css" "$ext CSS assets exist"
+    check_file "../moothold-extensions/extensions/moothold/$ext/assets/js" "$ext JS assets exist"
 done
 
 # Summary
@@ -625,95 +625,95 @@ M10_EXT="search-advanced link-previews drafts wiki-posts notifications-plus seo-
 
 for ext in $M10_EXT; do
     # extension.json exists
-    check_file "../agora-extensions/extensions/agora/$ext/extension.json" "$ext extension.json exists"
+    check_file "../moothold-extensions/extensions/moothold/$ext/extension.json" "$ext extension.json exists"
 
     # Correct ID in manifest
-    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"id\".*\"agora/$ext\"" "$ext has correct ID"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/extension.json" "\"id\".*\"moothold/$ext\"" "$ext has correct ID"
 
     # Type is extension
-    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"type\".*\"extension\"" "$ext type is extension"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/extension.json" "\"type\".*\"extension\"" "$ext type is extension"
 
     # Has version
-    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"version\"" "$ext has version"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/extension.json" "\"version\"" "$ext has version"
 
     # Bootstrap file referenced
-    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "src/Extension.php" "$ext has bootstrap"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/extension.json" "src/Extension.php" "$ext has bootstrap"
 
     # src/Extension.php exists
-    check_file "../agora-extensions/extensions/agora/$ext/src/Extension.php" "$ext bootstrap exists"
+    check_file "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" "$ext bootstrap exists"
 
     # Correct namespace (hyphens -> underscores in namespace)
     NS=$(echo "$ext" | tr '-' '_')
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" "namespace Agora\\\\${NS}\\\\Extension" "$ext has correct namespace"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" "namespace Moothold\\\\${NS}\\\\Extension" "$ext has correct namespace"
 
     # Implements ExtensionInterface
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'implements ExtensionInterface' "$ext implements ExtensionInterface"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'implements ExtensionInterface' "$ext implements ExtensionInterface"
 
     # Has register method
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function register' "$ext has register method"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function register' "$ext has register method"
 
     # Has onEnable method
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
 
     # Has onDisable method
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
 
     # Has onUninstall method
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onUninstall' "$ext has onUninstall"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onUninstall' "$ext has onUninstall"
 
     # Registers routes (addRoute)
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
 
     # Registers events (addEvent)
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addEvent' "$ext registers events"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addEvent' "$ext registers events"
 
     # Registers permissions (addPermission)
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
 
     # Registers assets (addAssets)
-    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addAssets' "$ext registers assets"
+    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addAssets' "$ext registers assets"
 
     # Has migrations directory
-    check_file "../agora-extensions/extensions/agora/$ext/migrations" "$ext migrations directory exists"
+    check_file "../moothold-extensions/extensions/moothold/$ext/migrations" "$ext migrations directory exists"
 
     # Has migration SQL file with CREATE TABLE
-    if grep -rq "CREATE TABLE" "../agora-extensions/extensions/agora/$ext/migrations/"; then
+    if grep -rq "CREATE TABLE" "../moothold-extensions/extensions/moothold/$ext/migrations/"; then
         echo "  PASS: $ext has migration SQL"
     else
         fail "$ext has migration SQL"
     fi
 
     # Has assets directories
-    check_file "../agora-extensions/extensions/agora/$ext/assets/css" "$ext CSS assets exist"
-    check_file "../agora-extensions/extensions/agora/$ext/assets/js" "$ext JS assets exist"
+    check_file "../moothold-extensions/extensions/moothold/$ext/assets/css" "$ext CSS assets exist"
+    check_file "../moothold-extensions/extensions/moothold/$ext/assets/js" "$ext JS assets exist"
 done
 
 # search-advanced specific tests
-check_grep "../agora-extensions/extensions/agora/search-advanced/src/Extension.php" 'filter|Filter|sort|Sort|highlight|Highlight' "search-advanced has filters/sort/highlight"
+check_grep "../moothold-extensions/extensions/moothold/search-advanced/src/Extension.php" 'filter|Filter|sort|Sort|highlight|Highlight' "search-advanced has filters/sort/highlight"
 
 # link-previews specific tests
-check_grep "../agora-extensions/extensions/agora/link-previews/src/Extension.php" 'preview|Preview|opengraph|OpenGraph|og:|ssrf|SSRF' "link-previews has preview/og/ssrf"
+check_grep "../moothold-extensions/extensions/moothold/link-previews/src/Extension.php" 'preview|Preview|opengraph|OpenGraph|og:|ssrf|SSRF' "link-previews has preview/og/ssrf"
 
 # drafts specific tests
-check_grep "../agora-extensions/extensions/agora/drafts/src/Extension.php" 'draft|Draft|autosave|AutoSave|localStorage' "drafts has draft/autosave"
+check_grep "../moothold-extensions/extensions/moothold/drafts/src/Extension.php" 'draft|Draft|autosave|AutoSave|localStorage' "drafts has draft/autosave"
 
 # wiki-posts specific tests
-check_grep "../agora-extensions/extensions/agora/wiki-posts/src/Extension.php" 'wiki|Wiki|edit.*history|history|revision|Revision' "wiki-posts has wiki/history"
+check_grep "../moothold-extensions/extensions/moothold/wiki-posts/src/Extension.php" 'wiki|Wiki|edit.*history|history|revision|Revision' "wiki-posts has wiki/history"
 
 # notifications-plus specific tests
-check_grep "../agora-extensions/extensions/agora/notifications-plus/src/Extension.php" 'notify|Notify|digest|Digest|email|Email|unsubscribe|Unsubscribe' "notifications-plus has email/digest"
+check_grep "../moothold-extensions/extensions/moothold/notifications-plus/src/Extension.php" 'notify|Notify|digest|Digest|email|Email|unsubscribe|Unsubscribe' "notifications-plus has email/digest"
 
 # seo-feeds specific tests
-check_grep "../agora-extensions/extensions/agora/seo-feeds/src/Extension.php" 'rss|RSS|feed|Feed|sitemap|Sitemap|clean.?url|slug|Slug' "seo-feeds has RSS/sitemap/URLs"
+check_grep "../moothold-extensions/extensions/moothold/seo-feeds/src/Extension.php" 'rss|RSS|feed|Feed|sitemap|Sitemap|clean.?url|slug|Slug' "seo-feeds has RSS/sitemap/URLs"
 
 # api-webhooks specific tests
-check_grep "../agora-extensions/extensions/agora/api-webhooks/src/Extension.php" 'api|API|webhook|Webhook|HMAC|hmac|api.?key|ApiKey' "api-webhooks has API/webhooks/HMAC"
+check_grep "../moothold-extensions/extensions/moothold/api-webhooks/src/Extension.php" 'api|API|webhook|Webhook|HMAC|hmac|api.?key|ApiKey' "api-webhooks has API/webhooks/HMAC"
 
 # statistics specific tests
-check_grep "../agora-extensions/extensions/agora/statistics/src/Extension.php" 'statistic|Statistic|analytics|Analytics|export|Export|csv|CSV' "statistics has analytics/export"
+check_grep "../moothold-extensions/extensions/moothold/statistics/src/Extension.php" 'statistic|Statistic|analytics|Analytics|export|Export|csv|CSV' "statistics has analytics/export"
 
 # announcements specific tests
-check_grep "../agora-extensions/extensions/agora/announcements/src/Extension.php" 'announcement|Announcement|banner|Banner|group|Group|dismissible' "announcements has banner/group/dismiss"
+check_grep "../moothold-extensions/extensions/moothold/announcements/src/Extension.php" 'announcement|Announcement|banner|Banner|group|Group|dismissible' "announcements has banner/group/dismiss"
 
 # Summary
 echo ""
@@ -726,75 +726,75 @@ echo ""
 echo "--- M11: Priority 4 Extensions ---"
 
 # PWA extension
-check_file "../agora-extensions/extensions/agora/pwa/extension.json" "pwa extension.json exists"
-check_file "../agora-extensions/extensions/agora/pwa/src/Extension.php" "pwa bootstrap exists"
-check_file "../agora-extensions/extensions/agora/pwa/assets" "pwa assets exist"
-check_grep "../agora-extensions/extensions/agora/pwa/extension.json" "\"id\".*\"agora/pwa\"" "pwa has correct ID"
-check_grep "../agora-extensions/extensions/agora/pwa/extension.json" "\"type\".*\"extension\"" "pwa type is extension"
-check_grep "../agora-extensions/extensions/agora/pwa/src/Extension.php" 'function register' "pwa has register method"
-check_grep "../agora-extensions/extensions/agora/pwa/src/Extension.php" 'implements ExtensionInterface' "pwa implements ExtensionInterface"
-check_grep "../agora-extensions/extensions/agora/pwa/src/Extension.php" 'addRoute|addAssets|addEvent' "pwa registers routes/assets/events"
+check_file "../moothold-extensions/extensions/moothold/pwa/extension.json" "pwa extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/pwa/src/Extension.php" "pwa bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/pwa/assets" "pwa assets exist"
+check_grep "../moothold-extensions/extensions/moothold/pwa/extension.json" "\"id\".*\"moothold/pwa\"" "pwa has correct ID"
+check_grep "../moothold-extensions/extensions/moothold/pwa/extension.json" "\"type\".*\"extension\"" "pwa type is extension"
+check_grep "../moothold-extensions/extensions/moothold/pwa/src/Extension.php" 'function register' "pwa has register method"
+check_grep "../moothold-extensions/extensions/moothold/pwa/src/Extension.php" 'implements ExtensionInterface' "pwa implements ExtensionInterface"
+check_grep "../moothold-extensions/extensions/moothold/pwa/src/Extension.php" 'addRoute|addAssets|addEvent' "pwa registers routes/assets/events"
 
 # LDAP extension
-check_file "../agora-extensions/extensions/agora/auth-ldap/extension.json" "auth-ldap extension.json exists"
-check_file "../agora-extensions/extensions/agora/auth-ldap/src/Extension.php" "auth-ldap bootstrap exists"
-check_file "../agora-extensions/extensions/agora/auth-ldap/assets" "auth-ldap assets exist"
-check_grep "../agora-extensions/extensions/agora/auth-ldap/extension.json" "\"id\".*\"agora/auth-ldap\"" "auth-ldap has correct ID"
-check_grep "../agora-extensions/extensions/agora/auth-ldap/extension.json" "\"type\".*\"extension\"" "auth-ldap type is extension"
-check_grep "../agora-extensions/extensions/agora/auth-ldap/src/Extension.php" 'function register' "auth-ldap has register method"
-check_grep "../agora-extensions/extensions/agora/auth-ldap/src/Extension.php" 'implements ExtensionInterface' "auth-ldap implements ExtensionInterface"
-check_grep "../agora-extensions/extensions/agora/auth-ldap/src/Extension.php" 'ldap|LDAP|bind|search|Sync|sync' "auth-ldap implements LDAP"
+check_file "../moothold-extensions/extensions/moothold/auth-ldap/extension.json" "auth-ldap extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/auth-ldap/src/Extension.php" "auth-ldap bootstrap exists"
+check_file "../moothold-extensions/extensions/moothold/auth-ldap/assets" "auth-ldap assets exist"
+check_grep "../moothold-extensions/extensions/moothold/auth-ldap/extension.json" "\"id\".*\"moothold/auth-ldap\"" "auth-ldap has correct ID"
+check_grep "../moothold-extensions/extensions/moothold/auth-ldap/extension.json" "\"type\".*\"extension\"" "auth-ldap type is extension"
+check_grep "../moothold-extensions/extensions/moothold/auth-ldap/src/Extension.php" 'function register' "auth-ldap has register method"
+check_grep "../moothold-extensions/extensions/moothold/auth-ldap/src/Extension.php" 'implements ExtensionInterface' "auth-ldap implements ExtensionInterface"
+check_grep "../moothold-extensions/extensions/moothold/auth-ldap/src/Extension.php" 'ldap|LDAP|bind|search|Sync|sync' "auth-ldap implements LDAP"
 
 echo ""
 echo "--- M11: Themes ---"
 
 # Theme midnight
-check_file "../agora-extensions/extensions/agora/theme-midnight/extension.json" "theme-midnight extension.json exists"
-check_file "../agora-extensions/extensions/agora/theme-midnight/assets/css" "theme-midnight CSS assets exist"
-check_grep "../agora-extensions/extensions/agora/theme-midnight/extension.json" "\"id\".*\"agora/theme-midnight\"" "theme-midnight has correct ID"
-check_grep "../agora-extensions/extensions/agora/theme-midnight/extension.json" "\"type\".*\"theme\"" "theme-midnight type is theme"
+check_file "../moothold-extensions/extensions/moothold/theme-midnight/extension.json" "theme-midnight extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/theme-midnight/assets/css" "theme-midnight CSS assets exist"
+check_grep "../moothold-extensions/extensions/moothold/theme-midnight/extension.json" "\"id\".*\"moothold/theme-midnight\"" "theme-midnight has correct ID"
+check_grep "../moothold-extensions/extensions/moothold/theme-midnight/extension.json" "\"type\".*\"theme\"" "theme-midnight type is theme"
 
 # Theme paper
-check_file "../agora-extensions/extensions/agora/theme-paper/extension.json" "theme-paper extension.json exists"
-check_file "../agora-extensions/extensions/agora/theme-paper/assets/css" "theme-paper CSS assets exist"
-check_grep "../agora-extensions/extensions/agora/theme-paper/extension.json" "\"id\".*\"agora/theme-paper\"" "theme-paper has correct ID"
-check_grep "../agora-extensions/extensions/agora/theme-paper/extension.json" "\"type\".*\"theme\"" "theme-paper type is theme"
+check_file "../moothold-extensions/extensions/moothold/theme-paper/extension.json" "theme-paper extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/theme-paper/assets/css" "theme-paper CSS assets exist"
+check_grep "../moothold-extensions/extensions/moothold/theme-paper/extension.json" "\"id\".*\"moothold/theme-paper\"" "theme-paper has correct ID"
+check_grep "../moothold-extensions/extensions/moothold/theme-paper/extension.json" "\"type\".*\"theme\"" "theme-paper type is theme"
 
 # Theme high-contrast
-check_file "../agora-extensions/extensions/agora/theme-high-contrast/extension.json" "theme-high-contrast extension.json exists"
-check_file "../agora-extensions/extensions/agora/theme-high-contrast/assets/css" "theme-high-contrast CSS assets exist"
-check_grep "../agora-extensions/extensions/agora/theme-high-contrast/extension.json" "\"id\".*\"agora/theme-high-contrast\"" "theme-high-contrast has correct ID"
-check_grep "../agora-extensions/extensions/agora/theme-high-contrast/extension.json" "\"type\".*\"theme\"" "theme-high-contrast type is theme"
+check_file "../moothold-extensions/extensions/moothold/theme-high-contrast/extension.json" "theme-high-contrast extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/theme-high-contrast/assets/css" "theme-high-contrast CSS assets exist"
+check_grep "../moothold-extensions/extensions/moothold/theme-high-contrast/extension.json" "\"id\".*\"moothold/theme-high-contrast\"" "theme-high-contrast has correct ID"
+check_grep "../moothold-extensions/extensions/moothold/theme-high-contrast/extension.json" "\"type\".*\"theme\"" "theme-high-contrast type is theme"
 
 echo ""
 echo "--- M11: Language Packs ---"
 
 # French language pack
-check_file "../agora-extensions/extensions/agora/lang-fr/extension.json" "lang-fr extension.json exists"
-check_file "../agora-extensions/extensions/agora/lang-fr/lang" "lang-fr lang files exist"
-check_grep "../agora-extensions/extensions/agora/lang-fr/extension.json" "\"id\".*\"agora/lang-fr\"" "lang-fr has correct ID"
-check_grep "../agora-extensions/extensions/agora/lang-fr/extension.json" "\"type\".*\"language\"" "lang-fr type is language"
+check_file "../moothold-extensions/extensions/moothold/lang-fr/extension.json" "lang-fr extension.json exists"
+check_file "../moothold-extensions/extensions/moothold/lang-fr/lang" "lang-fr lang files exist"
+check_grep "../moothold-extensions/extensions/moothold/lang-fr/extension.json" "\"id\".*\"moothold/lang-fr\"" "lang-fr has correct ID"
+check_grep "../moothold-extensions/extensions/moothold/lang-fr/extension.json" "\"type\".*\"language\"" "lang-fr type is language"
 
 echo ""
 echo "--- M11: Flavors ---"
 
 # Flavor community
-check_file "../agora-extensions/extensions/agora/flavor-community/extension.json" "flavor-community extension.json exists"
-check_grep "../agora-extensions/extensions/agora/flavor-community/extension.json" "\"id\".*\"agora/flavor-community\"" "flavor-community has correct ID"
-check_grep "../agora-extensions/extensions/agora/flavor-community/extension.json" "\"type\".*\"flavor\"" "flavor-community type is flavor"
-check_grep "../agora-extensions/extensions/agora/flavor-community/extension.json" 'dependencies' "flavor-community has dependencies"
+check_file "../moothold-extensions/extensions/moothold/flavor-community/extension.json" "flavor-community extension.json exists"
+check_grep "../moothold-extensions/extensions/moothold/flavor-community/extension.json" "\"id\".*\"moothold/flavor-community\"" "flavor-community has correct ID"
+check_grep "../moothold-extensions/extensions/moothold/flavor-community/extension.json" "\"type\".*\"flavor\"" "flavor-community type is flavor"
+check_grep "../moothold-extensions/extensions/moothold/flavor-community/extension.json" 'dependencies' "flavor-community has dependencies"
 
 # Flavor support
-check_file "../agora-extensions/extensions/agora/flavor-support/extension.json" "flavor-support extension.json exists"
-check_grep "../agora-extensions/extensions/agora/flavor-support/extension.json" "\"id\".*\"agora/flavor-support\"" "flavor-support has correct ID"
-check_grep "../agora-extensions/extensions/agora/flavor-support/extension.json" "\"type\".*\"flavor\"" "flavor-support type is flavor"
-check_grep "../agora-extensions/extensions/agora/flavor-support/extension.json" 'dependencies' "flavor-support has dependencies"
+check_file "../moothold-extensions/extensions/moothold/flavor-support/extension.json" "flavor-support extension.json exists"
+check_grep "../moothold-extensions/extensions/moothold/flavor-support/extension.json" "\"id\".*\"moothold/flavor-support\"" "flavor-support has correct ID"
+check_grep "../moothold-extensions/extensions/moothold/flavor-support/extension.json" "\"type\".*\"flavor\"" "flavor-support type is flavor"
+check_grep "../moothold-extensions/extensions/moothold/flavor-support/extension.json" 'dependencies' "flavor-support has dependencies"
 
 # Flavor intranet
-check_file "../agora-extensions/extensions/agora/flavor-intranet/extension.json" "flavor-intranet extension.json exists"
-check_grep "../agora-extensions/extensions/agora/flavor-intranet/extension.json" "\"id\".*\"agora/flavor-intranet\"" "flavor-intranet has correct ID"
-check_grep "../agora-extensions/extensions/agora/flavor-intranet/extension.json" "\"type\".*\"flavor\"" "flavor-intranet type is flavor"
-check_grep "../agora-extensions/extensions/agora/flavor-intranet/extension.json" 'dependencies' "flavor-intranet has dependencies"
+check_file "../moothold-extensions/extensions/moothold/flavor-intranet/extension.json" "flavor-intranet extension.json exists"
+check_grep "../moothold-extensions/extensions/moothold/flavor-intranet/extension.json" "\"id\".*\"moothold/flavor-intranet\"" "flavor-intranet has correct ID"
+check_grep "../moothold-extensions/extensions/moothold/flavor-intranet/extension.json" "\"type\".*\"flavor\"" "flavor-intranet type is flavor"
+check_grep "../moothold-extensions/extensions/moothold/flavor-intranet/extension.json" 'dependencies' "flavor-intranet has dependencies"
 
 echo ""
 echo "--- M11: Core Managers ---"

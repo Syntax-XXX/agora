@@ -1,14 +1,14 @@
 # Registry
 
 A registry is a static website that lists packages and serves them as zip files. The official registry is the
-[agora-extensions](https://github.com/Syntax-XXX/agora-extensions) repository, published on GitHub Pages:
+[moothold-extensions](https://github.com/Syntax-XXX/moothold-extensions) repository, published on GitHub Pages:
 
 | File | URL |
 |---|---|
-| Catalog (HTML) | <https://syntax-xxx.github.io/agora-extensions/> |
-| Index | <https://syntax-xxx.github.io/agora-extensions/index.json> |
-| Signature | <https://syntax-xxx.github.io/agora-extensions/index.json.sig> |
-| Public key | <https://syntax-xxx.github.io/agora-extensions/registry.pub> |
+| Catalog (HTML) | <https://syntax-xxx.github.io/moothold-extensions/> |
+| Index | <https://syntax-xxx.github.io/moothold-extensions/index.json> |
+| Signature | <https://syntax-xxx.github.io/moothold-extensions/index.json.sig> |
+| Public key | <https://syntax-xxx.github.io/moothold-extensions/registry.pub> |
 
 Any static host works: GitHub Pages, GitLab Pages, an nginx directory, an S3 bucket.
 
@@ -17,22 +17,22 @@ Any static host works: GitHub Pages, GitLab Pages, an nginx directory, an S3 buc
 ```json
 {
   "generated": "2026-12-06T15:10:00+00:00",
-  "base_url": "https://syntax-xxx.github.io/agora-extensions",
+  "base_url": "https://syntax-xxx.github.io/moothold-extensions",
   "packages": [
     {
-      "id": "agora/auth-oidc",
+      "id": "moothold/auth-oidc",
       "type": "extension",
       "version": "1.0.0",
       "name": { "en": "OIDC Authentication", "de": "OIDC-Authentifizierung" },
       "description": "",
-      "requires": { "agora": "^1.0", "php": ">=8.1" },
+      "requires": { "moothold": "^1.0", "php": ">=8.1" },
       "dependencies": [],
       "category": "security",
       "icon": "key",
       "license": "MIT",
       "size": 6886,
       "sha256": "c5524e26…",
-      "download_url": "https://syntax-xxx.github.io/agora-extensions/packages/agora/auth-oidc/auth-oidc-1.0.0.zip"
+      "download_url": "https://syntax-xxx.github.io/moothold-extensions/packages/moothold/auth-oidc/auth-oidc-1.0.0.zip"
     }
   ],
   "flavors": [ … ]
@@ -53,16 +53,16 @@ modified package: they would need the private key.
 Verify the official index by hand:
 
 ```bash
-curl -sO https://syntax-xxx.github.io/agora-extensions/index.json \
-     -sO https://syntax-xxx.github.io/agora-extensions/index.json.sig \
-     -sO https://syntax-xxx.github.io/agora-extensions/registry.pub
+curl -sO https://syntax-xxx.github.io/moothold-extensions/index.json \
+     -sO https://syntax-xxx.github.io/moothold-extensions/index.json.sig \
+     -sO https://syntax-xxx.github.io/moothold-extensions/registry.pub
 openssl dgst -sha256 -verify registry.pub -signature index.json.sig index.json
 ```
 
 ## Run your own registry
 
 ```bash
-git clone https://github.com/Syntax-XXX/agora-extensions.git my-registry
+git clone https://github.com/Syntax-XXX/moothold-extensions.git my-registry
 cd my-registry
 php tools/keygen.php --output-dir keys      # keys/registry.key (keep secret!) and keys/registry.pub
 # put your packages under extensions/<vendor>/<name>/

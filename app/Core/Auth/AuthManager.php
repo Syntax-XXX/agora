@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Authentication Manager
+ * Moothold Forum — Authentication Manager
  * 
  * Handles local user authentication: register, login, logout,
  * password hashing, session management, email verification.
@@ -9,18 +9,18 @@
  * falls back to a lightweight file-based auth layer.
  */
 
-namespace Agora\Core\Auth;
+namespace Moothold\Core\Auth;
 
 class AuthManager
 {
-    /** @var \Agora\Core\Auth\User|null */
+    /** @var \Moothold\Core\Auth\User|null */
     private static ?User $currentUser = null;
 
     /** @var bool */
     private static bool $isAuthenticated = false;
 
     /** @var string */
-    private const SESSION_PREFIX = 'agora_';
+    private const SESSION_PREFIX = 'moothold_';
 
     /**
      * Get the currently logged-in user, or null.

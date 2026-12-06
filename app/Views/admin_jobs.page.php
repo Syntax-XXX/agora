@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Jobs and email'; $adminActive = 'jobs'; $adminSubtitle = 'Background jobs (outgoing email, clean-up). They run after each request; you can also run them here or with bin/agora jobs.';
+$pageTitle = 'Jobs and email'; $adminActive = 'jobs'; $adminSubtitle = 'Background jobs (outgoing email, clean-up). They run after each request; you can also run them here or with bin/moothold jobs.';
 require __DIR__ . '/_admin_top.php';
 ?>
 <?php if (!empty($success)): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>

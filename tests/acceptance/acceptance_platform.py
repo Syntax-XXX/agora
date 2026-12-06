@@ -2,12 +2,12 @@
 """Supervisor acceptance test part 3: the platform (FORUM_SPEC.md 2.2, 3.3, 3.4, 4.1 and contract C7).
 DO NOT EDIT - owned by the supervisor, hash-checked. Run:  python3 tests/acceptance/acceptance_platform.py
 
-1. Registry: in a temp copy of ../agora-extensions generate a test key pair, build all packages + index.json,
+1. Registry: in a temp copy of ../moothold-extensions generate a test key pair, build all packages + index.json,
    sign the index, serve it over HTTP.
 2. Headless install of the core with --flavor community from that registry: the flavor's extensions are
    downloaded, verified, unpacked and enabled; the forum still works.
 3. Trust: a tampered zip and a tampered index are refused.
-4. OIDC: agora/auth-oidc against a mock OpenID provider (RS256, PKCE): a real login works and creates the
+4. OIDC: moothold/auth-oidc against a mock OpenID provider (RS256, PKCE): a real login works and creates the
    account; wrong audience, expired token, wrong nonce, bad signature, alg=none, tampered state and a forged
    callback are all rejected; the local admin can still log in.
 """
@@ -18,9 +18,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from acceptance_forum import Client, check, login, RESULTS  # noqa: E402  (shared helpers, also supervisor-owned)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EXT_REPO = os.environ.get("AGORA_EXTENSIONS", os.path.join(os.path.dirname(ROOT), "agora-extensions"))
+EXT_REPO = os.environ.get("MOOTHOLD_EXTENSIONS", os.path.join(os.path.dirname(ROOT), "moothold-extensions"))
 PW_ADMIN = "Sup3r-Secret!pw"
-FLAVOR_MIN = ["agora/reactions", "agora/mentions", "agora/polls"]  # part of the Community flavor (spec 2.2)
+FLAVOR_MIN = ["moothold/reactions", "moothold/mentions", "moothold/polls"]  # part of the Community flavor (spec 2.2)
 
 
 def free_port():
@@ -54,7 +54,7 @@ class MockOP:
         mod = subprocess.run(["openssl", "rsa", "-in", self.key, "-noout", "-modulus"], capture_output=True, text=True).stdout
         n = bytes.fromhex(mod.strip().split("=", 1)[1])
         self.jwk = {"kty": "RSA", "kid": "k1", "use": "sig", "alg": "RS256", "n": b64u(n), "e": b64u((65537).to_bytes(3, "big"))}
-        self.mode = "ok"; self.codes = {}; self.client_id = "agora-test"; self.client_secret = "s3cret-for-tests"
+        self.mode = "ok"; self.codes = {}; self.client_id = "moothold-test"; self.client_secret = "s3cret-for-tests"
         self.port = free_port(); self.issuer = f"http://127.0.0.1:{self.port}"
         op = self
 
@@ -182,7 +182,7 @@ def oidc_attempt(base, op, mode, tamper_state=False):
 def main():
     if not os.path.isdir(EXT_REPO):
         check("extensions repository exists next to the core", False, EXT_REPO); sys.exit(1)
-    tmp = tempfile.mkdtemp(prefix="agora-accept3-")
+    tmp = tempfile.mkdtemp(prefix="moothold-accept3-")
     print("== registry")
     ext = os.path.join(tmp, "ext"); shutil.copytree(EXT_REPO, ext, ignore=shutil.ignore_patterns(".git", "dist", "keys"))
     keys = os.path.join(tmp, "keys"); dist = os.path.join(tmp, "dist")
@@ -199,7 +199,7 @@ def main():
         out += f" / index.json: {e}"
     pk = {p.get("id"): p for p in index.get("packages", [])} if isinstance(index.get("packages"), list) else index.get("packages", {})
     check("tools/build.php --all writes index.json with every package incl. flavors",
-          rc == 0 and all(i in pk for i in FLAVOR_MIN + ["agora/auth-oidc", "agora/flavor-community"]), out[-400:])
+          rc == 0 and all(i in pk for i in FLAVOR_MIN + ["moothold/auth-oidc", "moothold/flavor-community"]), out[-400:])
     zips_ok, bad = True, []
     for pid, p in (pk or {}).items():
         v = p.get("versions", [p])[-1] if isinstance(p.get("versions"), list) else p
@@ -215,41 +215,41 @@ def main():
     app = os.path.join(tmp, "app")
     shutil.copytree(ROOT, app, ignore=shutil.ignore_patterns(".git", ".devteam", "storage", "extensions"))
     os.makedirs(os.path.join(app, "storage"), exist_ok=True); os.makedirs(os.path.join(app, "extensions"), exist_ok=True)
-    rc, out = run(["php", "bin/agora", "install", "--name", "Platform Test", "--admin-user", "boss", "--admin-email",
+    rc, out = run(["php", "bin/moothold", "install", "--name", "Platform Test", "--admin-user", "boss", "--admin-email",
                    "boss@example.org", "--admin-password-stdin", "--flavor", "community", "--registry",
                    regurl + "/index.json", "--registry-key", pub], app, PW_ADMIN + "\n")
     check("headless install --flavor community --registry URL --registry-key FILE succeeds", rc == 0, out[-400:])
-    rc, lst = run(["php", "bin/agora", "ext", "list"], app)
+    rc, lst = run(["php", "bin/moothold", "ext", "list"], app)
     for i in FLAVOR_MIN:
         check(f"{i} is installed (extension.json on disk) and enabled",
               os.path.exists(os.path.join(app, "extensions", i, "extension.json")) and re.search(re.escape(i) + r".*enabled", lst, re.I), lst[-300:])
 
     print("== trust")
-    rc, out = run(["php", "bin/agora", "ext", "install", "agora/auth-oidc", "--registry", regurl + "/index.json", "--registry-key", pub], app)
-    good = rc == 0 and os.path.exists(os.path.join(app, "extensions/agora/auth-oidc/extension.json"))
-    check("ext install agora/auth-oidc from the good registry works", good, out[-300:])
+    rc, out = run(["php", "bin/moothold", "ext", "install", "moothold/auth-oidc", "--registry", regurl + "/index.json", "--registry-key", pub], app)
+    good = rc == 0 and os.path.exists(os.path.join(app, "extensions/moothold/auth-oidc/extension.json"))
+    check("ext install moothold/auth-oidc from the good registry works", good, out[-300:])
     bad_dist = os.path.join(tmp, "dist-bad"); shutil.copytree(dist, bad_dist)
     badsrv, badurl = serve_dir(bad_dist)
-    p = pk.get("agora/tags", {}); v = p.get("versions", [p])[-1] if isinstance(p.get("versions"), list) else p
+    p = pk.get("moothold/tags", {}); v = p.get("versions", [p])[-1] if isinstance(p.get("versions"), list) else p
     zpath = os.path.join(bad_dist, urllib.parse.urlparse(v.get("download_url") or v.get("url") or "x").path.lstrip("/"))
     if os.path.isfile(zpath):
         open(zpath, "ab").write(b"tampered")
-    rc, out = run(["php", "bin/agora", "ext", "install", "agora/tags", "--registry", badurl + "/index.json", "--registry-key", pub], app)
+    rc, out = run(["php", "bin/moothold", "ext", "install", "moothold/tags", "--registry", badurl + "/index.json", "--registry-key", pub], app)
     check("a zip whose sha256 does not match is refused (and the good path works)",
-          good and os.path.isfile(zpath) and rc != 0 and not os.path.exists(os.path.join(app, "extensions/agora/tags")), out[-300:])
+          good and os.path.isfile(zpath) and rc != 0 and not os.path.exists(os.path.join(app, "extensions/moothold/tags")), out[-300:])
     bip = os.path.join(bad_dist, "index.json")
     if os.path.isfile(bip):
         bi = json.load(open(bip)); bi["tampered"] = True; json.dump(bi, open(bip, "w"))
-    rc, out = run(["php", "bin/agora", "ext", "install", "agora/solved", "--registry", badurl + "/index.json", "--registry-key", pub], app)
+    rc, out = run(["php", "bin/moothold", "ext", "install", "moothold/solved", "--registry", badurl + "/index.json", "--registry-key", pub], app)
     check("an index.json that does not match its signature is refused (and the good path works)",
-          good and os.path.isfile(bip) and rc != 0 and not os.path.exists(os.path.join(app, "extensions/agora/solved")), out[-300:])
+          good and os.path.isfile(bip) and rc != 0 and not os.path.exists(os.path.join(app, "extensions/moothold/solved")), out[-300:])
 
     print("== OIDC against a mock provider")
     op = MockOP(tmp)
     port = free_port(); base = f"http://127.0.0.1:{port}"
-    rc, out = run(["php", "bin/agora", "oidc", "add", "--slug", "test", "--issuer", op.issuer, "--client-id", op.client_id,
+    rc, out = run(["php", "bin/moothold", "oidc", "add", "--slug", "test", "--issuer", op.issuer, "--client-id", op.client_id,
                    "--client-secret", op.client_secret, "--auto-create"], app)
-    check("bin/agora oidc add configures a provider",
+    check("bin/moothold oidc add configures a provider",
           rc == 0 and not re.search(r"usage|unknown|not found|invalid command", out, re.I), out[-300:])
     log = open(os.path.join(tmp, "server.log"), "w")
     srv = subprocess.Popen(["php", "-S", f"127.0.0.1:{port}", "-t", "public", "public/serve.php"], cwd=app, stdout=log, stderr=log)

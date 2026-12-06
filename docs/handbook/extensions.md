@@ -1,11 +1,11 @@
 # Extensions and flavors
 
-Agora's core is deliberately small. Features such as reactions, polls, private messages, two-factor login or single
+Moothold's core is deliberately small. Features such as reactions, polls, private messages, two-factor login or single
 sign-on are **extensions**. **Themes** change how the forum looks, **language packs** add interface languages, and a
 **flavor** is a ready-made set of extensions for a typical kind of forum.
 
 All official packages are listed in the
-[extension catalog](https://syntax-xxx.github.io/agora-extensions/) together with their status.
+[extension catalog](https://syntax-xxx.github.io/moothold-extensions/) together with their status.
 
 ## Install an extension
 
@@ -13,46 +13,46 @@ On the server, in the forum directory:
 
 ```bash
 # once: download the registry's public key
-curl -sO https://syntax-xxx.github.io/agora-extensions/registry.pub
+curl -sO https://syntax-xxx.github.io/moothold-extensions/registry.pub
 
-php bin/agora ext install agora/auth-oidc \
-    --registry https://syntax-xxx.github.io/agora-extensions/index.json --registry-key registry.pub
+php bin/moothold ext install moothold/auth-oidc \
+    --registry https://syntax-xxx.github.io/moothold-extensions/index.json --registry-key registry.pub
 ```
 
 An extension is enabled right after installation. You can also install from a local zip file or directory:
 
 ```bash
-php bin/agora ext install ./my-extension.zip
+php bin/moothold ext install ./my-extension.zip
 ```
 
 ## Manage installed extensions
 
 ```bash
-php bin/agora ext list                 # id, version and enabled/disabled
-php bin/agora ext info agora/polls     # details of one extension
-php bin/agora ext disable agora/polls  # turn off, keep its data
-php bin/agora ext enable agora/polls
-php bin/agora ext uninstall agora/polls
+php bin/moothold ext list                 # id, version and enabled/disabled
+php bin/moothold ext info moothold/polls     # details of one extension
+php bin/moothold ext disable moothold/polls  # turn off, keep its data
+php bin/moothold ext enable moothold/polls
+php bin/moothold ext uninstall moothold/polls
 ```
 
 Disabling keeps the extension's data; uninstalling may remove it.
 
 ## Safe mode
 
-If an extension breaks the forum, turn on safe mode. Agora then starts without any extension, so you can still log
+If an extension breaks the forum, turn on safe mode. Moothold then starts without any extension, so you can still log
 in and fix things:
 
 ```bash
-php bin/agora ext safe-mode on
-php bin/agora ext safe-mode off
-php bin/agora ext safe-mode        # show the current state
+php bin/moothold ext safe-mode on
+php bin/moothold ext safe-mode off
+php bin/moothold ext safe-mode        # show the current state
 ```
 
-## How Agora keeps packages safe
+## How Moothold keeps packages safe
 
 Every install from a registry goes through the same checks:
 
-1. Agora downloads the registry index (`index.json`) and its signature (`index.json.sig`).
+1. Moothold downloads the registry index (`index.json`) and its signature (`index.json.sig`).
 2. It verifies the signature with the registry's public key. If the index was changed by anyone who does not hold
    the private key, the install stops.
 3. It downloads the package and compares its SHA-256 hash with the one in the signed index. A changed zip is

@@ -1,12 +1,12 @@
 <?php
 /**
- * Agora Forum — CSRF Protection
+ * Moothold Forum — CSRF Protection
  * 
  * Provides CSRF token generation, validation, and HTML field output.
  * Tokens are stored in the user's session.
  */
 
-use \Agora\Core;
+use \Moothold\Core;
 
 /**
  * Generate a new CSRF token and return it.

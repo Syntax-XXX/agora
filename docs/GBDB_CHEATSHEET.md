@@ -1,6 +1,6 @@
-# GBDB Cheat Sheet — Agora Forum
+# GBDB Cheat Sheet — Moothold Forum
 
-> This cheat sheet documents every GBDB API call used by the Agora forum.
+> This cheat sheet documents every GBDB API call used by the Moothold forum.
 > Every example has been tested with the framework shipped in this repository.
 > Framework version: 10.0.1. PHP 8.1+.
 >
@@ -18,10 +18,10 @@
 // Path must point to the gbdb_framework directory.
 require_once __DIR__ . '/gbdb_framework/autoloader.php';
 
-// Create an instance named 'agora' and run code inside it.
-GBDB::createInstance('agora');
+// Create an instance named 'moothold' and run code inside it.
+GBDB::createInstance('moothold');
 
-GBDB::withInstance('agora', static function () :void {
+GBDB::withInstance('moothold', static function () :void {
     // All database calls use this instance.
 });
 ```
@@ -36,14 +36,14 @@ GBDB::withInstance('agora', static function () :void {
 
 ```php
 <?php
-GBDB::createInstance('agora');
+GBDB::createInstance('moothold');
 
-GBDB::withInstance('agora', static function () :void {
+GBDB::withInstance('moothold', static function () :void {
     // Create a database (namespace for tables).
-    GBDB::createDatabase('agora');
+    GBDB::createDatabase('moothold');
 
     // Create a table with columns. 'id' is auto-managed.
-    GBDB::createTable('agora', 'users', ['username', 'email', 'password_hash', 'role', 'active']);
+    GBDB::createTable('moothold', 'users', ['username', 'email', 'password_hash', 'role', 'active']);
 });
 ```
 
@@ -52,15 +52,15 @@ GBDB::withInstance('agora', static function () :void {
 ```php
 <?php
 // elementExists takes 4 args: $database, $table, $filterColumn, $filterValue
-$exists = GBDB::elementExists('agora', 'users', 'username', 'max');
+$exists = GBDB::elementExists('moothold', 'users', 'username', 'max');
 ```
 
 ### List tables / columns
 
 ```php
 <?php
-$tables = GBDB::listTables('agora');       // ['users', 'threads', ...]
-$columns = GBDB::getKeys('agora', 'users'); // ['id', 'username', 'email', ...]
+$tables = GBDB::listTables('moothold');       // ['users', 'threads', ...]
+$columns = GBDB::getKeys('moothold', 'users'); // ['id', 'username', 'email', ...]
 ```
 
 ---
@@ -71,9 +71,9 @@ $columns = GBDB::getKeys('agora', 'users'); // ['id', 'username', 'email', ...]
 
 ```php
 <?php
-GBDB::setInstance('agora');
+GBDB::setInstance('moothold');
 
-$id = GBDB::insertData('agora', 'users', [
+$id = GBDB::insertData('moothold', 'users', [
     'username' => 'max',
     'email'    => 'max@example.com',
     'password_hash' => '$2y$10$...',
@@ -86,16 +86,16 @@ $id = GBDB::insertData('agora', 'users', [
 
 ```php
 <?php
-GBDB::setInstance('agora');
+GBDB::setInstance('moothold');
 
 // All rows.
-$allUsers = GBDB::getData('agora', 'users');
+$allUsers = GBDB::getData('moothold', 'users');
 
 // Single row (returns array or false).
-$user = GBDB::getData('agora', 'users', true, 'username', 'max');
+$user = GBDB::getData('moothold', 'users', true, 'username', 'max');
 
 // Normalise to always get an array:
-$treffer = GBDB::getData('agora', 'users', true, 'username', 'max');
+$treffer = GBDB::getData('moothold', 'users', true, 'username', 'max');
 $liste = !is_array($treffer) || $treffer === []
     ? []
     : (array_key_exists('id', $treffer) ? [$treffer] : array_values($treffer));
@@ -105,21 +105,21 @@ $liste = !is_array($treffer) || $treffer === []
 
 ```php
 <?php
-GBDB::editData('agora', 'users', 'id', $id, ['role' => 'admin']);
+GBDB::editData('moothold', 'users', 'id', $id, ['role' => 'admin']);
 ```
 
 ### Delete
 
 ```php
 <?php
-GBDB::deleteData('agora', 'users', 'id', $id);
+GBDB::deleteData('moothold', 'users', 'id', $id);
 ```
 
 ### Bulk insert
 
 ```php
 <?php
-GBDB::bulkInsert('agora', 'users', [
+GBDB::bulkInsert('moothold', 'users', [
     ['username' => 'user1', 'email' => 'u1@test.com', 'password_hash' => '...', 'role' => 'member', 'active' => '1'],
     ['username' => 'user2', 'email' => 'u2@test.com', 'password_hash' => '...', 'role' => 'member', 'active' => '1'],
 ], true);
@@ -131,7 +131,7 @@ GBDB::bulkInsert('agora', 'users', [
 
 ```php
 <?php
-$page = GBDB::page('agora', 'threads', 1, 20);
+$page = GBDB::page('moothold', 'threads', 1, 20);
 // Returns: ['ok'=>true, 'page'=>1, 'per_page'=>20, 'total'=>N, 'pages'=>M, 'rows'=>[...] ]
 ```
 
@@ -141,7 +141,7 @@ $page = GBDB::page('agora', 'threads', 1, 20);
 
 ```php
 <?php
-$results = GBDB::fulltext('agora', 'posts', 'topic', 'search term', 20);
+$results = GBDB::fulltext('moothold', 'posts', 'topic', 'search term', 20);
 // Searches columns 'title' and 'body' for 'search term'.
 ```
 
@@ -313,14 +313,14 @@ $forumName = Vars::app('name');  // or whatever key your app section uses.
 
 ```php
 <?php
-$config = Json::decode(file_get_contents('storage/config/agora.php'), true);
+$config = Json::decode(file_get_contents('storage/config/moothold.php'), true);
 $config['forum_name'] = 'My Forum';
-file_put_contents('storage/config/agora.php', Json::encode($config, JSON_PRETTY_PRINT));
+file_put_contents('storage/config/moothold.php', Json::encode($config, JSON_PRETTY_PRINT));
 ```
 
 ---
 
-## 9. Important patterns for Agora
+## 9. Important patterns for Moothold
 
 ### Safe data normalisation
 

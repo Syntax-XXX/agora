@@ -2,11 +2,11 @@
 /**
  * Admin Email Templates Page
  */
-$lang = $lang ?? agora_lang();
+$lang = $lang ?? moothold_lang();
 $viewSlots = $viewSlots ?? [];
 $success = $success ?? '';
 $error = $error ?? '';
-$templates = $templates ?? \Agora\Core\MailTemplates::all();
+$templates = $templates ?? \Moothold\Core\MailTemplates::all();
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang['html_lang'] ?? 'en' ?>" data-theme="<?= htmlspecialchars($theme ?? 'system') ?>">
@@ -22,8 +22,8 @@ $templates = $templates ?? \Agora\Core\MailTemplates::all();
 <body>
     <header class="site-header">
         <div class="container header-inner">
-            <a href="/" class="site-brand" aria-label="<?= e($lang['site_name'] ?? 'Agora') ?>">
-                <span class="site-title"><?= e($lang['site_name'] ?? 'Agora') ?></span>
+            <a href="/" class="site-brand" aria-label="<?= e($lang['site_name'] ?? 'Moothold') ?>">
+                <span class="site-title"><?= e($lang['site_name'] ?? 'Moothold') ?></span>
             </a>
             <nav class="main-nav" aria-label="Main navigation">
                 <a href="/admin"><?= e($lang['admin_dashboard'] ?? 'Dashboard') ?></a>
@@ -101,7 +101,7 @@ $templates = $templates ?? \Agora\Core\MailTemplates::all();
 
     <footer class="site-footer">
         <div class="container">
-            <p>&copy; <?= date('Y') ?> <?= e($lang['site_name'] ?? 'Agora') ?></p>
+            <p>&copy; <?= date('Y') ?> <?= e($lang['site_name'] ?? 'Moothold') ?></p>
         </div>
     </footer>
 </body>

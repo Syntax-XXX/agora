@@ -1,5 +1,5 @@
 /**
- * forum.css — Forum-specific additions to agora_design.css
+ * forum.css — Forum-specific additions to moothold_design.css
  * Only contains styles NOT covered by the design system.
  */
 
@@ -253,8 +253,8 @@
 .footer-links a:hover { color: var(--accent); }
 .footer-copy { font-size: var(--text-sm); }
 
-/* ===== Mobile bottom tab bar handled in agora_design.css ===== */
-/* ===== Mobile drawer handled in agora_design.css ===== */
+/* ===== Mobile bottom tab bar handled in moothold_design.css ===== */
+/* ===== Mobile drawer handled in moothold_design.css ===== */
 
 /* ===== Stats Bar ===== */
 .stats-bar { display: flex; gap: var(--space-6); padding: var(--space-4); background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); margin-bottom: var(--space-6); }

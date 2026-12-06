@@ -1,5 +1,5 @@
 """
-Tests for Priority 2 Agora extensions (M9):
+Tests for Priority 2 Moothold extensions (M9):
 private-messages, polls, solved, post-voting, tags, bookmarks, trust-levels, badges
 
 Each extension must have:
@@ -12,10 +12,10 @@ import re
 import unittest
 
 
-# Base path to agora-extensions repo
-AGORA_EXTENSIONS_ROOT = os.path.join(
+# Base path to moothold-extensions repo
+MOOTHOLD_EXTENSIONS_ROOT = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))),
-    'agora-extensions'
+    'moothold-extensions'
 )
 
 EXTENSIONS = [
@@ -35,19 +35,19 @@ class TestPriority2ExtensionsStructure(unittest.TestCase):
 
     def test_extension_php_exists(self):
         for ext in EXTENSIONS:
-            ext_path = os.path.join(AGORA_EXTENSIONS_ROOT, 'extensions', 'agora', ext, 'src', 'Extension.php')
+            ext_path = os.path.join(MOOTHOLD_EXTENSIONS_ROOT, 'extensions', 'moothold', ext, 'src', 'Extension.php')
             self.assertTrue(os.path.exists(ext_path), f"Extension.php missing for {ext}")
 
     def test_migrations_exist(self):
         for ext in EXTENSIONS:
-            mig_dir = os.path.join(AGORA_EXTENSIONS_ROOT, 'extensions', 'agora', ext, 'migrations')
+            mig_dir = os.path.join(MOOTHOLD_EXTENSIONS_ROOT, 'extensions', 'moothold', ext, 'migrations')
             self.assertTrue(os.path.isdir(mig_dir), f"migrations/ dir missing for {ext}")
             mig_files = [f for f in os.listdir(mig_dir) if f.endswith('.up.sql')]
             self.assertGreater(len(mig_files), 0, f"No .up.sql migration files found for {ext}")
 
     def test_migration_sql_has_create_table(self):
         for ext in EXTENSIONS:
-            mig_dir = os.path.join(AGORA_EXTENSIONS_ROOT, 'extensions', 'agora', ext, 'migrations')
+            mig_dir = os.path.join(MOOTHOLD_EXTENSIONS_ROOT, 'extensions', 'moothold', ext, 'migrations')
             for mig_file in os.listdir(mig_dir):
                 if not mig_file.endswith('.up.sql'):
                     continue
@@ -64,7 +64,7 @@ class TestPriority2ExtensionsPattern(unittest.TestCase):
     """Test that each Extension.php follows the required pattern."""
 
     def _get_extension_path(self, ext):
-        return os.path.join(AGORA_EXTENSIONS_ROOT, 'extensions', 'agora', ext, 'src', 'Extension.php')
+        return os.path.join(MOOTHOLD_EXTENSIONS_ROOT, 'extensions', 'moothold', ext, 'src', 'Extension.php')
 
     def _read_extension(self, ext):
         path = self._get_extension_path(ext)
@@ -75,7 +75,7 @@ class TestPriority2ExtensionsPattern(unittest.TestCase):
     def test_namespace(self):
         """Each extension must have correct namespace (hyphens -> underscores)."""
         for ext in EXTENSIONS:
-            ns_expected = f"Agora\\{ext.replace('-', '_')}\\Extension"
+            ns_expected = f"Moothold\\{ext.replace('-', '_')}\\Extension"
             content = self._read_extension(ext)
             self.assertIn(f"namespace {ns_expected};", content)
 
@@ -157,7 +157,7 @@ class TestSpecificExtensionRequirements(unittest.TestCase):
     """Test specific requirements for each extension."""
 
     def _get_extension(self, ext):
-        path = os.path.join(AGORA_EXTENSIONS_ROOT, 'extensions', 'agora', ext, 'src', 'Extension.php')
+        path = os.path.join(MOOTHOLD_EXTENSIONS_ROOT, 'extensions', 'moothold', ext, 'src', 'Extension.php')
         with open(path, 'r') as f:
             return f.read()
 

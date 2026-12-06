@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Thread Post Page (New Thread / Reply)
+ * Moothold Forum — Thread Post Page (New Thread / Reply)
  * 
  * Handles:
  * - Creating new threads
@@ -15,16 +15,16 @@ require_once __DIR__ . '/../../app/Core/MarkdownRenderer.php';
 require_once __DIR__ . '/../../app/Core/Database.php';
 require_once __DIR__ . '/../../app/Security/RateLimiter.php';
 
-$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../../app/Lang/en.php');
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 
 // Require login to post
-\Agora\Core\Auth\AuthManager::require_login();
+\Moothold\Core\Auth\AuthManager::require_login();
 
-$user = \Agora\Core\Auth\AuthManager::get_current_user();
+$user = \Moothold\Core\Auth\AuthManager::get_current_user();
 $currentUser = $user;
 
-$db = \Agora\Core\Database::getInstance();
+$db = \Moothold\Core\Database::getInstance();
 
 $error = $error ?? '';
 $success = '';
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($routeHandledPost)) {
         $error = $lang['error_csrf'] ?? 'Invalid CSRF token.';
     }
     // Rate limiting
-    elseif (\Agora\Security\RateLimiter::check('post_' . session_id(), 30, 60) === true) {
+    elseif (\Moothold\Security\RateLimiter::check('post_' . session_id(), 30, 60) === true) {
         $error = $lang['error_rate_limit'] ?? 'Too many posts. Please wait.';
     } else {
         $action = $_POST['action'] ?? '';
@@ -58,8 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($routeHandledPost)) {
                 $error = $lang['error_min_length'] ?? 'Post must be at least 5 characters.';
             } else {
                 // Sanitize
-                $sanitizedTitle = \Agora\Core\MarkdownRenderer::sanitize_title($title);
-                $sanitizedContent = \Agora\Core\MarkdownRenderer::sanitize_post($content);
+                $sanitizedTitle = \Moothold\Core\MarkdownRenderer::sanitize_title($title);
+                $sanitizedContent = \Moothold\Core\MarkdownRenderer::sanitize_post($content);
 
                 // Insert thread
                 $threadData = [
@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($routeHandledPost)) {
                     $error = $lang['error_required'] ?? 'Post content is required.';
                 } else {
                     // Sanitize
-                    $sanitizedContent = \Agora\Core\MarkdownRenderer::sanitize_post($content);
+                    $sanitizedContent = \Moothold\Core\MarkdownRenderer::sanitize_post($content);
 
                     // Insert post
                     $post = $db->insert('posts', [

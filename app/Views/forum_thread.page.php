@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Thread Page
+ * Moothold Forum — Thread Page
  * Displays a single thread with its posts and reply form.
  * Uses DESIGN.md §4: thread title in Fraunces, post list with avatar 40px left column,
  * quiet action row on hover, composer as bottom drawer.
@@ -9,21 +9,21 @@
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 
-use Agora\Core\Auth\AuthManager;
+use Moothold\Core\Auth\AuthManager;
 
 // Load language
 $langFile = __DIR__ . '/../../app/Lang/en.php';
 $lang = [];
-if (function_exists("agora_lang")) { $lang = agora_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
+if (function_exists("moothold_lang")) { $lang = moothold_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
 
 // Load config for forum name
 $configFile = __DIR__ . '/../../storage/app.config.json';
 $config = [];
 if (file_exists($configFile)) { $config = json_decode(file_get_contents($configFile), true) ?: []; }
-$forumName = $config['forum_name'] ?? $config['site_name'] ?? $lang['forum_name'] ?? 'Agora Forum';
+$forumName = $config['forum_name'] ?? $config['site_name'] ?? $lang['forum_name'] ?? 'Moothold Forum';
 
 // Get theme
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 if ($theme === 'system') { $theme = 'light'; }
 
 // $thread and $thread['posts'] are passed from controller
@@ -165,7 +165,7 @@ $unreadCount = 0; // TODO
           <div class="reply-form-wrapper" id="replyFormWrapper">
             <h3><?= e($lang['thread_reply'] ?? 'Reply') ?></h3>
             <form id="replyForm" class="reply-form" method="POST" action="/t/<?= e($thread['id'] ?? '') ?>/reply">
-              <input type="hidden" name="csrf_token" value="<?= e($_SESSION['agora_csrf_token'] ?? '') ?>">
+              <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
               <div class="markdown-toolbar" aria-label="Markdown formatting">
                 <button type="button" class="md-btn" data-md="bold" title="<?= e($lang['md_bold'] ?? 'Bold') ?>"><strong>B</strong></button>
                 <button type="button" class="md-btn" data-md="italic" title="<?= e($lang['md_italic'] ?? 'Italic') ?>"><em>I</em></button>

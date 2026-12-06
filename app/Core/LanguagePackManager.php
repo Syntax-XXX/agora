@@ -1,13 +1,13 @@
 <?php
 /**
- * Agora Forum — Language Pack Manager
+ * Moothold Forum — Language Pack Manager
  *
  * Manages available, enabled, and installed language packs.
  * Reads pack manifests from /extensions/ directory.
  * Stores enabled packs in config/storage.
  */
 
-namespace Agora\Core;
+namespace Moothold\Core;
 
 class LanguagePackManager
 {
@@ -298,7 +298,7 @@ class LanguagePackManager
         if (!function_exists('curl_init')) {
             // Fallback to file_get_contents
             $context = stream_context_create([
-                'http' => ['timeout' => 30, 'header' => 'User-Agent: Agora Forum/1.0'],
+                'http' => ['timeout' => 30, 'header' => 'User-Agent: Moothold Forum/1.0'],
             ]);
             $data = @file_get_contents($url, false, $context);
             if ($data === false) {
@@ -313,7 +313,7 @@ class LanguagePackManager
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_TIMEOUT        => 60,
-            CURLOPT_USERAGENT      => 'Agora Forum/1.0',
+            CURLOPT_USERAGENT      => 'Moothold Forum/1.0',
         ]);
 
         $data = curl_exec($ch);

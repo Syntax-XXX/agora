@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# Agora Forum — Shell Installer
+# Moothold Forum — Shell Installer
 # 
 # Automated installation script that:
 # 1. Checks PHP version (8.1+) and required extensions
@@ -47,7 +47,7 @@ while [[ $# -gt 0 ]]; do
         -h|--help)
             echo "Usage: install.sh [OPTIONS]"
             echo ""
-            echo "Agora Forum installer script"
+            echo "Moothold Forum installer script"
             echo ""
             echo "Options:"
             echo "  --dir DIR       Install to specified directory"
@@ -95,7 +95,7 @@ print_result() {
 # ─── Header ───────────────────────────────────────────────────────────
 if ! $WEB_MODE; then
     echo -e "${BLUE}╔══════════════════════════════════════════╗${NC}"
-    echo -e "${BLUE}║         Agora Forum Installer v1.0.0     ║${NC}"
+    echo -e "${BLUE}║         Moothold Forum Installer v1.0.0     ║${NC}"
     echo -e "${BLUE}╚══════════════════════════════════════════╝${NC}"
     echo ""
 fi
@@ -293,7 +293,7 @@ if ! $WEB_MODE; then
     echo ""
     echo -e "${GREEN}┌──────────────────────────────────────────────────┐${NC}"
     echo -e "${GREEN}│                                                  │${NC}"
-    echo -e "${GREEN}│  Agora Forum has been installed successfully!    │${NC}"
+    echo -e "${GREEN}│  Moothold Forum has been installed successfully!    │${NC}"
     echo -e "${GREEN}│                                                  │${NC}"
     echo -e "${GREEN}│  Admin username: ${ADMIN_USER}                       ${NC}"
     echo -e "${GREEN}│  Setup token: ${SETUP_TOKEN:0:16}...                     ${NC}"

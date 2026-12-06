@@ -1,8 +1,8 @@
 <?php
 
-namespace Agora\Services;
+namespace Moothold\Services;
 
-use Agora\Core\Database;
+use Moothold\Core\Database;
 
 /**
  * Manages core forum updates from the registry.
@@ -87,7 +87,7 @@ class CoreUpdater
             return ['ok' => false, 'message' => 'No update available'];
         }
 
-        $tempDir = sys_get_temp_dir() . '/agora_update_' . uniqid();
+        $tempDir = sys_get_temp_dir() . '/moothold_update_' . uniqid();
         $tempZip = $tempDir . '/update.zip';
 
         // Backup current storage
@@ -226,7 +226,7 @@ class CoreUpdater
                 'method' => 'GET',
                 'timeout' => $timeout,
                 'header' => "Accept: application/json\r\n" .
-                            "User-Agent: Agora Forum Updater\r\n",
+                            "User-Agent: Moothold Forum Updater\r\n",
             ],
             'ssl' => [
                 'verify_peer' => true,

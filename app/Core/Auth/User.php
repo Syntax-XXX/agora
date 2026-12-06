@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — User Model
+ * Moothold Forum — User Model
  * 
  * Represents a forum user with properties for:
  * - Identity: id, username, email
@@ -9,7 +9,7 @@
  * - Timestamps: created_at, updated_at
  */
 
-namespace Agora\Core\Auth;
+namespace Moothold\Core\Auth;
 
 /**
  * Forum user entity.

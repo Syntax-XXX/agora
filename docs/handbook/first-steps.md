@@ -1,6 +1,6 @@
 # First steps
 
-You have installed Agora and can log in as the admin. These are the things to do before you invite anyone.
+You have installed Moothold and can log in as the admin. These are the things to do before you invite anyone.
 
 ## 1. Name your forum
 
@@ -27,14 +27,14 @@ ones; you can add more when they are needed. A name, a one-sentence description 
 
 ## 4. Fill in the legal pages
 
-Agora has pages for the **imprint**, the **privacy policy** and the **forum rules** (`/legal/imprint`,
+Moothold has pages for the **imprint**, the **privacy policy** and the **forum rules** (`/legal/imprint`,
 `/legal/privacy`, `/legal/rules`). They ship as templates. Replace the placeholders with your own information before
 you open the forum to the public. Depending on your country you may be legally required to publish an imprint and a
 privacy policy; the templates are a starting point, not legal advice.
 
 ## 5. Add extensions
 
-Look through the [extension catalog](https://syntax-xxx.github.io/agora-extensions/) and install what your forum
+Look through the [extension catalog](https://syntax-xxx.github.io/moothold-extensions/) and install what your forum
 needs, see [Extensions and flavors](extensions.md). If your organisation already has a login system, connect it with
 [single sign-on](sso.md).
 

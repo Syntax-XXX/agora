@@ -7,14 +7,14 @@ require_once __DIR__ . '/../../app/Extension/Api.php';
 require_once __DIR__ . '/../../app/Extension/ExtensionManager.php';
 require_once __DIR__ . '/../../app/Extension/MigrationRunner.php';
 
-use Agora\Extension\ExtensionManager;
+use Moothold\Extension\ExtensionManager;
 
 class ExtensionManagerTest {
     private $tmpDir;
     private $manager;
 
     public function setUp(): void {
-        $this->tmpDir = sys_get_temp_dir() . '/agora-ext-test-' . uniqid();
+        $this->tmpDir = sys_get_temp_dir() . '/moothold-ext-test-' . uniqid();
         mkdir($this->tmpDir . '/storage', 0755, true);
         mkdir($this->tmpDir . '/extensions', 0755, true);
         

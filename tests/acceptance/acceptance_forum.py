@@ -121,11 +121,11 @@ def login(client, user, pw):
 
 
 def main():
-    tmp = tempfile.mkdtemp(prefix="agora-accept2-")
+    tmp = tempfile.mkdtemp(prefix="moothold-accept2-")
     app = os.path.join(tmp, "app")
     shutil.copytree(ROOT, app, ignore=shutil.ignore_patterns(".git", ".devteam", "storage", "extensions"))
     os.makedirs(os.path.join(app, "storage"), exist_ok=True)
-    p = subprocess.run(["php", "bin/agora", "install", "--name", "Forum Acceptance", "--admin-user", "boss",
+    p = subprocess.run(["php", "bin/moothold", "install", "--name", "Forum Acceptance", "--admin-user", "boss",
                         "--admin-email", "boss@example.org", "--admin-password-stdin", "--flavor", "bare"],
                        cwd=app, input=PW_ADMIN + "\n", capture_output=True, text=True, timeout=120)
     if not check("headless install works", p.returncode == 0 and os.path.exists(os.path.join(app, "storage/installed.lock")), p.stdout + p.stderr):

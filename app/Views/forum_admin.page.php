@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Admin Panel
+ * Moothold Forum — Admin Panel
  * 
  * Administrators-only panel for:
  * - Thread moderation (pin/unpin, lock/unlock, delete)
@@ -13,13 +13,13 @@
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 
-use Agora\Core\Auth\AuthManager;
+use Moothold\Core\Auth\AuthManager;
 
 // Require admin access
 AuthManager::require_admin();
 
-$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../../app/Lang/en.php');
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 
 // Handle actions
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
@@ -56,14 +56,14 @@ switch ($action) {
 ?>
 <?php $pageTitle='Dashboard'; $adminActive='dashboard'; $adminSubtitle='Overview of your forum'; require __DIR__.'/_admin_top.php'; ?>
 <?php
-$__db = \Agora\Core\Database::getInstance();
+$__db = \Moothold\Core\Database::getInstance();
 $__cfg = (function () { $f = __DIR__ . '/../../storage/app.config.json'; return is_file($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; })();
 $__threads = []; $__cats = [];
 try { $__threads = $__db->getThreads(); } catch (\Throwable $e) {}
 try { $__cats = $__db->select('categories'); } catch (\Throwable $e) {}
 $__name = trim((string)($__cfg['forum_name'] ?? ''));
 $__checks = [
-  ['Forum name set', $__name !== '' && !in_array(strtolower($__name), ['agora', 'agora forum'], true), '/admin/settings', 'Set name'],
+  ['Forum name set', $__name !== '' && !in_array(strtolower($__name), ['moothold', 'moothold forum'], true), '/admin/settings', 'Set name'],
   ['First category created', count($__cats) > 0, '/admin/categories', 'Create category'],
   ['Legal pages filled in', !empty($__cfg['legal_imprint']), '/admin/legal', 'Edit'],
   ['First thread posted', count($__threads) > 0, '/new', 'Start thread'],

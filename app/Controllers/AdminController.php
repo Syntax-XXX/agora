@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Admin Controller
+ * Moothold Forum — Admin Controller
  * 
  * Handles all administrative actions:
  * - Thread moderation (pin, unpin, lock, unlock, delete)
@@ -12,12 +12,12 @@
  * All actions require admin authentication.
  */
 
-namespace Agora\Controllers;
+namespace Moothold\Controllers;
 
-use Agora\Core\Auth\AuthManager;
-use Agora\Core\Auth\User;
-use Agora\Core\Database;
-use Agora\Core\MarkdownRenderer;
+use Moothold\Core\Auth\AuthManager;
+use Moothold\Core\Auth\User;
+use Moothold\Core\Database;
+use Moothold\Core\MarkdownRenderer;
 
 class AdminController {
 
@@ -195,7 +195,7 @@ class AdminController {
             return $config;
         }
         return [
-            'forum_name' => 'Agora Forum',
+            'forum_name' => 'Moothold Forum',
             'theme' => 'light',
             'maintenance_mode' => false,
             'posts_per_page' => 20,
@@ -213,7 +213,7 @@ class AdminController {
         $configFile = __DIR__ . '/../../storage/config/forum_config.json';
         $config = file_exists($configFile) ? json_decode(file_get_contents($configFile), true) ?? [] : [];
 
-        $config['forum_name'] = $data['forum_name'] ?? $config['forum_name'] ?? 'Agora Forum';
+        $config['forum_name'] = $data['forum_name'] ?? $config['forum_name'] ?? 'Moothold Forum';
         $config['theme'] = $data['theme'] ?? $config['theme'] ?? 'light';
         $config['maintenance_mode'] = isset($data['maintenance_mode']) ? (bool)$data['maintenance_mode'] : false;
         $config['posts_per_page'] = (int)($data['posts_per_page'] ?? $config['posts_per_page'] ?? 20);

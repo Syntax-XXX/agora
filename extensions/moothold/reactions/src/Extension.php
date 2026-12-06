@@ -1,9 +1,9 @@
 <?php
 
-namespace Agora\agora\reactions;
+namespace Moothold\moothold\reactions;
 
-use Agora\Extension\Api;
-use Agora\Extension\ExtensionInterface;
+use Moothold\Extension\Api;
+use Moothold\Extension\ExtensionInterface;
 
 class Extension implements ExtensionInterface
 {

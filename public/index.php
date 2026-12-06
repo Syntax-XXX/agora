@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Front Controller (public/index.php)
+ * Moothold Forum — Front Controller (public/index.php)
  *
  * This is the entry point for all forum requests.
  * - Bootstraps the autoloader and framework
@@ -66,7 +66,7 @@ require_once APP_ROOT . '/Extension/ExtensionManager.php';
 $lang = require APP_ROOT . '/Lang/en.php';
 
 // Boot the router
-\Agora\Core\Router::boot();
+\Moothold\Core\Router::boot();
 
 // Dispatch the request
-\Agora\Core\Router::dispatch();
+\Moothold\Core\Router::dispatch();

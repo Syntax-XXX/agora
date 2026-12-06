@@ -1,13 +1,13 @@
 # CLI reference
 
-Run all commands from the forum directory: `php bin/agora <command>`. Commands exit with a non-zero status on errors
+Run all commands from the forum directory: `php bin/moothold <command>`. Commands exit with a non-zero status on errors
 and on unknown commands, so they can be used in scripts.
 
 ## General
 
 | Command | What it does |
 |---|---|
-| `version` | Print the Agora version |
+| `version` | Print the Moothold version |
 | `serve [port]` | Start PHP's built-in development server |
 | `config list` | Show the current configuration |
 | `config set <key> <value>` | Change a configuration value, e.g. `config set site_name "My Forum"` |
@@ -16,7 +16,7 @@ and on unknown commands, so they can be used in scripts.
 ## `install`
 
 ```bash
-echo 'password' | php bin/agora install --name "My Forum" --admin-user admin --admin-email admin@example.org \
+echo 'password' | php bin/moothold install --name "My Forum" --admin-user admin --admin-email admin@example.org \
     --admin-password-stdin --flavor bare|community|support|intranet \
     [--registry URL --registry-key FILE]
 ```
@@ -44,7 +44,7 @@ echo 'password' | php bin/agora install --name "My Forum" --admin-user admin --a
 ## `oidc`: single sign-on
 
 ```bash
-php bin/agora oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> \
+php bin/moothold oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> \
     [--auto-create] [--sso-only]
 ```
 

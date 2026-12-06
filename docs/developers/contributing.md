@@ -1,16 +1,16 @@
 # Contributing
 
-Agora is in early beta, and bug reports are the most useful contribution right now. Open an
-[issue](https://github.com/Syntax-XXX/agora/issues) with the steps to reproduce, what you expected, what happened,
+Moothold is in early beta, and bug reports are the most useful contribution right now. Open an
+[issue](https://github.com/Syntax-XXX/moothold/issues) with the steps to reproduce, what you expected, what happened,
 and your PHP version.
 
 ## Run the forum from source
 
 ```bash
-git clone https://github.com/Syntax-XXX/agora.git
-cd agora
+git clone https://github.com/Syntax-XXX/moothold.git
+cd moothold
 mkdir -p storage
-echo 'dev-password' | php bin/agora install --name "Dev" --admin-user admin --admin-email admin@example.org \
+echo 'dev-password' | php bin/moothold install --name "Dev" --admin-user admin --admin-email admin@example.org \
     --admin-password-stdin --flavor bare
 php -S 127.0.0.1:8088 -t public public/serve.php
 ```
@@ -25,8 +25,8 @@ python3 tests/acceptance/acceptance_forum.py      # accounts, threads, replies, 
 python3 tests/acceptance/acceptance_platform.py   # registry signing, flavors, tamper checks, OIDC
 ```
 
-`acceptance_platform.py` expects the [agora-extensions](https://github.com/Syntax-XXX/agora-extensions) repository
-next to this one (`../agora-extensions`) or at the path in `AGORA_EXTENSIONS`. All three must pass before a change
+`acceptance_platform.py` expects the [moothold-extensions](https://github.com/Syntax-XXX/moothold-extensions) repository
+next to this one (`../moothold-extensions`) or at the path in `MOOTHOLD_EXTENSIONS`. All three must pass before a change
 is merged.
 
 ## Work on the docs
@@ -42,5 +42,5 @@ Pushing to `master` publishes the docs to GitHub Pages.
 
 ## Design
 
-The look of Agora is defined in [`DESIGN.md`](https://github.com/Syntax-XXX/agora/blob/master/DESIGN.md). Read it
+The look of Moothold is defined in [`DESIGN.md`](https://github.com/Syntax-XXX/moothold/blob/master/DESIGN.md). Read it
 before changing pages or writing a theme.

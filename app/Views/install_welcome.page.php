@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Installer Welcome Page
+ * Moothold Forum — Installer Welcome Page
  * 
  * First page of the setup wizard.
  * Shows welcome message and checks system requirements.
@@ -8,7 +8,7 @@
 
 require_once __DIR__ . '/../../app/Core/helpers.php';
 
-$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
+$lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 
 // Handle POST requests on the welcome page
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -47,8 +47,8 @@ if (file_exists($tokenFile)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup — Welcome | <?= e($lang['forum_name'] ?? 'Agora') ?></title>
-    <link rel="stylesheet" href="/assets/css/agora_design.css">
+    <title>Setup — Welcome | <?= e($lang['forum_name'] ?? 'Moothold') ?></title>
+    <link rel="stylesheet" href="/assets/css/moothold_design.css">
     <link rel="stylesheet" href="/assets/css/forum.css">
     <link rel="stylesheet" href="/assets/css/install.css">
 </head>
@@ -57,7 +57,7 @@ if (file_exists($tokenFile)) {
     <div class="install-container">
         <div class="install-card">
             <div class="install-header">
-                <h1><?= e($lang['install_welcome_title'] ?? 'Welcome to Agora') ?></h1>
+                <h1><?= e($lang['install_welcome_title'] ?? 'Welcome to Moothold') ?></h1>
                 <p class="install-subtitle"><?= e($lang['install_welcome_desc'] ?? 'Setting up your forum — just a few quick steps.') ?></p>
             </div>
 
@@ -140,7 +140,7 @@ if (file_exists($tokenFile)) {
         </div>
 
         <div class="install-footer">
-            <p>Powered by <a href="https://github.com/your-org/agora-forum" target="_blank">Agora Forum</a></p>
+            <p>Powered by <a href="https://github.com/your-org/moothold-forum" target="_blank">Moothold Forum</a></p>
         </div>
     </div>
 

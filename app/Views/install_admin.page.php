@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Installer Admin Account Page
+ * Moothold Forum — Installer Admin Account Page
  * 
  * Second page of the setup wizard.
  * Creates the admin user account.
@@ -10,7 +10,7 @@ require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 require_once __DIR__ . '/../../app/Core/Auth/User.php';
 
-$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
+$lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 
 // Check if already installed
 $installed = file_exists(__DIR__ . '/../../storage/config/installed');
@@ -19,7 +19,7 @@ if ($installed) {
     exit;
 }
 
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 
 $error = '';
 $success = false;
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
 
             // Save user
-            $user = new \Agora\Core\Auth\User($adminData);
+            $user = new \Moothold\Core\Auth\User($adminData);
             $user->save();
 
             // Mark as installed
@@ -80,8 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup — Admin Account | <?= e($lang['forum_name'] ?? 'Agora') ?></title>
-    <link rel="stylesheet" href="/assets/css/agora_design.css">
+    <title>Setup — Admin Account | <?= e($lang['forum_name'] ?? 'Moothold') ?></title>
+    <link rel="stylesheet" href="/assets/css/moothold_design.css">
     <link rel="stylesheet" href="/assets/css/forum.css">
     <link rel="stylesheet" href="/assets/css/install.css">
 </head>
@@ -165,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="install-footer">
-            <p>Powered by <a href="https://github.com/your-org/agora-forum" target="_blank">Agora Forum</a></p>
+            <p>Powered by <a href="https://github.com/your-org/moothold-forum" target="_blank">Moothold Forum</a></p>
         </div>
     </div>
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Extension API
+ * Moothold Forum — Extension API
  * 
  * Provides the interface that extensions use to integrate with the core:
  * - addRoute(): register HTTP routes
@@ -12,7 +12,7 @@
  * - addAdminSetting(): register admin settings
  */
 
-namespace Agora\Extension;
+namespace Moothold\Extension;
 
 use Closure;
 

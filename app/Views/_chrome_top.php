@@ -2,10 +2,10 @@
 // Shared page chrome (head, top bar, drawer). Expects: $pageTitle (optional), $forumName, $lang, $theme, $unreadCount.
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
-use Agora\Core\Auth\AuthManager;
+use Moothold\Core\Auth\AuthManager;
 if (!isset($lang)) { $lang = is_file(__DIR__.'/../Lang/en.php') ? (require __DIR__.'/../Lang/en.php') : []; }
-if (!isset($forumName)) { $cf = __DIR__.'/../../storage/app.config.json'; $cfg = is_file($cf) ? (json_decode(file_get_contents($cf), true) ?: []) : []; $forumName = $cfg['forum_name'] ?? $cfg['site_name'] ?? 'Agora'; }
-if (!isset($theme)) { $theme = $_COOKIE['agora_theme'] ?? 'light'; if ($theme === 'system') $theme = 'light'; }
+if (!isset($forumName)) { $cf = __DIR__.'/../../storage/app.config.json'; $cfg = is_file($cf) ? (json_decode(file_get_contents($cf), true) ?: []) : []; $forumName = $cfg['forum_name'] ?? $cfg['site_name'] ?? 'Moothold'; }
+if (!isset($theme)) { $theme = $_COOKIE['moothold_theme'] ?? 'light'; if ($theme === 'system') $theme = 'light'; }
 if (!isset($unreadCount)) $unreadCount = 0;
 $pageTitle = isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' · ' . $forumName : $forumName;
 $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_decode(file_get_contents($__cf), true) ?: []) : []; $__ll = $__c['logo_light'] ?? ''; $__ld = $__c['logo_dark'] ?? ''; if ($__ll === '' && $__ld !== '') { $__ll = $__ld; $__ld = ''; }
@@ -17,14 +17,14 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle) ?></title>
     <script src="/assets/js/theme.js"></script>
-    <link rel="stylesheet" href="/assets/css/agora_design.css">
+    <link rel="stylesheet" href="/assets/css/moothold_design.css">
     <link rel="stylesheet" href="/assets/css/forum.css">
     <?php if (!empty($__c["favicon"] ?? "")): ?><link rel="icon" href="/media/<?= e($__c["favicon"]) ?>"><?php endif; ?>
     <script src="/assets/js/forum_interactions.js" defer></script>
     <meta name="color-scheme" content="light dark">
     <?php if (!empty($__c['appearance']['tagline'] ?? '')): ?><meta name="description" content="<?= e($__c['appearance']['tagline']) ?>"><?php endif; ?>
     <?php require_once __DIR__ . '/../Core/Appearance.php'; ?>
-    <style id="agora-appearance"><?= \Agora\Core\Appearance::css($__c) ?></style>
+    <style id="moothold-appearance"><?= \Moothold\Core\Appearance::css($__c) ?></style>
     <!-- View slot: head -->
     <?= $viewSlots['head'] ?? '' ?>
 </head>

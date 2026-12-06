@@ -1,16 +1,16 @@
 <?php
 /**
- * Agora Forum — German Language File (de.php)
+ * Moothold Forum — German Language File (de.php)
  *
  * Translated UI strings for German-speaking users.
  */
 
 return [
     // General
-    'forum_name'         => 'Agora Forum',
-    'forum_welcome'      => 'Willkommen im Agora Forum',
+    'forum_name'         => 'Moothold Forum',
+    'forum_welcome'      => 'Willkommen im Moothold Forum',
     'forum_description'  => 'Ein modernes, open-source Forum.',
-    'site_name'          => 'Agora',
+    'site_name'          => 'Moothold',
 
     // Navigation
     'nav_home'           => 'Startseite',
@@ -85,10 +85,10 @@ return [
 
     // Footer
     'footer_powered'       => 'Powered by ',
-    'footer_copyright'     => '© %s Agora Forum',
+    'footer_copyright'     => '© %s Moothold Forum',
 
     // Install
-    'install_welcome'      => 'Willkommen beim Agora Forum Installer',
+    'install_welcome'      => 'Willkommen beim Moothold Forum Installer',
     'install_welcome_desc' => 'Erstelle dein Forum in wenigen Schritten.',
     'install_step_admin'   => 'Administratorskonto',
     'install_finish'       => 'Installation abschließen',
@@ -177,7 +177,7 @@ return [
     'admin_delete_user' => 'Benutzer löschen',
     'admin_users_list' => 'Benutzerliste',
     'admin_threads_list' => 'Threadliste',
-    'install_welcome_title' => 'Willkommen bei Agora Forum',
+    'install_welcome_title' => 'Willkommen bei Moothold Forum',
     'install_step_database' => 'Datenbank einrichten',
     'install_step_complete' => 'Fertig',
     'install_continue' => 'Weiter',

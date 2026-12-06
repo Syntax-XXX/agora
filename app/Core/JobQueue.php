@@ -1,11 +1,11 @@
 <?php
 /**
- * Agora\Core\JobQueue — File-based background job queue using JSON storage.
+ * Moothold\Core\JobQueue — File-based background job queue using JSON storage.
  *
  * Jobs are stored as individual JSON files inside $basePath . '/storage/queue/'.
  */
 
-namespace Agora\Core;
+namespace Moothold\Core;
 
 class JobQueue
 {

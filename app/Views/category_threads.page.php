@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Category Threads Page
+ * Moothold Forum — Category Threads Page
  * Displays threads filtered by category.
  * Uses DESIGN.md §4 layout.
  */
@@ -8,21 +8,21 @@
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 
-use Agora\Core\Auth\AuthManager;
+use Moothold\Core\Auth\AuthManager;
 
 // Load language
 $langFile = __DIR__ . '/../../app/Lang/en.php';
 $lang = [];
-if (function_exists("agora_lang")) { $lang = agora_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
+if (function_exists("moothold_lang")) { $lang = moothold_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
 
 // Load config for forum name
 $configFile = __DIR__ . '/../../storage/app.config.json';
 $config = [];
 if (file_exists($configFile)) { $config = json_decode(file_get_contents($configFile), true) ?: []; }
-$forumName = $config['forum_name'] ?? $config['site_name'] ?? $lang['forum_name'] ?? 'Agora Forum';
+$forumName = $config['forum_name'] ?? $config['site_name'] ?? $lang['forum_name'] ?? 'Moothold Forum';
 
 // Get theme
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 if ($theme === 'system') { $theme = 'light'; }
 
 $unreadCount = 0; // TODO: implement unread tracking

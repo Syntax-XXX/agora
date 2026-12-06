@@ -1,8 +1,8 @@
 # Extension SDK
 
 !!! warning "Preview API"
-    The extension API works, but it is a preview: names and signatures can change before Agora 1.0. Declare the
-    Agora version you tested with (`"requires": {"agora": "^1.0"}`) and watch the release notes.
+    The extension API works, but it is a preview: names and signatures can change before Moothold 1.0. Declare the
+    Moothold version you tested with (`"requires": {"moothold": "^1.0"}`) and watch the release notes.
     Scaffolding commands (`make:extension`, `ext:validate`, `ext:pack`) are planned.
 
 An extension is a folder with a manifest and a PHP bootstrap class. It can add routes, admin pages, settings,
@@ -33,7 +33,7 @@ Migrations run in order when an extension is installed or updated; which ones ra
   "version": "1.0.0",
   "name": { "en": "Hello World", "de": "Hallo Welt" },
   "description": { "en": "Adds a /hello page.", "de": "Fügt eine Seite /hello hinzu." },
-  "requires": { "agora": "^1.0", "php": ">=8.1" },
+  "requires": { "moothold": "^1.0", "php": ">=8.1" },
   "dependencies": {},
   "category": "community",
   "icon": "smile",
@@ -44,27 +44,27 @@ Migrations run in order when an extension is installed or updated; which ones ra
 
 | Field | Required | Meaning |
 |---|---|---|
-| `id` | yes | `vendor/name`, lowercase, unique. `agora/…` is reserved for official packages |
+| `id` | yes | `vendor/name`, lowercase, unique. `moothold/…` is reserved for official packages |
 | `type` | yes | `extension`, `theme` or `flavor` |
 | `version` | yes | Semantic version. Raise it with every release, otherwise forums do not update |
 | `name`, `description` | yes | Plain string or an object per language (`en`, `de`, …) |
-| `requires` | yes | Agora and PHP version constraints |
-| `dependencies` | no | Packages that must be installed first, e.g. `{"agora/mentions": "^1.0"}` |
+| `requires` | yes | Moothold and PHP version constraints |
+| `dependencies` | no | Packages that must be installed first, e.g. `{"moothold/mentions": "^1.0"}` |
 | `category`, `icon` | no | Used by the catalog and the admin area; `icon` is a [Lucide](https://lucide.dev) icon name |
 | `license` | yes | SPDX identifier |
 | `bootstrap` | yes | Path to the bootstrap class |
 
 ## Bootstrap class
 
-The class is called `Extension` and implements `Agora\Extension\ExtensionInterface`:
+The class is called `Extension` and implements `Moothold\Extension\ExtensionInterface`:
 
 ```php
 <?php
 
 namespace Acme\HelloWorld;
 
-use Agora\Extension\Api;
-use Agora\Extension\ExtensionInterface;
+use Moothold\Extension\Api;
+use Moothold\Extension\ExtensionInterface;
 
 class Extension implements ExtensionInterface
 {
@@ -121,7 +121,7 @@ class Extension implements ExtensionInterface
 ## Package and publish
 
 Build a zip and a registry index with the tools from the
-[agora-extensions](https://github.com/Syntax-XXX/agora-extensions) repository:
+[moothold-extensions](https://github.com/Syntax-XXX/moothold-extensions) repository:
 
 ```bash
 php tools/build.php path/to/my-extension --output dist/                                  # one zip
@@ -131,8 +131,8 @@ php tools/build.php --all --base-url https://example.org/registry --output dist/
 Install a local build for testing:
 
 ```bash
-php bin/agora ext install ./dist/hello-world.zip
+php bin/moothold ext install ./dist/hello-world.zip
 ```
 
-To distribute it, propose it for the official registry with a pull request to `agora-extensions`, or host your own
+To distribute it, propose it for the official registry with a pull request to `moothold-extensions`, or host your own
 registry (see [Registry](registry.md)).

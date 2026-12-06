@@ -7,7 +7,7 @@
 
 ## Design tokens
 
-Colours, fonts, radii and spacing in Agora's CSS are CSS custom properties. A theme mostly overrides these
+Colours, fonts, radii and spacing in Moothold's CSS are CSS custom properties. A theme mostly overrides these
 properties and rarely needs new selectors. The default theme uses:
 
 ```css
@@ -32,7 +32,7 @@ properties and rarely needs new selectors. The default theme uses:
 
 Body text uses IBM Plex Sans. Dark mode sets the same properties with dark values. The exact list of tokens is
 being finalised with the new default theme; the full design direction is in
-[`DESIGN.md`](https://github.com/Syntax-XXX/agora/blob/master/DESIGN.md).
+[`DESIGN.md`](https://github.com/Syntax-XXX/moothold/blob/master/DESIGN.md).
 
 ## Guidelines
 
@@ -68,4 +68,4 @@ public function register(Api $api): void
 - `theme.json` with `extends`, token values, images (logo, favicon, banner, background), settings and template
   overrides
 - A customizer in the admin area with live preview, contrast warnings, and import/export of customisations
-- `php bin/agora make:theme`, `theme:validate` and `theme:pack`
+- `php bin/moothold make:theme`, `theme:validate` and `theme:pack`

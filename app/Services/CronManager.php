@@ -1,6 +1,6 @@
 <?php
 
-namespace Agora\Services;
+namespace Moothold\Services;
 
 class CronManager
 {

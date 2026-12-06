@@ -6,9 +6,9 @@
  * Uses the JSON-based Database storage.
  */
 
-namespace Agora\Core\Moderation;
+namespace Moothold\Core\Moderation;
 
-use Agora\Core\Database;
+use Moothold\Core\Database;
 
 class AuditLog {
     private static bool $tableInitialized = false;

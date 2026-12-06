@@ -1,6 +1,6 @@
 <?php
 /**
- * Agora Forum — Admin Backups Page
+ * Moothold Forum — Admin Backups Page
  * 
  * Administrators-only panel for:
  * - Creating new backups
@@ -12,13 +12,13 @@
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 
-use Agora\Core\Auth\AuthManager;
+use Moothold\Core\Auth\AuthManager;
 
 // Require admin access
 AuthManager::require_admin();
 
-$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
-$theme = $_COOKIE['agora_theme'] ?? 'light';
+$lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../../app/Lang/en.php');
+$theme = $_COOKIE['moothold_theme'] ?? 'light';
 
 $pageTitle = 'Backups';
 $adminActive = 'backups';
@@ -36,7 +36,7 @@ switch ($action) {
     case 'download':
         $filename = $_POST['filename'] ?? '';
         if ($filename) {
-            $bs = new \Agora\Services\BackupService();
+            $bs = new \Moothold\Services\BackupService();
             $result = $bs->download($filename);
             if ($result['ok']) {
                 // Force download
@@ -57,7 +57,7 @@ switch ($action) {
     case 'restore':
         $filename = $_POST['filename'] ?? '';
         if ($filename) {
-            $bs = new \Agora\Services\BackupService();
+            $bs = new \Moothold\Services\BackupService();
             $result = $bs->restore($filename);
             if ($result['ok']) {
                 $redirect = '/admin/backups?status=restored';
@@ -72,7 +72,7 @@ switch ($action) {
     case 'delete':
         $filename = $_POST['filename'] ?? '';
         if ($filename) {
-            $bs = new \Agora\Services\BackupService();
+            $bs = new \Moothold\Services\BackupService();
             $result = $bs->delete($filename);
             if ($result['ok']) {
                 $redirect = '/admin/backups?status=deleted';
@@ -103,7 +103,7 @@ switch ($action) {
           </thead>
           <tbody>
             <?php
-            $bs = new \Agora\Services\BackupService();
+            $bs = new \Moothold\Services\BackupService();
             $backups = $bs->listBackups();
             if (empty($backups)): ?>
               <tr>

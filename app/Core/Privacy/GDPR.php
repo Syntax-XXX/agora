@@ -1,8 +1,8 @@
 <?php
 
-namespace Agora\Core\Privacy;
+namespace Moothold\Core\Privacy;
 
-use Agora\Core\Database;
+use Moothold\Core\Database;
 
 class GDPR
 {

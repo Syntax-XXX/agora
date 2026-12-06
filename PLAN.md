@@ -1,4 +1,4 @@
-# PLAN.md — Agora Forum Build Plan (spec v2)
+# PLAN.md — Moothold Forum Build Plan (spec v2)
 
 ## Status
 **STATUS: IN PROGRESS - next: M13 Design Overhaul**
@@ -11,7 +11,7 @@ Work milestone-by-milestone (M1–M18 per FORUM_SPEC.md §8 and §10). Tests-fir
 
 ### M1: Foundation — DONE (42 tests pass)
 - [x] Cheat sheet `docs/GBDB_CHEATSHEET.md`
-- [x] Design system `public/assets/css/agora_design.css` (tokens, responsive, dark mode)
+- [x] Design system `public/assets/css/moothold_design.css` (tokens, responsive, dark mode)
 - [x] Router `app/Core/Router.php` (Route::get/post/any → Router::add())
 - [x] Front controller `public/index.php`
 - [x] CSRF `app/Security/Csrf.php` (generate/validate/token_field)
@@ -21,7 +21,7 @@ Work milestone-by-milestone (M1–M18 per FORUM_SPEC.md §8 and §10). Tests-fir
 - [x] .gitignore: GBDB data dirs excluded
 
 ### M2: Install — DONE
-- [x] Shell installer `bin/agora install` with options
+- [x] Shell installer `bin/moothold install` with options
 - [x] Web wizard pages (welcome, basics, admin, flavor, customize, install plan, report)
 - [x] `app/Install/Installer.php` headless installer
 - [x] Setup wizard controller + routes
@@ -51,7 +51,7 @@ Work milestone-by-milestone (M1–M18 per FORUM_SPEC.md §8 and §10). Tests-fir
 ### M7: Updates — DONE
 - [x] Extension updates with rollback
 - [x] Core updater: one-click update from registry
-- [x] Cron: `bin/agora cron`, pseudo-cron fallback
+- [x] Cron: `bin/moothold cron`, pseudo-cron fallback
 
 ### M8: Official Extensions priority 1 — DONE
 - [x] 5 extensions + registry tools (keygen, sign, build) + GitHub Pages workflow
@@ -87,7 +87,7 @@ Work milestone-by-milestone (M1–M18 per FORUM_SPEC.md §8 and §10). Tests-fir
 - Icons: Lucide paths, 1.75 stroke, 16/20px, currentColor
 
 #### S — Single-file CSS token changes (parallel)
-- **S1** `public/assets/css/agora_design.css` — Replace ALL design tokens with DESIGN.md §3 values. Verify: `devteam-browser look <url>` on homepage.
+- **S1** `public/assets/css/moothold_design.css` — Replace ALL design tokens with DESIGN.md §3 values. Verify: `devteam-browser look <url>` on homepage.
 - **S2** `public/assets/css/forum.css` — Update to use new tokens; implement DESIGN.md §4 layout patterns: sticky top bar (56px), dense thread list rows (not cards), category colour as 3px left bar/dot, composer bottom drawer, thread view with avatar 40px left column, sticky right timeline on desktop. Verify: `devteam-browser look <url>` on thread page.
 - **S3** `public/assets/css/admin.css` — Update to use new tokens; implement DESIGN.md §4 admin pattern: fixed left sidebar (240px), content area with page title + help text, settings as label/control pairs, sticky "Save changes" bar. Verify: `devteam-browser look <url>` on /admin.
 - **S4** `public/assets/css/install.css` — Update to use new tokens; clean wizard styling matching DESIGN.md.
@@ -102,7 +102,7 @@ Work milestone-by-milestone (M1–M18 per FORUM_SPEC.md §8 and §10). Tests-fir
 - **S9** Mobile header: logo + search icon + bell + avatar; nav moves to bottom tab bar (DESIGN.md §4). Verify: `devteam-browser shots <url>` shows no overflow at 390px.
 
 #### M — Cross-cutting (needs S1-S4 done first)
-- **M1** Footer: fix "Powered by Agora Forum · v1.0.0" (no empty product name).
+- **M1** Footer: fix "Powered by Moothold Forum · v1.0.0" (no empty product name).
 - **M2** 404/403/500 pages: apply DESIGN.md tokens and layout.
 - **M3** Run full acceptance test suite: `python3 tests/acceptance/acceptance.py && python3 tests/acceptance/acceptance_forum.py && python3 tests/acceptance/acceptance_platform.py` — all must stay green.
 
@@ -141,7 +141,7 @@ Every admin task doable in web UI — no config file edits.
 `app/Core/ThemeManager.php` — create/install/switch/preview themes; theme.json manifest; CSS variables override; asset bundling.
 
 ### M16: Extension SDK
-CLI `bin/agora ext scaffold <name>` — generates Extension.php, manifest.json, migration stub, assets/, tests/; manifest validation; icon generator; README template.
+CLI `bin/moothold ext scaffold <name>` — generates Extension.php, manifest.json, migration stub, assets/, tests/; manifest validation; icon generator; README template.
 
 ### M17: Community Flavor Installer
 One-click install of signed community flavors (registry: index.json + flavor zips); extension compatibility matrix; rollback on failure.

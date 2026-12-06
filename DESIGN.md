@@ -1,10 +1,10 @@
-# Agora design direction (binding for every page, theme and official extension)
+# Moothold design direction (binding for every page, theme and official extension)
 
-Goal: Agora must look like a product a small, opinionated design team made, not like a generated template.
-People should recognise an Agora forum the way they recognise Discourse or Flarum.
+Goal: Moothold must look like a product a small, opinionated design team made, not like a generated template.
+People should recognise an Moothold forum the way they recognise Discourse or Flarum.
 
 ## 1. Character
-An *agora* is a public square: warm, calm, made for reading and talking. The UI is editorial and quiet,
+An *moothold* is a public square: warm, calm, made for reading and talking. The UI is editorial and quiet,
 content first, with one confident accent. Think of a good newspaper website or Linear's restraint, not a SaaS
 landing page.
 
@@ -17,7 +17,7 @@ landing page.
 - Lorem-ipsum-style copy ("Welcome to our amazing community!"), "No data" empty states without an action.
 - Raw unstyled HTML anywhere (default bullets, default buttons, browser-blue links, default focus rings).
 
-## 3. Tokens of the default theme "Agora" (CSS custom properties, overridable by themes and the customizer)
+## 3. Tokens of the default theme "Moothold" (CSS custom properties, overridable by themes and the customizer)
 Typography (self-hosted woff2 in `public/assets/fonts/`, OFL licensed, no external CDN for privacy):
 - UI and body: **IBM Plex Sans** 400/500/600; code: **IBM Plex Mono** 400.
 - Display (forum name, page titles, thread titles >= 24 px): **Fraunces** 600 (opsz auto), used sparingly.
@@ -26,7 +26,7 @@ Typography (self-hosted woff2 in `public/assets/fonts/`, OFL licensed, no extern
 Colour, light:
 - `--bg` #F6F4EF (warm paper), `--surface` #FFFFFF, `--surface-2` #FBFAF7, `--border` #E3DED4,
   `--text` #1E2226, `--text-muted` #676C73, `--text-faint` #959AA1
-- `--accent` #1F6F5C (agora green), `--accent-hover` #175848, `--accent-soft` #E3F0EB, `--on-accent` #FFFFFF
+- `--accent` #1F6F5C (moothold green), `--accent-hover` #175848, `--accent-soft` #E3F0EB, `--on-accent` #FFFFFF
 - `--highlight` #C4552D (terracotta: unread dots, "new" markers, mentions; never large areas)
 - `--danger` #B42318, `--warning` #B54708, `--success` #1F6F5C
 Colour, dark: `--bg` #131518, `--surface` #1B1E22, `--surface-2` #22262B, `--border` #2E333A, `--text` #E7E4DE,

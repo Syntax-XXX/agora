@@ -288,3 +288,5 @@
 @media (max-width: 860px) { .cat-form { grid-template-columns: 1fr; } .cat-form .btn { width: 100%; } }
 .admin-table-wrapper { overflow-x: auto; }
 @media (max-width: 640px) { .forum-username { display: none; } }
+.admin-table .btn-outline, .admin-table .btn-secondary { background: transparent; border: var(--border-width) solid var(--border-strong); color: var(--text); }
+.admin-table .btn-outline:hover, .admin-table .btn-secondary:hover { background: var(--surface-2); }

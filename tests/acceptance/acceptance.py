@@ -110,6 +110,7 @@ def main():
                             "--admin-email", "boss@example.org", "--admin-password-stdin", "--flavor", "bare"],
                            cwd=app, input="Sup3r-Secret!pw\n", capture_output=True, text=True, timeout=120)
         check("bin/agora install exits 0", p.returncode == 0, (p.stdout + p.stderr)[-400:])
+        check("install created storage/installed.lock", os.path.exists(os.path.join(app, "storage", "installed.lock")), (p.stdout + p.stderr)[-300:])
 
         print("== after install")
         c = Client(base)

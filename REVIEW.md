@@ -159,3 +159,21 @@ Pages, branch gh-pages) and the documentation site (`mkdocs.yml`, `docs/handbook
     for members, keep local admin login) or remove the option. Update docs/handbook/sso.md.
 39. The core never fires extension events (`dispatchEvent` is not called anywhere outside Api.php): reactions/mentions
     listen to `post.rendering`/`user.registered` that never happen. Part of M17, needed before the real extensions.
+
+## Supervisor visual review 17:50 (M13 after the Sonnet rounds; screenshots desktop/mobile x light/dark)
+Progress: the fonts now load (Plex + Fraunces), home has list + right sidebar, Lucide icons, bottom tab bar on
+mobile, no external requests. Still wrong:
+40. **/login is broken**: a giant black rounded shape fills the page (an SVG/icon without width/height, or a
+    `border-radius` element with no size limit). The form is below the fold. Same check for /register.
+41. **Dark mode does not exist**: with `prefers-color-scheme: dark` every page is still light. DESIGN.md section 3
+    defines the dark tokens; add them (media query + `[data-theme=dark]`) and a toggle in the user menu.
+42. **/admin is still unstyled** (REVIEW 29): sidebar links run together as a paragraph, the page title is pushed
+    below the viewport, Logout is a browser-default button. Use the admin layout from DESIGN.md section 4.
+43. Home: the page has no max width (sidebar glued to the right edge at 1440 px; use a centred container,
+    ~1200 px); the empty state uses filler copy ("A modern, lightweight discussion forum.") and offers no action.
+    DESIGN.md section 5: say what to do next ("Noch keine Threads. Starte die erste Diskussion." + button for
+    members, "Lege zuerst eine Kategorie an" + link for admins). On mobile the sidebar comes before the content:
+    content first, the sidebar boxes below or hidden.
+44. The "Create category" form on /admin/categories was not usable for a browser script (fields not visible until
+    something is clicked?). Admins must be able to create a category with visible fields and one button.
+Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-browser a11y URL`.

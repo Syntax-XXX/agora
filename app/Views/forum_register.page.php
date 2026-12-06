@@ -42,6 +42,7 @@ if (AuthManager::is_authenticated()) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($lang['register_title'] ?? 'Create Account') ?> — <?= e($forumName) ?></title>
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/agora_design.css">
     <link rel="stylesheet" href="/assets/css/forum.css">
     <script src="/assets/js/forum_interactions.js" defer></script>
@@ -77,6 +78,9 @@ if (AuthManager::is_authenticated()) {
       </form>
 
       <div class="forum-header-actions">
+        <button type="button" class="forum-bell-btn" data-theme-toggle aria-label="Toggle dark mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <a href="/login" class="btn btn-secondary btn-sm"><?= e($lang['nav_login'] ?? 'Login') ?></a>
       </div>
     </header>

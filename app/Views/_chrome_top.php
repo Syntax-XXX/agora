@@ -15,6 +15,7 @@ $pageTitle = isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' · ' . $for
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle) ?></title>
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/agora_design.css">
     <link rel="stylesheet" href="/assets/css/forum.css">
     <script src="/assets/js/forum_interactions.js" defer></script>
@@ -64,6 +65,10 @@ $pageTitle = isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' · ' . $for
           <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span><?= e($lang['nav_new_thread'] ?? 'New thread') ?></span>
         </a>
+
+        <button type="button" class="forum-bell-btn" data-theme-toggle aria-label="Toggle dark mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
 
         <!-- Notification bell -->
         <?php if (AuthManager::is_authenticated()): ?>

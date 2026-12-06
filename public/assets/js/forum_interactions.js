@@ -246,7 +246,7 @@
      */
     Agora.initTheme = function() {
         // Initialize theme from localStorage or default
-        var theme = localStorage.getItem('agora_theme') || 'light';
+        var theme = localStorage.getItem('agora_theme') || 'system';
         Agora.applyTheme(theme);
 
         // Listen for system theme changes

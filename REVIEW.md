@@ -306,3 +306,11 @@ Parts 1-3 of the acceptance tests only use the CLI installer, so nobody noticed.
        page ends up half light / half dark (`data-theme` is fixed by JS at load, the CSS also has media queries). One
        source of truth: no stored choice -> follow the media query live.
     g) Installer CLI still prints the admin password (item 36, still open).
+
+(23:20, supervisor look at the committed wizard bac2c6d - big step forward: 7-step progress bar, token step.)
+52 still open, visible defects: f) the "Powered by Moothold Forum" box is STILL next to the card instead of below
+it; on mobile 390 px it squeezes the card to ~180 px (title in 3 lines, stepper cut off left and right, the
+"Verify & Continue" button sticks out of the card). Root cause is the page wrapper laying card + footer out as a
+row - put the footer inside/under the card. g) Dark mode is ignored (prefers-color-scheme dark still shows the light
+page). h) Show the FULL path of the token file (e.g. /var/www/moothold/storage/setup-token.txt) and a copyable
+command (`cat <path>`), not just "in your storage/ directory".

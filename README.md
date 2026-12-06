@@ -1,9 +1,11 @@
 # Agora
 
 > ⚠️ **Early beta / test version. Do not use in production.**
-> Agora is under active development. Large parts of the forum are not finished yet (see "Status" below), and the
-> extensions in [agora-extensions](https://github.com/Syntax-XXX/agora-extensions) are placeholders that must not be
-> installed on a real site.
+> Agora is under active development. Large parts of the forum are not finished yet (see "Status" below), and most
+> extensions in the [registry](https://syntax-xxx.github.io/agora-extensions/) are still placeholders.
+
+**Documentation and handbook:** https://syntax-xxx.github.io/agora/ ·
+**Extension catalog:** https://syntax-xxx.github.io/agora-extensions/
 
 Agora is a modern, self-hosted community forum written in plain PHP on the
 [GBDB / GreenQL framework](https://github.com/Troyer05/gbdb_greenql_framework). No Composer, no Node build step,
@@ -14,8 +16,8 @@ The idea follows XWiki's distribution model:
 - **Core (this repository):** a small, complete forum with a basic shell installer (`install.sh`), a web setup wizard,
   an extension manager and an updater. A fresh install is empty: no demo content.
 - **Official extensions, themes and language packs** live in
-  [agora-extensions](https://github.com/Syntax-XXX/agora-extensions) and will be published as a signed extension
-  registry on GitHub Pages. In the setup wizard and the admin area you choose what you want: a bare-bones forum, or a
+  [agora-extensions](https://github.com/Syntax-XXX/agora-extensions) and are published as a signed extension
+  registry on [GitHub Pages](https://syntax-xxx.github.io/agora-extensions/). In the setup wizard and the admin area you choose what you want: a bare-bones forum, or a
   "flavor" such as Community, Support/Q&A or Company/Intranet.
 
 ## Status (beta, December 2026)

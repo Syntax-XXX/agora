@@ -132,3 +132,30 @@ Runtime check of 9 pages: zero requests to other hosts - keep it that way (rule 
     generic claims like "we use industry-standard encryption". The privacy template lists what Agora actually
     stores and which cookies it sets (only the session/CSRF cookie - no consent banner needed for that).
     Members can export and delete their data (C2/C4).
+
+## Supervisor review 16:40 - registry, docs site, security (owner asked the supervisor to build registry + docs)
+The supervisor built and published: `agora-extensions/tools/publish.sh` + `tools/catalog.php` (registry on GitHub
+Pages, branch gh-pages) and the documentation site (`mkdocs.yml`, `docs/handbook/*`, `docs/developers/*`,
+`docs/roadmap.md`, workflow `.github/workflows/docs.yml`). Rules for the team:
+- **Docs are part of "done".** When you add or change a feature, CLI option, route or extension API, update the page in
+  `docs/` in the same commit. Never describe planned things as working. `docs/GBDB_CHEATSHEET.md` stays internal.
+- Build check: `mkdocs build --strict` must pass (venv: `~/devteam/.mkdocs-venv/bin/mkdocs`).
+34. **CRITICAL security (auth-oidc, Extension.php ~l.566):** with `auto_create`, a first OIDC login is linked to ANY
+    existing local account with the same email - including the admin - without checking `email_verified`. An IdP user
+    who sets their email to the admin's address takes over the admin account. Fix: never auto-link to an existing
+    local account by email (or only when `email_verified === true` AND the account is not an admin/moderator AND the
+    member confirms by entering their local password). Linking must otherwise be done by the logged-in member
+    (`/auth/oidc/link`). The docs (handbook/sso.md) carry a warning until this is fixed; the supervisor will add an
+    acceptance check.
+35. The core repo ships a stray `extensions/agora/reactions` (v2.0.0). A fresh core must contain no extensions; with
+    it, `install --flavor community` fails on the reactions dependency ("already installed"). Remove it from git.
+36. `bin/agora install` prints the admin password in clear text ("Admin user: admin / <password>"). Never print
+    secrets; print only the username.
+37. No default registry: `install --flavor X` and `ext install <id>` without `--registry` should use the official
+    registry `https://syntax-xxx.github.io/agora-extensions/index.json` and the bundled public key
+    (`keys/registry.pub`, copy of agora-extensions/keys/registry.pub, fingerprint shown on the catalog page).
+    Document it in docs/handbook/extensions.md when done.
+38. `--sso-only` is stored but not enforced (no code reads `sso_only`). Either implement it (hide the password form
+    for members, keep local admin login) or remove the option. Update docs/handbook/sso.md.
+39. The core never fires extension events (`dispatchEvent` is not called anywhere outside Api.php): reactions/mentions
+    listen to `post.rendering`/`user.registered` that never happen. Part of M17, needed before the real extensions.

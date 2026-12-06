@@ -1,0 +1,94 @@
+site_name: Agora
+site_description: Documentation and handbook for Agora, a modular, self-hosted PHP forum.
+site_url: https://syntax-xxx.github.io/agora/
+# no repo_url: Material would then fetch star counts from api.github.com in every visitor's browser.
+# The source link lives in extra.social instead (a plain link, no request).
+copyright: Agora is an early beta. Documentation licensed like the project.
+
+docs_dir: docs
+# internal notes for the build team, not part of the public docs
+exclude_docs: |
+  GBDB_CHEATSHEET.md
+
+theme:
+  name: material
+  language: en
+  font: false              # no Google Fonts: Plex + Fraunces are self-hosted (docs/assets/fonts)
+  icon:
+    repo: material/source-branch
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+extra:
+  generator: false
+  social:
+    - icon: material/source-branch
+      link: https://github.com/Syntax-XXX/agora
+      name: Source code on GitHub
+    - icon: material/puzzle
+      link: https://syntax-xxx.github.io/agora-extensions/
+      name: Extension catalog
+
+extra_css:
+  - assets/agora.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Handbook:
+      - Install: handbook/install.md
+      - First steps: handbook/first-steps.md
+      - Administration: handbook/admin.md
+      - Extensions and flavors: handbook/extensions.md
+      - Single sign-on (OIDC): handbook/sso.md
+      - Privacy and self-hosting: handbook/privacy.md
+      - FAQ: handbook/faq.md
+  - Developers:
+      - Architecture: developers/architecture.md
+      - Extension SDK: developers/extensions.md
+      - Themes: developers/themes.md
+      - Registry: developers/registry.md
+      - CLI reference: developers/cli.md
+      - Contributing: developers/contributing.md
+  - Roadmap: roadmap.md

@@ -1,0 +1,66 @@
+/* Agora docs: tokens from DESIGN.md. Fonts are self-hosted (theme.font: false in mkdocs.yml). */
+@font-face { font-family: "IBM Plex Sans"; src: url("fonts/plex-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("fonts/plex-sans-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("fonts/fraunces-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --md-text-font: "IBM Plex Sans";
+  --md-code-font: ui-monospace, "SF Mono", Consolas;
+}
+:root, [data-md-color-scheme="default"] {
+  --md-primary-fg-color: #1F6F5C;
+  --md-primary-fg-color--light: #2E8A73;
+  --md-primary-fg-color--dark: #175848;
+  --md-accent-fg-color: #175848;
+  --md-default-bg-color: #F6F4EF;
+  --md-typeset-a-color: #1F6F5C;
+  --md-code-bg-color: #FBFAF7;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #1B1E22;
+  --md-primary-fg-color--light: #22262B;
+  --md-primary-fg-color--dark: #131518;
+  --md-accent-fg-color: #6CC6AA;
+  --md-default-bg-color: #131518;
+  --md-typeset-a-color: #4DB394;
+  --md-code-bg-color: #1B1E22;
+}
+
+/* quiet header: surface colour with a hairline instead of a coloured bar */
+[data-md-color-scheme="default"] .md-header,
+[data-md-color-scheme="default"] .md-tabs { background: #FFFFFF; color: #1E2226; }
+[data-md-color-scheme="default"] .md-header { box-shadow: none; border-bottom: 1px solid #E3DED4; }
+[data-md-color-scheme="default"] .md-tabs { border-bottom: 1px solid #E3DED4; }
+[data-md-color-scheme="default"] .md-tabs__link--active, .md-tabs__link:hover { color: #1F6F5C; }
+[data-md-color-scheme="slate"] .md-header { box-shadow: none; border-bottom: 1px solid #2E333A; }
+[data-md-color-scheme="slate"] .md-tabs { border-bottom: 1px solid #2E333A; }
+[data-md-color-scheme="default"] .md-search__form { background: #F6F4EF; }
+
+.md-header__topic:first-child, .md-typeset h1, .md-typeset h2 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.md-typeset h1 { color: inherit; font-size: 2.1em; }
+.md-typeset h2 { font-size: 1.45em; }
+.md-typeset h3 { font-weight: 600; }
+.md-typeset { font-size: 0.82rem; line-height: 1.65; }
+.md-typeset code { border-radius: 4px; }
+.md-typeset pre > code { border-radius: 6px; }
+.md-typeset .admonition, .md-typeset details { border-radius: 6px; box-shadow: none; }
+.md-typeset table:not([class]) { border-radius: 6px; box-shadow: none; border: 1px solid var(--md-default-fg-color--lightest); }
+
+/* status chips used in tables: <span class="chip ok">works</span> */
+.md-typeset .chip { font-size: 0.75em; font-weight: 600; padding: 0.05em 0.5em; border-radius: 6px; border: 1px solid; white-space: nowrap; }
+.md-typeset .chip.ok { color: #1F6F5C; border-color: #1F6F5C; }
+.md-typeset .chip.part { color: #8A3A06; border-color: #8A3A06; }
+.md-typeset .chip.todo { color: #676C73; border-color: #C9C3B8; }
+[data-md-color-scheme="slate"] .md-typeset .chip.ok { color: #4DB394; border-color: #4DB394; }
+[data-md-color-scheme="slate"] .md-typeset .chip.part { color: #F0A46B; border-color: #F0A46B; }
+[data-md-color-scheme="slate"] .md-typeset .chip.todo { color: #A1A5AB; border-color: #4A5058; }
+
+/* search field on the white header (light mode) */
+[data-md-color-scheme="default"] .md-search__input { color: #1E2226; }
+[data-md-color-scheme="default"] .md-search__input::placeholder { color: #676C73; }
+[data-md-color-scheme="default"] .md-search__icon { color: #676C73; }
+[data-md-color-scheme="default"] .md-search__form { border: 1px solid #E3DED4; border-radius: 6px; }

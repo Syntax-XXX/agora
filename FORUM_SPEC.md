@@ -206,7 +206,7 @@ An extension is a folder (zipped for distribution) with `extension.json`:
 `type` is one of `extension`, `theme`, `language`, `flavor` (a flavor only lists dependencies). Versions are semver;
 constraints support `^`, `~`, `>=`, `<`, exact and `*`.
 
-### 3.2 Extension API (stable, documented in `docs/EXTENSIONS.md` with a tutorial "build your first extension")
+### 3.2 Extension API (stable, documented in `docs/developers/extensions.md` with a tutorial "build your first extension")
 The bootstrap class implements `Agora\Extension\ExtensionInterface` (`register(Api $api)`, optional `boot`,
 `onEnable`, `onDisable`, `onUninstall`). `Api` lets an extension: add routes (with permission + CSRF handling from
 the core), listen to and dispatch events (`post.created`, `post.rendering`, `user.registered`, `user.login`,
@@ -325,7 +325,7 @@ Build them in this order (each with its own tests, all registered in the registr
 - Sticky top bar (logo, search, new-thread button, notification bell with badge, avatar menu); thread lists as
   clean cards/rows with avatar stack, category colour chip, reply/view counts, relative time ("vor 5 Min.");
   thread view with avatars, role chips, action buttons; extension UI uses the same components (documented in
-  `docs/EXTENSIONS.md`: buttons, cards, chips, forms, modals, toasts, empty states).
+  `docs/developers/extensions.md`: buttons, cards, chips, forms, modals, toasts, empty states).
 - Inline SVG icon set (`app/Views/icons.php`, Lucide-style paths), no emoji as icons.
 - Micro-interactions: hover/focus states, 150-200 ms transitions, skeleton/loading states, toasts, friendly empty
   states, `prefers-reduced-motion` respected. Mobile first: works at 360 px without horizontal scrolling.
@@ -435,14 +435,14 @@ Everything an owner needs is in the admin UI (desktop and mobile). CLI stays for
   placeholder and README; `bin/agora theme:validate` (schema, contrast, missing assets); `bin/agora theme:pack`.
 - Customizer changes are stored as a "child customisation" of the active theme, exportable as a theme zip, so an
   admin can turn their tweaks into a shareable theme without code.
-- `docs/THEMES.md`: tutorial "your first theme in 15 minutes" with screenshots, token reference, slot reference.
+- `docs/developers/themes.md`: tutorial "your first theme in 15 minutes" with screenshots, token reference, slot reference.
 - Official themes in the extensions repo must use the SDK (no hacks) and each ships real screenshots.
 
 ### 10.4 Extension SDK
 - `bin/agora make:extension vendor/name` scaffolds extension.json, bootstrap class, a route + view, a migration,
   lang files, a settings field and a real test. `bin/agora ext:pack` builds the zip, `bin/agora ext:validate`.
 - Dev mode (`AGORA_DEV=1`): no caches, readable error page with stack trace for admins, hook/event inspector.
-- `docs/EXTENSIONS.md`: tutorial "build your first extension in 10 minutes", full API reference (events, slots,
+- `docs/developers/extensions.md`: tutorial "build your first extension in 10 minutes", full API reference (events, slots,
   permissions, settings, migrations, CLI, API endpoints) generated from code (`bin/agora docs:hooks`), UI component
   reference (DESIGN.md components), publishing guide (PR to agora-extensions, CI builds and signs).
 - `examples/hello-world` extension that uses every major API point and is covered by tests.

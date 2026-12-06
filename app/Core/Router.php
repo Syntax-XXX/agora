@@ -103,6 +103,10 @@ class Router {
         if (file_exists($gbdbRoutes)) {
             require_once $gbdbRoutes;
         }
+
+        // Load extension routes
+        $manager = new \Agora\Extension\ExtensionManager(FORUM_ROOT);
+        $manager->registerAllEnabledExtensionRoutes();
     }
 
     /**

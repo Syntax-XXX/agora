@@ -60,6 +60,7 @@ require_once APP_ROOT . '/Core/Auth/AuthManager.php';
 require_once APP_ROOT . '/Core/Auth/User.php';
 require_once APP_ROOT . '/Core/MarkdownRenderer.php';
 require_once APP_ROOT . '/Security/RateLimiter.php';
+require_once APP_ROOT . '/Extension/ExtensionManager.php';
 
 // Load language
 $lang = require APP_ROOT . '/Lang/en.php';

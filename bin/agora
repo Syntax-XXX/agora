@@ -8,8 +8,17 @@
  *   php bin/agora serve
  *   php bin/agora config list
  *   php bin/agora config set site_name "My Forum"
- *   php bin/agora config set db_host 127.0.0.1
  *   php bin/agora db check
+ *   php bin/agora install --name "My Forum" --admin-user admin --admin-email admin@example.org --admin-password-stdin --flavor bare|community|support|intranet [--registry URL --registry-key FILE]
+ *   php bin/agora ext list
+ *   php bin/agora ext install <id> [--registry URL --registry-key FILE]
+ *   php bin/agora ext enable <id>
+ *   php bin/agora ext disable <id>
+ *   php bin/agora ext update <id> <path>
+ *   php bin/agora ext uninstall <id>
+ *   php bin/agora ext safe-mode <on|off|>
+ *   php bin/agora ext info <id>
+ *   php bin/agora oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]
  */
 
 $projectRoot = dirname(__DIR__);
@@ -45,6 +54,187 @@ function e(string $msg): void
 function warn(string $msg): void
 {
     echo "⚠  $msg\n";
+}
+
+function downloadFile(string $url, string $target): bool
+{
+    $context = stream_context_create([
+        'http' => [
+            'timeout' => 60,
+            'user_agent' => 'Agora/1.0',
+            'ignore_errors' => false,
+        ],
+    ]);
+    $content = @file_get_contents($url, false, $context);
+    if ($content === false) {
+        return false;
+    }
+    // Check HTTP response code
+    $responseHeaders = $http_response_header ?? [];
+    $statusLine = $responseHeaders[0] ?? '';
+    if (preg_match('/HTTP\/\d\.\d\s+(\d{3})/', $statusLine, $matches)) {
+        $code = (int)$matches[1];
+        if ($code >= 400) {
+            return false;
+        }
+    }
+    return file_put_contents($target, $content) !== false;
+}
+
+function verifySha256(string $filePath, string $expectedHash): bool
+{
+    $actualHash = hash_file('sha256', $filePath);
+    return hash_equals($actualHash, $expectedHash);
+}
+
+function extractZip(string $zipPath, string $targetDir): bool
+{
+    $cmd = sprintf('unzip -q -o %s -d %s', escapeshellarg($zipPath), escapeshellarg($targetDir));
+    $output = [];
+    $returnCode = 0;
+    exec($cmd, $output, $returnCode);
+    return $returnCode === 0 && is_dir($targetDir);
+}
+
+function fetchRegistryIndex(string $registryUrl, string $publicKeyPath): ?array
+{
+    $context = stream_context_create([
+        'http' => [
+            'timeout' => 30,
+            'user_agent' => 'Agora/1.0',
+        ],
+    ]);
+    $indexUrl = rtrim($registryUrl, '/') . '/index.json';
+    $content = @file_get_contents($indexUrl, false, $context);
+    if ($content === false) {
+        return null;
+    }
+    $index = json_decode($content, true);
+    if ($index === null) {
+        return null;
+    }
+    
+    // Verify signature if public key provided
+    if ($publicKeyPath && file_exists($publicKeyPath)) {
+        $sigUrl = $indexUrl . '.sig';
+        $signature = @file_get_contents($sigUrl, false, $context);
+        if ($signature === false) {
+            warn("Could not fetch signature from $sigUrl");
+            return null;
+        }
+        $publicKeyPem = file_get_contents($publicKeyPath);
+        $publicKey = openssl_pkey_get_public($publicKeyPem);
+        if ($publicKey === false) {
+            warn("Could not load public key");
+            return null;
+        }
+        $ok = openssl_verify($content, $signature, $publicKey, OPENSSL_ALGO_SHA256);
+        if ($ok !== 1) {
+            warn("Index signature verification failed");
+            return null;
+        }
+    }
+    
+    return $index;
+}
+
+function installFromRegistry(string $extensionId, string $registryUrl, string $publicKeyPath, string $targetBasePath): array
+{
+    $index = fetchRegistryIndex($registryUrl, $publicKeyPath);
+    if ($index === null) {
+        return ['ok' => false, 'message' => 'Failed to fetch or verify registry index'];
+    }
+
+    // Extract base registry URL (strip /index.json if present)
+    $baseRegistryUrl = $registryUrl;
+    if (str_ends_with($baseRegistryUrl, '/index.json')) {
+        $baseRegistryUrl = substr($baseRegistryUrl, 0, -11); // remove /index.json
+    }
+    // Ensure baseRegistryUrl ends with /
+    if (!str_ends_with($baseRegistryUrl, '/')) {
+        $baseRegistryUrl .= '/';
+    }
+
+    // Find package in index
+    $package = null;
+    foreach ($index['packages'] as $pkg) {
+        if ($pkg['id'] === $extensionId) {
+            $package = $pkg;
+            break;
+        }
+    }
+    if ($package === null) {
+        return ['ok' => false, 'message' => "Extension '$extensionId' not found in registry"];
+    }
+
+    // Rewrite download_url to use the registry we're installing from
+    $downloadUrl = $package['download_url'];
+    $parsed = parse_url($downloadUrl);
+    if ($parsed && isset($parsed['path'])) {
+        $downloadUrl = $baseRegistryUrl . ltrim($parsed['path'], '/');
+    }
+
+    // Download zip
+    $tempDir = $targetBasePath . '/storage/tmp/agora_install_' . bin2hex(random_bytes(8));
+    mkdir($tempDir, 0755, true);
+    $zipPath = $tempDir . '/' . basename($downloadUrl);
+
+    if (!downloadFile($downloadUrl, $zipPath)) {
+        @unlink($zipPath);
+        @rmdir($tempDir);
+        return ['ok' => false, 'message' => "Failed to download {$extensionId}"];
+    }
+
+    // Verify SHA-256
+    if (!verifySha256($zipPath, $package['sha256'])) {
+        @unlink($zipPath);
+        @rmdir($tempDir);
+        return ['ok' => false, 'message' => "SHA-256 verification failed for {$extensionId}"];
+    }
+
+    // Extract
+    if (!extractZip($zipPath, $tempDir)) {
+        @unlink($zipPath);
+        @rmdir($tempDir);
+        return ['ok' => false, 'message' => "Failed to extract {$extensionId}"];
+    }
+
+    @unlink($zipPath);
+
+    // Find extension directory
+    $extPath = null;
+    // Check if extension.json is at the root of the extracted zip
+    if (file_exists($tempDir . '/extension.json')) {
+        $extPath = $tempDir;
+    } else {
+        $items = scandir($tempDir);
+        foreach ($items as $item) {
+            if ($item === '.' || $item === '..') continue;
+            $itemPath = $tempDir . '/' . $item;
+            if (is_dir($itemPath) && file_exists($itemPath . '/extension.json')) {
+                $extPath = $itemPath;
+                break;
+            }
+        }
+    }
+    if ($extPath === null) {
+        @rmdir($tempDir);
+        return ['ok' => false, 'message' => "No extension.json found in package"];
+    }
+
+    // Move to extensions directory
+    $installPath = $targetBasePath . '/extensions/' . $extensionId;
+    @mkdir(dirname($installPath), 0755, true);
+    if (is_dir($installPath)) {
+        @rmdir($tempDir);
+        return ['ok' => false, 'message' => "Extension '$extensionId' is already installed."];
+    }
+    rename($extPath, $installPath);
+
+    // Cleanup temp
+    @rmdir($tempDir);
+
+    return ['ok' => true, 'message' => "Extension '$extensionId' downloaded and installed", 'path' => $installPath];
 }
 
 // ─── Commands ─────────────────────────────────────────────────────────
@@ -111,6 +301,8 @@ switch ($command) {
         $adminEmail = 'admin@localhost';
         $adminPassword = 'password123';
         $flavor = 'bare';
+        $registryUrl = '';
+        $registryKey = '';
 
         $i = 2;
         while ($i < count($argv)) {
@@ -131,6 +323,12 @@ switch ($command) {
             } elseif ($arg === '--flavor' && isset($argv[$i + 1])) {
                 $flavor = $argv[$i + 1];
                 $i += 2;
+            } elseif ($arg === '--registry' && isset($argv[$i + 1])) {
+                $registryUrl = $argv[$i + 1];
+                $i += 2;
+            } elseif ($arg === '--registry-key' && isset($argv[$i + 1])) {
+                $registryKey = $argv[$i + 1];
+                $i += 2;
             } else {
                 $i++;
             }
@@ -143,7 +341,7 @@ switch ($command) {
         }
 
         // Create storage directories
-        foreach (['storage/config', 'storage/data', 'storage/sessions', 'storage/logs'] as $dir) {
+        foreach (['storage/config', 'storage/data', 'storage/sessions', 'storage/logs', 'extensions'] as $dir) {
             @mkdir($projectRoot . '/' . $dir, 0755, true);
         }
 
@@ -174,7 +372,121 @@ switch ($command) {
             'db_user' => 'root',
             'db_password' => '',
             'flavor' => $flavor,
+            'registry_url' => $registryUrl,
+            'registry_key' => $registryKey,
         ]);
+
+        // Install flavor if not bare and registry provided
+        if ($flavor !== 'bare' && $registryUrl !== '') {
+            e("Installing flavor: $flavor");
+            
+            // Fetch registry index
+            $baseRegistryUrl = $registryUrl;
+            if (str_ends_with($baseRegistryUrl, '/index.json')) {
+                $baseRegistryUrl = substr($baseRegistryUrl, 0, -11); // remove '/index.json'
+            }
+            $index = fetchRegistryIndex($baseRegistryUrl, $registryKey);
+            if ($index === null) {
+                warn("Failed to fetch registry index");
+                exit(1);
+            }
+            
+            // Find flavor package
+            $flavorPackage = null;
+            foreach ($index['flavors'] as $pkg) {
+                if ($pkg['id'] === 'agora/flavor-' . $flavor || $pkg['id'] === 'agora/' . $flavor) {
+                    $flavorPackage = $pkg;
+                    break;
+                }
+            }
+            if ($flavorPackage === null) {
+                warn("Flavor '$flavor' not found in registry");
+                exit(1);
+            }
+            
+            // Download and install flavor
+            $tempDir = $projectRoot . '/storage/tmp/agora_flavor_' . bin2hex(random_bytes(8));
+            mkdir($tempDir, 0755, true);
+            $zipPath = $tempDir . '/' . basename($flavorPackage['download_url']);
+            
+            if (!downloadFile($flavorPackage['download_url'], $zipPath)) {
+                warn("Failed to download flavor package");
+                exit(1);
+            }
+            
+            if (!verifySha256($zipPath, $flavorPackage['sha256'])) {
+                warn("Flavor package SHA-256 verification failed");
+                exit(1);
+            }
+            
+            if (!extractZip($zipPath, $tempDir)) {
+                warn("Failed to extract flavor package");
+                exit(1);
+            }
+            
+            @unlink($zipPath);
+            
+            // Find flavor extension directory
+            $flavorPath = null;
+            // Check if extension.json is at the root of the extracted zip
+            if (file_exists($tempDir . '/extension.json')) {
+                $flavorPath = $tempDir;
+            } else {
+                $items = scandir($tempDir);
+                foreach ($items as $item) {
+                    if ($item === '.' || $item === '..') continue;
+                    $itemPath = $tempDir . '/' . $item;
+                    if (is_dir($itemPath) && file_exists($itemPath . '/extension.json')) {
+                        $flavorPath = $itemPath;
+                        break;
+                    }
+                }
+            }
+            
+            if ($flavorPath === null) {
+                warn("No extension.json found in flavor package");
+                exit(1);
+            }
+            
+            // Read flavor manifest to get dependencies
+            $flavorManifest = json_decode(file_get_contents($flavorPath . '/extension.json'), true);
+            $dependencies = $flavorManifest['dependencies'] ?? $flavorManifest['requires'] ?? [];
+            
+            // Move flavor to extensions directory
+            $flavorInstallPath = $projectRoot . '/extensions/' . $flavorManifest['id'];
+            @mkdir(dirname($flavorInstallPath), 0755, true);
+            rename($flavorPath, $flavorInstallPath);
+            
+            // Install dependencies
+            foreach ($dependencies as $depId => $constraint) {
+                if (strpos($depId, 'agora/') === 0 && $depId !== 'agora') {
+                    e("Installing dependency: $depId");
+                    $result = installFromRegistry($depId, $baseRegistryUrl, $registryKey, $projectRoot);
+                    if (!$result['ok']) {
+                        warn("Failed to install dependency $depId: " . $result['message']);
+                        exit(1);
+                    }
+                    e("  ✓ " . $result['message']);
+                }
+            }
+            
+            // Enable flavor and dependencies
+            require_once $projectRoot . '/app/Extension/ExtensionManager.php';
+            $manager = new \Agora\Extension\ExtensionManager($projectRoot);
+            
+            // Enable flavor
+            $manager->enableExtension($flavorManifest['id']);
+            
+            // Enable dependencies
+            foreach ($dependencies as $depId => $constraint) {
+                if (strpos($depId, 'agora/') === 0 && $depId !== 'agora') {
+                    $manager->enableExtension($depId);
+                }
+            }
+            
+            @rmdir($tempDir);
+            e("✓ Flavor '$flavor' installed with " . count($dependencies) . " dependencies");
+        }
 
         // Create installed lock
         file_put_contents($lockFile, date('c'));
@@ -250,10 +562,53 @@ switch ($command) {
 
             case 'install':
                 $zipPath = $argv[3] ?? '';
+                $registryUrl = '';
+                $registryKey = '';
+                
+                // Parse additional arguments
+                $j = 4;
+                while ($j < count($argv)) {
+                    $arg = $argv[$j];
+                    if ($arg === '--registry' && isset($argv[$j + 1])) {
+                        $registryUrl = $argv[$j + 1];
+                        $j += 2;
+                    } elseif ($arg === '--registry-key' && isset($argv[$j + 1])) {
+                        $registryKey = $argv[$j + 1];
+                        $j += 2;
+                    } else {
+                        $j++;
+                    }
+                }
+
                 if (empty($zipPath)) {
-                    warn("Usage: php bin/agora ext install <path-to-zip|dir>");
+                    warn("Usage: php bin/agora ext install <path-to-zip|dir|extension-id> [--registry URL --registry-key FILE]");
                     exit(1);
                 }
+
+                // If registry provided and zipPath doesn't exist as file, treat as extension ID
+                if ($registryUrl !== '' && !file_exists($zipPath)) {
+                    // Handle registry URL - if it ends with index.json, extract base URL
+                    $baseRegistryUrl = $registryUrl;
+                    if (str_ends_with($baseRegistryUrl, '/index.json')) {
+                        $baseRegistryUrl = substr($baseRegistryUrl, 0, -11); // remove '/index.json'
+                    }
+                    $result = installFromRegistry($zipPath, $baseRegistryUrl, $registryKey, $projectRoot);
+                    if (!$result['ok']) {
+                        warn("Installation failed: {$result['message']}");
+                        exit(1);
+                    }
+            
+                    // Enable the extension
+                    $extId = $zipPath; // extension ID
+                    $enableResult = $manager->enableExtension($extId);
+                    if (!$enableResult['ok']) {
+                        warn("Enabled but: {$enableResult['message']}");
+                    }
+            
+                    e("✓ {$result['message']}");
+                    break;
+                }
+
                 if (!file_exists($zipPath)) {
                     warn("File/directory not found: $zipPath");
                     exit(1);
@@ -370,6 +725,79 @@ switch ($command) {
         }
         break;
 
+    case 'oidc':
+        $oidcSub = $argv[2] ?? '';
+        if ($oidcSub === 'add') {
+            $slug = '';
+            $issuer = '';
+            $clientId = '';
+            $clientSecret = '';
+            $autoCreate = false;
+            $ssoOnly = false;
+
+            $j = 3;
+            while ($j < count($argv)) {
+                $arg = $argv[$j];
+                if ($arg === '--slug' && isset($argv[$j + 1])) {
+                    $slug = $argv[$j + 1];
+                    $j += 2;
+                } elseif ($arg === '--issuer' && isset($argv[$j + 1])) {
+                    $issuer = $argv[$j + 1];
+                    $j += 2;
+                } elseif ($arg === '--client-id' && isset($argv[$j + 1])) {
+                    $clientId = $argv[$j + 1];
+                    $j += 2;
+                } elseif ($arg === '--client-secret' && isset($argv[$j + 1])) {
+                    $clientSecret = $argv[$j + 1];
+                    $j += 2;
+                } elseif ($arg === '--auto-create') {
+                    $autoCreate = true;
+                    $j++;
+                } elseif ($arg === '--sso-only') {
+                    $ssoOnly = true;
+                    $j++;
+                } else {
+                    $j++;
+                }
+            }
+
+            if (empty($slug) || empty($issuer) || empty($clientId) || empty($clientSecret)) {
+                warn("Usage: php bin/agora oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]");
+                exit(1);
+            }
+
+            // Save OIDC provider config
+            $oidcConfigFile = $projectRoot . '/storage/config/oidc_providers.json';
+            $providers = [];
+            if (file_exists($oidcConfigFile)) {
+                $providers = json_decode(file_get_contents($oidcConfigFile), true) ?: [];
+            }
+
+            $providers[$slug] = [
+                'slug' => $slug,
+                'issuer' => $issuer,
+                'client_id' => $clientId,
+                'client_secret' => $clientSecret,
+                'auto_create' => $autoCreate,
+                'sso_only' => $ssoOnly,
+                'created_at' => date('c'),
+            ];
+
+            file_put_contents($oidcConfigFile, json_encode($providers, JSON_PRETTY_PRINT));
+
+            e("✓ OIDC provider '$slug' configured");
+            e("  Issuer: $issuer");
+            e("  Client ID: $clientId");
+            e("  Auto-create: " . ($autoCreate ? 'yes' : 'no'));
+            e("  SSO only: " . ($ssoOnly ? 'yes' : 'no'));
+            e("  Login URL: /auth/oidc/$slug");
+            e("  Callback URL: /auth/oidc/$slug/callback");
+        } else {
+            warn("Usage: php bin/agora oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]");
+            exit(1);
+        }
+        break;
+
     case 'help':
     default:
         e('Agora CLI v1.0.0');
@@ -386,13 +814,16 @@ switch ($command) {
         e('');
         e('Extension commands:');
         e('  ext list                    List installed extensions');
-        e('  ext install <path>          Install from zip or directory');
+        e('  ext install <path|id>       Install from zip, directory, or registry ID');
         e('  ext enable <id>             Enable an extension');
         e('  ext disable <id>            Disable an extension');
         e('  ext update <id> <path>      Update an extension');
         e('  ext uninstall <id>          Uninstall an extension');
         e('  ext safe-mode <on|off|>     Manage safe mode');
         e('  ext info <id>               Show extension details');
+        e('');
+        e('OIDC commands:');
+        e('  oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]');
         e('');
         e('Run the installer to set up the forum:');
         e('  php bin/agora install');

@@ -66,6 +66,24 @@ class Api
     }
 
     /**
+     * Register multiple HTTP routes at once.
+     * @param array $routes Array of 'METHOD /path' => callback
+     * @return void
+     */
+    public function addRoutes(array $routes): void
+    {
+        foreach ($routes as $key => $callback) {
+            if (is_string($key)) {
+                // Format: 'METHOD /path' => callback
+                $parts = explode(' ', $key, 2);
+                if (count($parts) === 2) {
+                    $this->addRoute($parts[0], $parts[1], $callback);
+                }
+            }
+        }
+    }
+
+    /**
      * Register an event listener.
      * @param string $event Event name (e.g. 'post.created', 'cron.hourly')
      * @param callable $listener Handler function
@@ -77,6 +95,18 @@ class Api
             $this->listeners[$event] = [];
         }
         $this->listeners[$event][] = $listener;
+    }
+
+    /**
+     * Register multiple event listeners at once.
+     * @param array $events Array of event => listener
+     * @return void
+     */
+    public function addEvents(array $events): void
+    {
+        foreach ($events as $event => $listener) {
+            $this->addEvent($event, $listener);
+        }
     }
 
     /**
@@ -98,13 +128,29 @@ class Api
 
     /**
      * Register CSS/JS assets.
-     * @param string $type 'css' or 'js'
-     * @param string $path Asset path
+     * @param string|array $type 'css' or 'js', or array with 'css' and 'js' keys
+     * @param string $path Asset path (when $type is string)
      * @param int $priority Load priority (lower = first)
      * @return void
      */
-    public function addAssets(string $type, string $path, int $priority = 10): void
+    public function addAssets($type, string $path = '', int $priority = 10): void
     {
+        if (is_array($type)) {
+            // Bulk mode: array with 'css' and 'js' keys
+            if (isset($type['css'])) {
+                foreach ($type['css'] as $p) {
+                    $this->addAssets('css', $p, $priority);
+                }
+            }
+            if (isset($type['js'])) {
+                foreach ($type['js'] as $p) {
+                    $this->addAssets('js', $p, $priority);
+                }
+            }
+            return;
+        }
+        
+        // Single asset mode
         $type = strtolower($type);
         if (isset($this->assets[$type])) {
             $this->assets[$type][] = ['path' => $path, 'priority' => $priority];

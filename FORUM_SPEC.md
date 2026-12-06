@@ -142,6 +142,20 @@ Core (`bin/moothold`, exit code 0 only on real success, non-zero on any error or
 - OIDC routes: `GET /auth/oidc/<slug>` (redirect to the provider) and `GET /auth/oidc/<slug>/callback`; the login
   page shows one button per configured provider linking to `/auth/oidc/<slug>`.
 
+### C8 Web setup wizard contract (the supervisor's acceptance test part 4, `acceptance_wizard.py`, relies on it)
+- Not installed (no `storage/installed.lock`): every page (`/`, `/login`, ...) redirects to the wizard under `/install`.
+- Setup token: `storage/setup-token.txt` (>= 24 random chars). `install.sh` creates it; if it is missing, the first
+  wizard visit creates it. The first wizard page names the file (`setup-token.txt`) so the owner can find it and has
+  a field `setup_token`. A wrong token shows that step again with an error. Every later step and every wizard POST
+  needs the accepted token (bound to the session). The file is deleted after the install.
+- Every wizard form is a POST form with a non-empty CSRF field (`csrf_field()`); wrong CSRF -> 419 or the same step
+  again with an error, never a raw JSON answer to a browser form.
+- Field names: `site_name`, `base_url`, `language`, `timezone`, `mail_transport` (offers `none`), `username`,
+  `email`, `password`, `password_confirm`, `flavor` (offers `bare`; `bare` works offline). Other fields are allowed
+  and must have usable defaults. The test always submits the main form of the page with defaults + these values.
+- The finished wizard leaves the same state as `bin/moothold install`: `storage/installed.lock`, the forum name on
+  `/`, the admin can log in and open `/admin`; `/install/`, `/install/admin` and every other wizard URL answer 404.
+- Links the core stylesheet `moothold_design.css`; no "Agora" anywhere.
 
 ---
 

@@ -258,3 +258,51 @@ Checked in the code: 35 extensions/moothold/{pwa,reactions,themes} still in the 
     (no other edits; the supervisor diffs them). Done when: all three acceptance tests, tests/run.sh and the e2e tests
     pass, the installer and the web wizard show "Moothold", and the registry tools build + sign with the new ids.
     Commit as "rename: Moothold -> Moothold" in each repo.
+
+## Supervisor check 22:30 - the OWNER tried it: fresh clone + `php -S` + browser (screenshots desktop/mobile x light/dark)
+The owner cloned the repo, started the built-in server and opened it. The very first click in the setup wizard
+answered `{"error":"CSRF token missing or invalid"}`. Owner's verdict on the look: "alles sieht miese kacke aus".
+Parts 1-3 of the acceptance tests only use the CLI installer, so nobody noticed. New gate:
+**tests/acceptance/acceptance_wizard.py** (part 4, contract C8 in FORUM_SPEC.md). It is the FIRST thing to fix.
+
+52. **TOP PRIORITY - the web setup wizard is broken and insecure** (gate: `python3 tests/acceptance/acceptance_wizard.py`).
+    a) CSRF: `app/Views/install_welcome.page.php` line ~129 prints `$_SESSION['csrf_token']`, which is never set; the
+       check (`validate_csrf`, helpers.php) reads the session key the `csrf_token()` helper writes. The hidden field is
+       always EMPTY, so `POST /setup/database` always answers 419 JSON. Use `csrf_field()` like every other form, and
+       never answer a browser form with raw JSON - show the page again with a readable error.
+    b) Takeover: no setup token at all. Anyone who reaches a fresh install first can POST `/install/admin` and the
+       forum is marked installed (`storage/config/installed`) - in the test the stranger bricks the install (installed,
+       no usable admin). Spec 2.2 + C8: token in `storage/setup-token.txt`, created on the first wizard visit if
+       install.sh did not create it; the first step asks for it and says WHERE the file is; every later step and every
+       wizard POST requires the token bound to the session; deleted after install.
+    c) It is a 4-step stub, the spec has 7 steps: Welcome+checks -> Basics (site_name, base_url, language, timezone,
+       mail transport) -> Administrator -> Flavor (`bare` always works offline) -> Customise -> Install plan -> Report.
+       The web wizard must end in the SAME state as `bin/moothold install` (same code path - call the installer
+       service, do not duplicate it): `storage/installed.lock`, secrets, GBDB tables, the forum name on the home page,
+       the wizard 404 afterwards (`/install/`, `/install/admin`).
+    d) Requirements check lies: "Writable storage/ ✗ / Writable public/uploads/ ✗" and right below it "Everything
+       looks good! Click below to continue." Missing dirs must be created if possible; if still not writable show the
+       exact fix command (`chown -R www-data storage public/uploads`) and disable Continue.
+    e) Look (screenshots shots/install-*.png): the step list is unstyled plain text ("1 Welcome 2 Database ..."), the
+       "Powered by" box floats NEXT TO the card instead of under it, the table has no styling, mobile overflows, dark
+       mode is ignored. Make it look like /login (card, Fraunces heading, real progress bar with step names, Back /
+       Continue). It is the first screen every new owner sees - DESIGN.md quality, desktop + mobile, light + dark.
+
+53. **UI polish found in the owner walk-through** (each with screenshots before/after, desktop+mobile, light+dark):
+    a) Mobile thread page `/t/<id>`: the reply composer is a fixed panel covering ~55 % of the screen and hides the
+       posts. Make it a normal block at the end of the thread (or a collapsed "Reply" bar that expands on tap).
+    b) `/new` looks like a different product: heading "New Post" in the sans font (all other page titles use
+       Fraunces), label "Thread:" (should be "Title"), "Categories" (one category -> "Category"), placeholder "Write
+       your reply here..." (it is a new thread), breadcrumb "Home New Post" without separator, Preview button in the
+       toolbar AND a second one. A thread can be posted WITHOUT a category (shows no category on the home page) -
+       require one (or default to the first).
+    c) Home: the reply count is shown twice per thread (speech-bubble count AND the big "0 Replies" column) - keep one.
+       Sidebar "Latest": titles are indented 16 px more than their time stamps - align them.
+    d) `/admin/extensions` is an EMPTY page (title + a rule, nothing else) - no installed list, no "browse
+       registry", no upload, no empty-state text. Together with item 37 (default registry) this must show the
+       official registry's extensions as cards with Install buttons, and an empty state that explains what to do.
+    e) Admin layout: the white sidebar background stops at the viewport height (900 px) while the page continues.
+    f) Theme: when the visitor has no stored choice and the OS switches light <-> dark while the page is open, the
+       page ends up half light / half dark (`data-theme` is fixed by JS at load, the CSS also has media queries). One
+       source of truth: no stored choice -> follow the media query live.
+    g) Installer CLI still prints the admin password (item 36, still open).

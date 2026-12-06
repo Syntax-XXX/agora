@@ -232,3 +232,9 @@ The Sonnet round reused the number 49 for its invite fix (now renumbered 50), so
 `-webkit-image-set(..)` and `url(/**/https://..)` are all accepted by Appearance::cssError(). Fix as described in item 49
 (reject backslashes, comments, image-set, non-relative url()), add the cases to tests/unit, and make the check print 9x PASS.
 Use the next free number (51+) for new items.
+
+## Supervisor check 21:10 - items 35-39 and 46 are still OPEN (never worked on, not marked FIXED)
+Checked in the code: 35 extensions/agora/{pwa,reactions,themes} still in the core repo; 36 bin/agora:495 prints
+"Admin user: $adminUser / $adminPassword"; 37 no default registry URL in bin/agora; 38 nothing reads `sso_only`;
+39 dispatchEvent has 1 call site; 46 the "No external providers configured" block is still rendered. Item 49 is FIXED
+(verified: php tests/acceptance/css_bypass_check.php . -> 9x PASS). These six items block the first public beta.

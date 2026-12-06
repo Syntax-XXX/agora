@@ -1,120 +1,213 @@
 #!/bin/bash
-# tests/run.sh — Forum test runner
+# tests/run.sh — Agora Forum test runner (spec v2)
 set -e
 
-echo "=== Forum Test Suite ==="
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PASS=0
+FAIL=0
+TOTAL=0
 
-# Check forum_design.css exists and has CSS variables
-echo "--- M1: Design CSS ---"
-if [ -f "gbdb_framework/public/css/forum_design.css" ]; then
-    CSS="gbdb_framework/public/css/forum_design.css"
-    grep -q '\-\-primary:' "$CSS" && echo "PASS: CSS variables defined" || (echo "FAIL: CSS variables missing"; exit 1)
-    grep -q '\-\-bg:' "$CSS" && echo "PASS: Background variable" || (echo "FAIL: Background variable missing"; exit 1)
-    grep -q '@media.*768px' "$CSS" && echo "PASS: Responsive breakpoint" || (echo "FAIL: Missing responsive breakpoint"; exit 1)
-    grep -q '\.thread-item' "$CSS" && echo "PASS: Thread item styling" || (echo "FAIL: Thread item styling missing"; exit 1)
-    grep -q '\.post-card' "$CSS" && echo "PASS: Post card styling" || (echo "FAIL: Post card styling missing"; exit 1)
-    grep -q '\.btn' "$CSS" && echo "PASS: Button styling" || (echo "FAIL: Button styling missing"; exit 1)
-    echo "M1: OK"
-else
-    echo "FAIL: forum_design.css not found"
-    exit 1
-fi
+pass() {
+    echo "  PASS: $1"
+    PASS=$((PASS + 1))
+    TOTAL=$((TOTAL + 1))
+}
 
-# Check forum_auth.php exists
-echo "--- M2: Auth ---"
-if [ -f "gbdb_framework/core/forum_auth.php" ]; then
-    PHP="gbdb_framework/core/forum_auth.php"
-    grep -q 'function get_current_user' "$PHP" && echo "PASS: get_current_user exists" || (echo "FAIL: get_current_user missing"; exit 1)
-    grep -q 'function require_login' "$PHP" && echo "PASS: require_login exists" || (echo "FAIL: require_login missing"; exit 1)
-    echo "M2: OK"
-else
-    echo "FAIL: forum_auth.php not found"
-    exit 1
-fi
+fail() {
+    echo "  FAIL: $1"
+    FAIL=$((FAIL + 1))
+    TOTAL=$((TOTAL + 1))
+}
 
-# Check forum_auth.page.php exists
-if [ -f "gbdb_framework/public/includes/forum_auth.page.php" ]; then
-    echo "PASS: forum_auth.page.php exists"
-else
-    echo "FAIL: forum_auth.page.php not found"
-    exit 1
-fi
+check_file() {
+    if [ -f "$ROOT/$1" ]; then
+        pass "File exists: $1"
+        return 0
+    else
+        fail "File missing: $1"
+        return 1
+    fi
+}
 
-# Check forum_schema.trait.php exists
-echo "--- M3: Schema & Routes ---"
-if [ -f "gbdb_framework/GBDB_GQL/forum_schema.trait.php" ]; then
-    echo "PASS: forum_schema.trait.php exists"
-else
-    echo "FAIL: forum_schema.trait.php not found"
-    exit 1
-fi
+check_grep() {
+    local file="$1"
+    local pattern="$2"
+    local desc="$3"
+    if [ -f "$ROOT/$file" ]; then
+        if grep -qE -- "$pattern" "$ROOT/$file"; then
+            pass "$desc"
+        else
+            fail "$desc (pattern '$pattern' not found in $file)"
+        fi
+    else
+        fail "$desc (file $file missing)"
+    fi
+}
 
-if [ -f "gbdb_framework/core/forum_routes.php" ]; then
-    PHP="gbdb_framework/core/forum_routes.php"
-    grep -q 'Route::get\|Route::post' "$PHP" && echo "PASS: Routes registered" || (echo "FAIL: Routes not registered"; exit 1)
-    echo "M3: OK"
-else
-    echo "FAIL: forum_routes.php not found"
-    exit 1
-fi
-
-# Check forum_markdown.php exists
-echo "--- M4: Markdown ---"
-if [ -f "gbdb_framework/core/forum_markdown.php" ]; then
-    PHP="gbdb_framework/core/forum_markdown.php"
-    grep -q 'function sanitize_post\|function markdown_to_html\|function sanitize_title' "$PHP" && echo "PASS: Sanitization functions" || (echo "FAIL: Sanitization functions missing"; exit 1)
-    echo "M4: OK"
-else
-    echo "FAIL: forum_markdown.php not found"
-    exit 1
-fi
-
-# Check forum_thread.page.php exists
-echo "--- M5: Pages ---"
-if [ -f "gbdb_framework/public/includes/forum_thread.page.php" ]; then
-    echo "PASS: forum_thread.page.php exists"
-else
-    echo "FAIL: forum_thread.page.php not found"
-    exit 1
-fi
-
-if [ -f "gbdb_framework/public/includes/forum_post.page.php" ]; then
-    echo "PASS: forum_post.page.php exists"
-else
-    echo "FAIL: forum_post.page.php not found"
-    exit 1
-fi
-
-# Check admin files
-echo "--- M6: Admin ---"
-if [ -f "gbdb_framework/core/forum_admin.php" ]; then
-    PHP="gbdb_framework/core/forum_admin.php"
-    grep -q 'function generate_csrf_token\|function validate_csrf' "$PHP" && echo "PASS: CSRF functions" || (echo "FAIL: CSRF functions missing"; exit 1)
-    echo "M6: OK"
-else
-    echo "FAIL: forum_admin.php not found"
-    exit 1
-fi
-
-# Check JS
-echo "--- M7: JavaScript ---"
-if [ -f "gbdb_framework/public/js/forum_interactions.js" ]; then
-    JS="gbdb_framework/public/js/forum_interactions.js"
-    grep -q 'fetch\|XMLHttpRequest\|ajax' "$JS" && echo "PASS: AJAX code present" || (echo "FAIL: No AJAX code"; exit 1)
-    echo "M7: OK"
-else
-    echo "FAIL: forum_interactions.js not found"
-    exit 1
-fi
-
-# Check docs
-echo "--- M8: Documentation ---"
-if [ -f "docs/GBDB_CHEATSHEET.md" ]; then
-    echo "PASS: GBDB_CHEATSHEET.md exists"
-else
-    echo "FAIL: GBDB_CHEATSHEET.md not found"
-    exit 1
-fi
+check_php_function() {
+    local file="$1"
+    local func="$2"
+    if [ -f "$ROOT/$file" ]; then
+        if grep -q "function $func\|public function $func\|private function $func\|protected function $func\|static function $func" "$ROOT/$file"; then
+            pass "Function $func exists in $file"
+        else
+            fail "Function $func not found in $file"
+        fi
+    else
+        fail "Function $func (file $file missing)"
+    fi
+}
 
 echo ""
-echo "=== All Tests Passed ==="
+echo "========================================="
+echo " Agora Forum Test Suite (spec v2)"
+echo "========================================="
+
+# ============================================================
+# M1: Foundation — Design CSS (section 6)
+# ============================================================
+echo ""
+echo "--- M1: Design System ---"
+check_file "public/assets/css/agora_design.css"
+check_grep "public/assets/css/agora_design.css" '\-\-primary:' "CSS custom property --primary"
+check_grep "public/assets/css/agora_design.css" '\-\-bg:' "CSS custom property --bg"
+check_grep "public/assets/css/agora_design.css" '@media.*768px' "Responsive breakpoint at 768px"
+check_grep "public/assets/css/agora_design.css" '\.thread-item' "Thread item styling"
+check_grep "public/assets/css/agora_design.css" '\.post-card' "Post card styling"
+check_grep "public/assets/css/agora_design.css" '\.btn' "Button styling"
+check_grep "public/assets/css/agora_design.css" '\[data-theme="dark"\]' "Dark mode support"
+
+# ============================================================
+# M1: Foundation — Router & Front Controller
+# ============================================================
+echo ""
+echo "--- M1: Router & Front Controller ---"
+check_file "app/Core/Router.php"
+check_grep "app/Core/Router.php" 'Route::get|Route::post|Route::any' "Route methods defined"
+check_file "public/index.php"
+
+# ============================================================
+# M1: Foundation — CSRF
+# ============================================================
+echo ""
+echo "--- M1: CSRF Security ---"
+check_file "app/Security/Csrf.php"
+check_php_function "app/Security/Csrf.php" "generate_token"
+check_php_function "app/Security/Csrf.php" "validate_token"
+check_php_function "app/Security/Csrf.php" "token_field"
+
+# ============================================================
+# M1: Foundation — e() escape function
+# ============================================================
+echo ""
+echo "--- M1: Output Escaping ---"
+check_file "app/Core/helpers.php"
+check_grep "app/Core/helpers.php" 'function e\(' "Escape function e()"
+
+# ============================================================
+# M1: Foundation — Language files
+# ============================================================
+echo ""
+echo "--- M1: Language Files ---"
+check_file "app/Lang/de.php"
+check_file "app/Lang/en.php"
+check_grep "app/Lang/de.php" 'forum_name|forum_welcome' "German language strings"
+check_grep "app/Lang/en.php" 'forum_name|forum_welcome' "English language strings"
+
+# ============================================================
+# M2: Install — Shell installer
+# ============================================================
+echo ""
+echo "--- M2: Shell Installer ---"
+check_file "install.sh"
+check_grep "install.sh" '--dir|--dry-run|--web' "Installer options"
+
+# ============================================================
+# M2: Install — Front controller redirects when not installed
+# ============================================================
+echo ""
+echo "--- M2: Install State ---"
+check_file "storage/installed.lock" || true
+
+# ============================================================
+# M2: Install — Wizard pages
+# ============================================================
+echo ""
+echo "--- M2: Setup Wizard ---"
+check_file "app/Views/install_welcome.page.php" || true
+check_file "app/Views/install_admin.page.php" || true
+
+# ============================================================
+# M3: Accounts — Auth core
+# ============================================================
+echo ""
+echo "--- M3: Accounts (Auth) ---"
+check_file "app/Core/Auth/AuthManager.php"
+check_file "app/Security/RateLimiter.php"
+
+# ============================================================
+# M4: Forum — Markdown sanitiser
+# ============================================================
+echo ""
+echo "--- M4: Markdown ---"
+check_file "app/Core/MarkdownRenderer.php"
+check_grep "app/Core/MarkdownRenderer.php" 'function sanitize_post|sanitizeTitle|markdownToHtml' "Markdown sanitisation functions"
+check_grep "app/Core/MarkdownRenderer.php" 'htmlspecialchars|strip_tags|htmlspecialchars_decode' "HTML escaping"
+
+# ============================================================
+# M5: Forum — Pages
+# ============================================================
+echo ""
+echo "--- M5: Forum Pages ---"
+check_file "app/Views/forum_home.page.php"
+check_file "app/Views/forum_thread.page.php"
+check_file "app/Views/forum_post.page.php"
+
+# Security: page templates moved out of web root
+if [ ! -d "$ROOT/public/includes" ] || [ -z "$(ls -A "$ROOT/public/includes" 2>/dev/null)" ]; then
+    pass "Page templates not in web root (public/includes empty/absent)"
+else
+    fail "Page templates still in web root (public/includes not empty)"
+fi
+
+# ============================================================
+# M6: Admin — Admin module
+# ============================================================
+echo ""
+echo "--- M6: Admin ---"
+check_file "app/Controllers/AdminController.php"
+
+# ============================================================
+# M7: JS — Forum interactions
+# ============================================================
+echo ""
+echo "--- M7: JavaScript ---"
+check_file "public/assets/js/forum_interactions.js"
+check_grep "public/assets/js/forum_interactions.js" 'fetch|XMLHttpRequest' "AJAX code present"
+check_grep "public/assets/js/forum_interactions.js" 'csrf|CSRF' "CSRF token usage"
+
+# ============================================================
+# M8: Documentation
+# ============================================================
+echo ""
+echo "--- M8: Documentation ---"
+check_file "docs/GBDB_CHEATSHEET.md"
+check_file "docs/EXTENSIONS.md" || true
+check_file "README.md" || true
+
+# ============================================================
+# Summary
+# ============================================================
+echo ""
+echo "========================================="
+echo " Results: $PASS passed, $FAIL failed (out of $TOTAL)"
+echo "========================================="
+
+echo ""
+if [ "$FAIL" -gt 0 ]; then
+    echo "SOME TESTS FAILED"
+    exit 1
+fi
+
+echo "ALL TESTS PASSED"
+exit 0

@@ -1,18 +1,22 @@
 # REVIEW (supervisor) - fix these first
 
-1. **PROGRESS.md does not use the spec's milestones.** Use exactly M1-M9 from FORUM_SPEC.md §1 (M1 Foundation,
-   M2 Accounts, M3 Profiles, M4 Forum core, M5 Engagement, M6 Notifications+PMs, M7 Discovery, M8 Moderation+admin,
-   M9 Privacy/API/polish). Your current list ("M8: Cheatsheet", no Accounts/Profiles/PMs/Search milestones) drops
-   whole features of the spec.
-2. **Cheat sheet comes first** (spec §0), not at the end: `docs/GBDB_CHEATSHEET.md` with tested examples before any
-   worker writes GBDB code - the workers have never seen GBDB.
-3. The design CSS belongs to M1 Foundation together with the front controller, router, layout, error pages,
-   `e()`, flash, CSRF, `bin/setup.php`, `bin/serve.sh` and `tests/run.sh`. M1 is done only when `tests/run.sh` exits 0
-   and is committed.
-4. **Spec changed by the owner (read FORUM_SPEC.md again, sections M1, M2, M2b, M9, §4):**
-   - NO demo/seed content at all. A fresh install is empty and is set up through a first-run **web installer**
-     (`/install`, then disabled) or `bin/setup.php`; the first local administrator is created there.
-   - Login methods configurable by the admin: local accounts and **OpenID Connect** providers (new milestone M2b,
-     Authorization Code + PKCE, JWKS signature check, claim/role mapping, account linking). Local admins always keep
-     a local break-glass login. Registration modes, admin-created accounts, optional TOTP 2FA.
-   - Tests use `tests/mock_oidc.py` as the identity provider. Put M2b into PLAN.md and PROGRESS.md.
+1. **The spec was rewritten (FORUM_SPEC.md v2).** The owner wants an XWiki-like distribution: bare-bones core +
+   `install.sh` + web setup wizard with flavors + extension manager + updater here, official extensions and a signed
+   GitHub-Pages registry in `../agora-extensions`. Your old PLAN.md/PROGRESS.md were for spec v1 and are parked in
+   `.devteam/old-round1/`; write new ones for spec v2 (milestones M1-M12 of section 8).
+2. **Cheat sheet first** (spec section 0): `docs/GBDB_CHEATSHEET.md` with tested examples before any worker
+   writes GBDB code.
+3. `gbdb_framework/public/css/forum_design.css` (from round 1) is in the wrong place: core CSS belongs in
+   `public/assets/css/` (spec section 6). Reuse what is good, then delete the old file. Do not modify files inside
+   `gbdb_framework/` for forum code.
+4. M1 is done only when `tests/run.sh` exits 0 and is committed.
+5. **Tests/cheat-sheet runs are writing into the framework's bundled database** (`gbdb_framework/GBDB_GQL/.DB/.storage/...`
+   shows up as modified in git). Forum data, and every test instance, must live under `storage/` (or a temp dir for
+   tests) - find the data-path setting in docs-gbdb 02/15. Restore the bundled files with
+   `git checkout -- gbdb_framework/GBDB_GQL/.DB` and add the data dir to `.gitignore`.
+6. **Page templates live in the web root** (`public/includes/*.page.php`). With nginx/Apache every one of them is
+   directly reachable by URL and runs without the front controller's checks. Move them to `app/Views/` (spec
+   section 0: `public/` holds only `index.php` and `assets/`) and add a test that `GET /includes/...` returns 404.
+7. Commit after each finished piece of work (spec: every milestone ends green and is committed). After 75 minutes
+   nothing has been committed yet; a crash would lose all of it.
+8. PROGRESS.md: the `STATUS: ...` line must be the very FIRST line of the file (the build loop reads only line 1).

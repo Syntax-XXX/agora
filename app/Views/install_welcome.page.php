@@ -1,0 +1,131 @@
+<?php
+/**
+ * Agora Forum — Installer Welcome Page
+ * 
+ * First page of the setup wizard.
+ * Shows welcome message and checks system requirements.
+ */
+
+require_once __DIR__ . '/../app/Core/helpers.php';
+
+$lang = require __DIR__ . '/../app/Lang/en.php';
+
+// Check if already installed
+$installed = file_exists(__DIR__ . '/../../storage/config/installed');
+if ($installed) {
+    header('Location: /');
+    exit;
+}
+
+// Check setup token
+$setupToken = '';
+$tokenFile = __DIR__ . '/../../storage/config/setup_token.txt';
+if (file_exists($tokenFile)) {
+    $setupToken = trim(file_get_contents($tokenFile));
+}
+
+?>
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup — Welcome | <?= e($lang['forum_name'] ?? 'Agora') ?></title>
+    <link rel="stylesheet" href="/assets/css/agora_design.css">
+    <link rel="stylesheet" href="/assets/css/forum.css">
+    <link rel="stylesheet" href="/assets/css/install.css">
+</head>
+<body class="install-page">
+
+    <div class="install-container">
+        <div class="install-card">
+            <div class="install-header">
+                <h1><?= e($lang['install_welcome_title'] ?? 'Welcome to Agora') ?></h1>
+                <p class="install-subtitle"><?= e($lang['install_welcome_desc'] ?? 'Setting up your forum — just a few quick steps.') ?></p>
+            </div>
+
+            <div class="install-steps">
+                <div class="step active">
+                    <span class="step-number">1</span>
+                    <span class="step-label">Welcome</span>
+                </div>
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <span class="step-label">Database</span>
+                </div>
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <span class="step-label">Admin</span>
+                </div>
+                <div class="step">
+                    <span class="step-number">4</span>
+                    <span class="step-label">Complete</span>
+                </div>
+            </div>
+
+            <div class="install-body">
+                <h2>System Requirements</h2>
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th>Check</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                        // PHP version
+                        $phpOk = version_compare(PHP_VERSION, '8.1.0', '>=');
+                        ?>
+                        <tr class="req-row <?= $phpOk ? 'pass' : 'fail' ?>">
+                            <td>PHP <?= PHP_VERSION ?></td>
+                            <td><?= $phpOk ? '✓' : '✗ (requires 8.1+)' ?></td>
+                        </tr>
+                        <?php
+                        // Extensions
+                        $exts = ['openssl', 'json', 'mbstring'];
+                        foreach ($exts as $ext):
+                            $has = extension_loaded($ext);
+                        ?>
+                        <tr class="req-row <?= $has ? 'pass' : 'fail' ?>">
+                            <td><?= e($ext) ?> extension</td>
+                            <td><?= $has ? '✓' : '✗' ?></td>
+                        </tr>
+                        <?php endforeach; ?>
+                        <tr class="req-row <?= is_writable(__DIR__ . '/../../storage') ? 'pass' : 'fail' ?>">
+                            <td>Writable storage/</td>
+                            <td><?= is_writable(__DIR__ . '/../../storage') ? '✓' : '✗' ?></td>
+                        </tr>
+                        <tr class="req-row <?= is_writable(__DIR__ . '/../../public/uploads') ? 'pass' : 'fail' ?>">
+                            <td>Writable public/uploads/</td>
+                            <td><?= is_writable(__DIR__ . '/../../public/uploads') ? '✓' : '✗' ?></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <?php if ($phpOk): ?>
+                    <p class="install-info">
+                        <?= e($lang['install_ready'] ?? 'Everything looks good! Click below to continue.') ?>
+                    </p>
+
+                    <form method="POST" action="/setup/database">
+                        <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token'] ?? '') ?>">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <?= e($lang['install_continue'] ?? 'Continue') ?> →
+                        </button>
+                    </form>
+                <?php else: ?>
+                    <div class="alert alert-danger">
+                        <?= e($lang['install_error'] ?? 'Please install PHP 8.1+ and the required extensions before continuing.') ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <div class="install-footer">
+            <p>Powered by <a href="https://github.com/your-org/agora-forum" target="_blank">Agora Forum</a></p>
+        </div>
+    </div>
+
+</body>
+</html>

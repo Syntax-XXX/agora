@@ -1,6 +1,10 @@
 /**
- * forum_design.css — Modern forum design system
- * GBDB Forum v1.0
+ * agora_design.css — Agora Forum v1.0
+ * 
+ * Design system: CSS custom properties (design tokens), dark mode,
+ * responsive breakpoints, card-based UI, form styling, badges, typography.
+ * Per spec section 6: core theme lives in public/assets/css/ — Modern forum design system
+ * Agora Forum v1.0
  * 
  * Features: CSS custom properties, flex/grid layout, responsive breakpoints,
  * dark/light mode, card-based UI, form styling, badges, typography.

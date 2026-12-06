@@ -394,7 +394,7 @@ switch ($command) {
             // Find flavor package
             $flavorPackage = null;
             foreach ($index['flavors'] as $pkg) {
-                if ($pkg['id'] === 'agora/flavor-' . $flavor || $pkg['id'] === 'agora/' . $flavor) {
+                if ($pkg['id'] === 'moothold/flavor-' . $flavor || $pkg['id'] === 'moothold/' . $flavor) {
                     $flavorPackage = $pkg;
                     break;
                 }
@@ -405,7 +405,7 @@ switch ($command) {
             }
             
             // Download and install flavor
-            $tempDir = $projectRoot . '/storage/tmp/agora_flavor_' . bin2hex(random_bytes(8));
+            $tempDir = $projectRoot . '/storage/tmp/moothold_flavor_' . bin2hex(random_bytes(8));
             mkdir($tempDir, 0755, true);
             $zipPath = $tempDir . '/' . basename($flavorPackage['download_url']);
             
@@ -459,7 +459,7 @@ switch ($command) {
             
             // Install dependencies
             foreach ($dependencies as $depId => $constraint) {
-                if (strpos($depId, 'agora/') === 0 && $depId !== 'agora') {
+                if (strpos($depId, 'moothold/') === 0 && $depId !== 'moothold') {
                     e("Installing dependency: $depId");
                     $result = installFromRegistry($depId, $baseRegistryUrl, $registryKey, $projectRoot);
                     if (!$result['ok']) {
@@ -472,14 +472,14 @@ switch ($command) {
             
             // Enable flavor and dependencies
             require_once $projectRoot . '/app/Extension/ExtensionManager.php';
-            $manager = new \Agora\Extension\ExtensionManager($projectRoot);
+            $manager = new \Moothold\Extension\ExtensionManager($projectRoot);
             
             // Enable flavor
             $manager->enableExtension($flavorManifest['id']);
             
             // Enable dependencies
             foreach ($dependencies as $depId => $constraint) {
-                if (strpos($depId, 'agora/') === 0 && $depId !== 'agora') {
+                if (strpos($depId, 'moothold/') === 0 && $depId !== 'moothold') {
                     $manager->enableExtension($depId);
                 }
             }
@@ -543,7 +543,7 @@ switch ($command) {
         require_once $projectRoot . '/app/Extension/ExtensionManager.php';
         require_once $projectRoot . '/app/Extension/MigrationRunner.php';
 
-        $manager = new \Agora\Extension\ExtensionManager($projectRoot);
+        $manager = new \Moothold\Extension\ExtensionManager($projectRoot);
 
         switch ($extSub) {
             case 'list':
@@ -801,8 +801,8 @@ switch ($command) {
     case 'worker':
         require_once $projectRoot . '/app/Core/JobQueue.php';
         require_once $projectRoot . '/app/Core/Worker.php';
-        $queue = new \Agora\Core\JobQueue($projectRoot);
-        $worker = new \Agora\Core\Worker($queue);
+        $queue = new \Moothold\Core\JobQueue($projectRoot);
+        $worker = new \Moothold\Core\Worker($queue);
         $workerSub = $argv[2] ?? '';
         if ($workerSub === 'run') {
             $workerId = $argv[3] ?? 'worker-' . getmypid();
@@ -838,7 +838,7 @@ switch ($command) {
 
     case 'job':
         require_once $projectRoot . '/app/Core/JobQueue.php';
-        $queue = new \Agora\Core\JobQueue($projectRoot);
+        $queue = new \Moothold\Core\JobQueue($projectRoot);
         $jobSub = $argv[2] ?? '';
         if ($jobSub === 'add') {
             $type = $argv[3] ?? '';

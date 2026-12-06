@@ -22,6 +22,9 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
     <?php if (!empty($__c["favicon"] ?? "")): ?><link rel="icon" href="/media/<?= e($__c["favicon"]) ?>"><?php endif; ?>
     <script src="/assets/js/forum_interactions.js" defer></script>
     <meta name="color-scheme" content="light dark">
+    <?php if (!empty($__c['appearance']['tagline'] ?? '')): ?><meta name="description" content="<?= e($__c['appearance']['tagline']) ?>"><?php endif; ?>
+    <?php require_once __DIR__ . '/../Core/Appearance.php'; ?>
+    <style id="agora-appearance"><?= \Agora\Core\Appearance::css($__c) ?></style>
     <!-- View slot: head -->
     <?= $viewSlots['head'] ?? '' ?>
 </head>

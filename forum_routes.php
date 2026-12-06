@@ -945,6 +945,34 @@ Router::any('/admin/categories', function () {
     include __DIR__ . '/app/Views/admin_categories.page.php';
 });
 
+// GET|POST /admin/appearance - theme customizer (A1): accent colours, radius, density, tagline, footer, custom CSS
+Router::any('/admin/appearance', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+    require_once __DIR__ . '/app/Core/Appearance.php';
+    $lang = agora_lang(); $viewSlots = []; $success = ''; $error = '';
+    $configFile = __DIR__ . '/storage/app.config.json';
+    $config = file_exists($configFile) ? (json_decode(file_get_contents($configFile), true) ?: []) : [];
+    $cur = array_merge(\Agora\Core\Appearance::defaults(), (array)($config['appearance'] ?? []));
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = 'Invalid CSRF token.';
+        } elseif (!empty($_POST['reset'])) {
+            unset($config['appearance']); $cur = \Agora\Core\Appearance::defaults();
+            file_put_contents($configFile, json_encode($config, JSON_PRETTY_PRINT), LOCK_EX);
+            $success = 'Appearance reset to the defaults.';
+        } else {
+            [$new, $errs] = \Agora\Core\Appearance::sanitize($_POST, $cur);
+            if ($errs) { $error = implode(' ', $errs); $cur = array_merge($cur, array_intersect_key($_POST, $cur)); }
+            else {
+                $config['appearance'] = $new; $cur = $new;
+                file_put_contents($configFile, json_encode($config, JSON_PRETTY_PRINT), LOCK_EX);
+                $success = 'Appearance published.';
+            }
+        }
+    }
+    include __DIR__ . '/app/Views/admin_appearance.page.php';
+});
+
 // GET|POST /admin/legal - edit imprint / privacy / rules
 Router::any('/admin/legal', function () {
     \Agora\Core\Auth\AuthManager::require_admin();

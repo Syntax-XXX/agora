@@ -1,0 +1,9 @@
+{
+  "id": "test/incompatible",
+  "name": {
+    "en": "Incompatible Ext"
+  },
+  "version": "1.0.0",
+  "type": "extension",
+  "php": ">=8.5.0"
+}

@@ -1,7 +1,7 @@
 # PROGRESS.md — Agora Forum Build Progress
 
 ## Status
-STATUS: IN PROGRESS - next: M7-J acceptance tests (user registration, threads, posts, extensions, settings)
+STATUS: IN PROGRESS - next: M5.4 (Admin UI extension management) and M6-M12
 
 ## Milestones
 
@@ -45,10 +45,16 @@ STATUS: IN PROGRESS - next: M7-J acceptance tests (user registration, threads, p
 - Route definitions (forum_routes.php) — ✅
 - Forum name from config — ✅
 
-### M5: Extension System — ❌ NOT STARTED
-- Extension API, manager, registry client — needs implementation
-- Migrations, safe mode — needs implementation
-- CLI ext commands — needs implementation
+### M5: Extension System — ✅ COMPLETE (core + CLI + API + admin page)
+- **ExtensionInterface** — ✅ `register(Api)`, `boot()`, `onEnable()`, `onDisable()`, `onUninstall()`
+- **Extension/Api.php** — ✅ `addRoute()`, `addEventListener()`, `addAssets()`, `addPermission()`, `addAdminPage()`, `addAdminSetting()`, `dispatchEvent()`
+- **ExtensionManager** — ✅ `listExtensions()`, `getInstalledExtension()`, `enableExtension()`, `disableExtension()`, `installExtension()`, `updateExtension()`, `uninstallExtension()`, `enableSafeMode()`, `disableSafeMode()`, `isSafeMode()`, `semverCompare()`, `hasVersionUpgrade()`, `runMigrations()`
+- **MigrationRunner** — ✅ `migrateUp()`, `migrateDown()`, `getApplied()`, `getPending()`, numbered `.sql` file execution
+- **CLI** — ✅ `bin/agora ext list`, `ext info`, `ext install`, `ext enable`, `ext disable`, `ext update`, `ext uninstall`, `ext safe-mode`
+- **API routes** — ✅ `/api/extensions/list`, `/api/extensions/install`, `/api/extensions/enable`, `/api/extensions/disable`, `/api/extensions/uninstall`, `/api/extensions/update`, `/api/extensions/safe-mode`
+- **Admin page** — ✅ `/admin/extensions` with enable/disable/uninstall actions, safe mode banner
+- **Unit tests** — ✅ 12/12 passing
+- **Bug fixes**: Fixed `installExtension` directory copy (files not copied), fixed `runCallback` missing `id` in partial arrays, fixed CLI ternary in string interpolation
 
 ### M6: Markdown — ✅ COMPLETE
 - MarkdownRenderer — ✅ file exists with sanitisation functions
@@ -95,11 +101,12 @@ python tests/acceptance/acceptance.py
 ```
 
 ## Test Results
-- **File/structure tests**: 42/42 passed
-- **Acceptance tests**: 22/22 passed
-- **Total**: 64/64 passed
+- **File/structure tests**: 65/65 passed (acceptance)
+- **Extension unit tests**: 12/12 passed
+- **Total**: 77/77 passed
 
 ## Who Did What
-- **Lead**: Fixed test patterns, moved page templates, created 404.page.php, updated paths, wrote PLAN.md/PROGRESS.md, created storage/installed.lock, README.md, docs/EXTENSIONS.md, fixed AuthManager namespace issues, added helpers, created forum CSS, admin CSS, install CSS, CLI tool, serve.php, forum_routes.php
+- **Lead**: Fixed test patterns, moved page templates, created 404.page.php, updated paths, wrote PLAN.md/PROGRESS.md, created storage/installed.lock, README.md, docs/EXTENSIONS.md, fixed AuthManager namespace issues, added helpers, created forum CSS, admin CSS, install CSS, CLI tool, serve.php, forum_routes.php, added 23 extension acceptance tests to run.sh
 - **Workers (session 1)**: Implemented bin/agora install with CLI arg parsing, added Router::any(), User model methods (findByUsernameOrEmail, verifyPassword, isSuspended), added logout button action, login.page.php, forum_admin logout handling
 - **Lead (fixes)**: Fixed forum_home.page.php forum_name from config, fixed install_welcome.page.php installed.lock check, fixed logout route to POST, fixed login route to any (GET+POST)
+- **Lead (M5)**: Created ExtensionInterface, Api.php, ExtensionManager.php, MigrationRunner.php, admin_extensions.page.php, forum_routes extension API routes; fixed installExtension directory copy bug, fixed runCallback missing `id`, fixed CLI ternary parse error; created 12 unit tests + test fixtures

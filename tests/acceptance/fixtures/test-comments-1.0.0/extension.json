@@ -1,0 +1,16 @@
+{
+  "id": "test/comments",
+  "name": {
+    "en": "Test Comments"
+  },
+  "description": {
+    "en": "Test extension for comments"
+  },
+  "version": "1.0.0",
+  "type": "extension",
+  "bootstrap": "src/Extension.php",
+  "settings": {},
+  "permissions": [
+    "use_comments"
+  ]
+}

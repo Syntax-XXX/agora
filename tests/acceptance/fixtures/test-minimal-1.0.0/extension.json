@@ -1,0 +1,8 @@
+{
+  "id": "test/minimal",
+  "name": {
+    "en": "Minimal Extension"
+  },
+  "version": "1.0.0",
+  "type": "extension"
+}

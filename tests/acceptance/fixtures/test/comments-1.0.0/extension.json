@@ -1,0 +1,12 @@
+{
+  "id": "test/comments",
+  "name": {
+    "en": "Test Comments"
+  },
+  "description": {
+    "en": "Test extension for test/comments"
+  },
+  "version": "1.0.0",
+  "type": "extension",
+  "bootstrap": "src/Extension.php"
+}

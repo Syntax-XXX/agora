@@ -1,0 +1,12 @@
+{
+  "id": "test/reactions",
+  "name": {
+    "en": "Test Reactions"
+  },
+  "description": {
+    "en": "Test extension for reactions"
+  },
+  "version": "1.0.0",
+  "type": "extension",
+  "bootstrap": "src/Extension.php"
+}

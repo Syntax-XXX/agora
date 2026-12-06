@@ -171,6 +171,39 @@ else
 fi
 
 # ============================================================
+# M5: Extension System — Core classes
+# ============================================================
+echo ""
+echo "--- M5: Extension System ---"
+check_file "app/Extension/ExtensionInterface.php"
+check_file "app/Extension/Api.php"
+check_file "app/Extension/ExtensionManager.php"
+check_file "app/Extension/MigrationRunner.php"
+check_php_function "app/Extension/ExtensionInterface.php" "register"
+check_php_function "app/Extension/ExtensionInterface.php" "boot"
+check_php_function "app/Extension/ExtensionManager.php" "listExtensions"
+check_php_function "app/Extension/ExtensionManager.php" "enableExtension"
+check_php_function "app/Extension/ExtensionManager.php" "disableExtension"
+check_php_function "app/Extension/ExtensionManager.php" "uninstallExtension"
+check_php_function "app/Extension/ExtensionManager.php" "installExtension"
+check_php_function "app/Extension/ExtensionManager.php" "updateExtension"
+check_php_function "app/Extension/ExtensionManager.php" "isSafeMode"
+check_php_function "app/Extension/ExtensionManager.php" "enableSafeMode"
+check_php_function "app/Extension/MigrationRunner.php" "migrateUp"
+check_php_function "app/Extension/MigrationRunner.php" "migrateDown"
+check_file "app/Views/admin_extensions.page.php"
+check_file "forum_routes.php"
+check_grep "forum_routes.php" "/api/extensions" "Extension API routes"
+check_grep "forum_routes.php" "/admin/extensions" "Extensions admin page route"
+
+# CLI extension commands
+check_grep "bin/agora" "ext.*list" "CLI ext list command"
+check_grep "bin/agora" "ext.*install" "CLI ext install command"
+
+# Unit tests
+check_file "tests/unit/test_extension_manager.php"
+
+# ============================================================
 # M6: Admin — Admin module
 # ============================================================
 echo ""

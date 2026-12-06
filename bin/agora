@@ -222,6 +222,154 @@ switch ($command) {
         }
         break;
 
+    case 'ext':
+    case 'extension':
+        $extSub = $argv[2] ?? '';
+        // Load ExtensionManager
+        require_once $projectRoot . '/app/Extension/ExtensionInterface.php';
+        require_once $projectRoot . '/app/Extension/Api.php';
+        require_once $projectRoot . '/app/Extension/ExtensionManager.php';
+        require_once $projectRoot . '/app/Extension/MigrationRunner.php';
+
+        $manager = new \Agora\Extension\ExtensionManager($projectRoot);
+
+        switch ($extSub) {
+            case 'list':
+                $extensions = $manager->listExtensions();
+                if (empty($extensions)) {
+                    e("No extensions installed.");
+                } else {
+                    e("Installed extensions (" . count($extensions) . "):");
+                    e("");
+                    foreach ($extensions as $ext) {
+                        $status = $ext['enabled'] ? 'enabled' : ($ext['safe_mode_disabled'] ? 'disabled (safe mode)' : 'disabled');
+                        e("  {$ext['id']} v{$ext['version']} [$status]");
+                    }
+                }
+                break;
+
+            case 'install':
+                $zipPath = $argv[3] ?? '';
+                if (empty($zipPath)) {
+                    warn("Usage: php bin/agora ext install <path-to-zip|dir>");
+                    exit(1);
+                }
+                if (!file_exists($zipPath)) {
+                    warn("File/directory not found: $zipPath");
+                    exit(1);
+                }
+                $result = $manager->installExtension($zipPath);
+                if ($result['ok']) {
+                    e("✓ {$result['message']}");
+                } else {
+                    warn("Installation failed: {$result['message']}");
+                    exit(1);
+                }
+                break;
+
+            case 'enable':
+                $id = $argv[3] ?? '';
+                if (empty($id)) {
+                    warn("Usage: php bin/agora ext enable <extension-id>");
+                    exit(1);
+                }
+                $result = $manager->enableExtension($id);
+                if ($result['ok']) {
+                    e("✓ {$result['message']}");
+                } else {
+                    warn("{$result['message']}");
+                    exit(1);
+                }
+                break;
+
+            case 'disable':
+                $id = $argv[3] ?? '';
+                if (empty($id)) {
+                    warn("Usage: php bin/agora ext disable <extension-id>");
+                    exit(1);
+                }
+                $result = $manager->disableExtension($id);
+                if ($result['ok']) {
+                    e("✓ {$result['message']}");
+                } else {
+                    warn("{$result['message']}");
+                    exit(1);
+                }
+                break;
+
+            case 'update':
+                $id = $argv[3] ?? '';
+                $newPath = $argv[4] ?? '';
+                if (empty($id) || empty($newPath)) {
+                    warn("Usage: php bin/agora ext update <extension-id> <path-to-new-version>");
+                    exit(1);
+                }
+                $result = $manager->updateExtension($id, $newPath);
+                if ($result['ok']) {
+                    e("✓ {$result['message']}");
+                } else {
+                    warn("Update failed: {$result['message']}");
+                    exit(1);
+                }
+                break;
+
+            case 'uninstall':
+                $id = $argv[3] ?? '';
+                if (empty($id)) {
+                    warn("Usage: php bin/agora ext uninstall <extension-id>");
+                    exit(1);
+                }
+                $result = $manager->uninstallExtension($id);
+                if ($result['ok']) {
+                    e("✓ {$result['message']}");
+                } else {
+                    warn("{$result['message']}");
+                    exit(1);
+                }
+                break;
+
+            case 'safe-mode':
+                $action = $argv[3] ?? 'status';
+                if ($action === 'on') {
+                    $result = $manager->enableSafeMode();
+                    e($result['ok'] ? "✓ {$result['message']}" : "Error: {$result['message']}");
+                } elseif ($action === 'off') {
+                    $result = $manager->disableSafeMode();
+                    e($result['ok'] ? "✓ {$result['message']}" : "Error: {$result['message']}");
+                } else {
+                    $inSafeMode = $manager->isSafeMode();
+                    e("Safe mode: " . ($inSafeMode ? 'ON' : 'OFF'));
+                }
+                break;
+
+            case 'info':
+                $id = $argv[3] ?? '';
+                if (empty($id)) {
+                    warn("Usage: php bin/agora ext info <extension-id>");
+                    exit(1);
+                }
+                $ext = $manager->getInstalledExtension($id);
+                if (!$ext) {
+                    warn("Extension '$id' not found.");
+                    exit(1);
+                }
+                e("Extension: {$ext['id']}");
+                e("  Name:    {$ext['name']}");
+                e("  Version: {$ext['version']}");
+                $statusText = $ext['enabled'] ? 'enabled' : 'disabled';
+                e("  Status:  $statusText");
+                if ($ext['safe_mode_disabled']) {
+                    e("  Note:    Disabled due to safe mode");
+                }
+                e("  Path:    {$ext['path']}");
+                break;
+
+            default:
+                warn("Usage: php bin/agora ext <list|install|enable|disable|update|uninstall|safe-mode|info>");
+                exit(1);
+        }
+        break;
+
     case 'help':
     default:
         e('Agora CLI v1.0.0');
@@ -235,6 +383,16 @@ switch ($command) {
         e('  config set <k> <v> Set a configuration value');
         e('  db check         Test database connection');
         e('  install          Install the forum (create admin user, config)');
+        e('');
+        e('Extension commands:');
+        e('  ext list                    List installed extensions');
+        e('  ext install <path>          Install from zip or directory');
+        e('  ext enable <id>             Enable an extension');
+        e('  ext disable <id>            Disable an extension');
+        e('  ext update <id> <path>      Update an extension');
+        e('  ext uninstall <id>          Uninstall an extension');
+        e('  ext safe-mode <on|off|>     Manage safe mode');
+        e('  ext info <id>               Show extension details');
         e('');
         e('Run the installer to set up the forum:');
         e('  php bin/agora install');

@@ -10,8 +10,9 @@ require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 $lang = require __DIR__ . '/../../app/Lang/en.php';
 
 // If already logged in, redirect to home
-if (isset($_SESSION['user_id'])) {
-    header('Location: /');
+if (\Agora\Core\Auth\AuthManager::is_authenticated()) {
+    $redirect = $_SESSION['agora_redirect_after_login'] ?? '/';
+    header('Location: ' . $redirect);
     exit;
 }
 

@@ -34,11 +34,73 @@ if ($theme === 'system') {
     $theme = 'light'; // fallback
 }
 
-// Get latest threads (simplified — real impl queries GBDB)
+// Get latest threads from GBDB
+require_once __DIR__ . '/../../app/Core/Database.php';
+$db = \Agora\Core\Database::getInstance();
+$rawThreads = $db->getThreads();
+
+// Build display-ready thread data
 $threads = [];
+foreach ($rawThreads as $t) {
+    $author = '';
+    $userId = $t['user_id'] ?? null;
+    if ($userId) {
+        $user = \Agora\Core\Auth\User::findUserById((int)$userId);
+        if ($user) $author = $user->username;
+    }
+    if (!$author) {
+        $author = $t['author_name'] ?? ($t['author'] ?? 'Unknown');
+    }
+
+    $categoryName = '';
+    $categoryId = $t['category_id'] ?? null;
+    if ($categoryId) {
+        $cats = $db->select('categories', [], ['id' => $categoryId]);
+        if (!empty($cats)) {
+            $categoryName = $cats[0]['name'] ?? '';
+        }
+    }
+    if (!$categoryName) {
+        $categoryName = $t['category_name'] ?? ($t['category'] ?? '');
+    }
+
+    $createdAt = $t['created_at'] ?? date('Y-m-d H:i:s');
+    $timeDiff = strtotime($createdAt);
+    if ($timeDiff) {
+        $diff = time() - $timeDiff;
+        if ($diff < 60) $relative = 'Just now';
+        elseif ($diff < 3600) $relative = floor($diff / 60) . 'm ago';
+        elseif ($diff < 86400) $relative = floor($diff / 3600) . 'h ago';
+        else $relative = floor($diff / 86400) . 'd ago';
+    } else {
+        $relative = 'Just now';
+    }
+
+    $threads[] = [
+        'id' => $t['id'] ?? 0,
+        'title' => $t['title'] ?? '',
+        'author' => $author,
+        'category' => $categoryName,
+        'category_color' => $t['category_color'] ?? '',
+        'relative_time' => $relative,
+        'created_at' => $createdAt,
+        'reply_count' => $t['reply_count'] ?? 0,
+        'views' => $t['views'] ?? 0,
+        'pinned' => (bool)($t['is_sticky'] ?? $t['pinned'] ?? false),
+        'locked' => (bool)($t['is_locked'] ?? false),
+    ];
+}
 $unreadCount = 0;
 $totalPages = 1;
 $currentPage = 1;
+
+// Load categories
+$categories = [];
+try {
+    $categories = $db->select('categories');
+} catch (\Exception $e) {
+    $categories = [];
+}
 
 ?>
 <!DOCTYPE html>
@@ -91,6 +153,8 @@ $currentPage = 1;
 
                 <!-- View slot: nav.user -->
                 <?php if (AuthManager::is_authenticated()): ?>
+                    <?php $currentUser = AuthManager::get_current_user(); ?>
+                    <span class="current-user"><?= e($currentUser->username ?? '') ?></span>
                     <div class="user-menu">
                         <div class="notification-bell" id="notificationBell">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -99,7 +163,7 @@ $currentPage = 1;
                             <?php endif; ?>
                         </div>
                         <a href="/profile" class="avatar-btn">
-                            <div class="avatar" style="background: var(--primary);"><?= strtoupper(mb_substr(AuthManager::get_current_user()->username ?? 'U', 0, 1)) ?></div>
+                            <div class="avatar" style="background: var(--primary);"><?= strtoupper(mb_substr($currentUser->username ?? 'U', 0, 1)) ?></div>
                         </a>
                         <div class="dropdown-menu">
                             <a href="/profile"><?= e($lang['nav_profile'] ?? 'Profile') ?></a>
@@ -108,8 +172,8 @@ $currentPage = 1;
                                 <a href="/admin"><?= e($lang['nav_admin'] ?? 'Admin') ?></a>
                             <?php endif; ?>
                             <form method="POST" action="/logout">
-                                <input type="hidden" name="csrf_token" value="token-placeholder">
-                                <button type="submit" class="dropdown-item logout"><?= e($lang['nav_logout'] ?? 'Logout') ?></button>
+                                <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
+                                <button type="submit" class="dropdown-item logout">Logout</button>
                             </form>
                         </div>
                     </div>
@@ -137,7 +201,7 @@ $currentPage = 1;
                             <h2><?= e($lang['forum_welcome'] ?? 'Welcome') ?></h2>
                             <p><?= e($lang['forum_description'] ?? 'No threads yet. Be the first to start a discussion!') ?></p>
                             <?php if (AuthManager::is_authenticated()): ?>
-                                <a href="/new-thread" class="btn btn-primary"><?= e($lang['forum_start_thread'] ?? 'Start Thread') ?></a>
+                                <a href="/new" class="btn btn-primary"><?= e($lang['forum_start_thread'] ?? 'Start Thread') ?></a>
                             <?php endif; ?>
                         </div>
                     <?php else: ?>
@@ -165,7 +229,7 @@ $currentPage = 1;
                                         <?php endif; ?>
                                     </div>
                                     <h3 class="thread-title">
-                                        <a href="/thread/<?= e($thread['id'] ?? '') ?>">
+                                        <a href="/t/<?= e($thread['id'] ?? '') ?>">
                                             <?php if ($thread['pinned'] ?? false): ?><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L12 12 22 2"/></svg><?php endif; ?>
                                             <?= e($thread['title'] ?? '') ?>
                                         </a>
@@ -208,6 +272,29 @@ $currentPage = 1;
 
             <!-- Sidebar -->
             <aside class="sidebar">
+                <!-- Categories section -->
+                <div class="sidebar-card">
+                    <h3>Categories</h3>
+                    <?php if (!empty($categories)): ?>
+                    <ul class="category-list">
+                        <?php foreach ($categories as $cat): ?>
+                            <li>
+                                <?php $color = isset($cat['color']) ? $cat['color'] : ''; ?>
+                                <?php if (!empty($color)): ?>
+                                    <span class="badge" style="background: <?= e($color) ?>; color: var(--bg-secondary);"><?= e($cat['name'] ?? '') ?></span>
+                                <?php else: ?>
+                                    <span><?= e($cat['name'] ?? '') ?></span>
+                                <?php endif; ?>
+                                <?php if (!empty($cat['description'])): ?>
+                                    <small><?= e($cat['description']) ?></small>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <?php else: ?>
+                    <p class="text-muted">No categories yet.</p>
+                    <?php endif; ?>
+                </div>
                 <!-- View slot: sidebar -->
                 <div class="sidebar-card">
                     <h3><?= e($lang['nav_latest'] ?? 'Latest') ?></h3>

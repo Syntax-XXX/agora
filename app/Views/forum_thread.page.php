@@ -167,7 +167,7 @@ $theme = $_COOKIE['agora_theme'] ?? 'light';
             <?php if (AuthManager::is_authenticated() && !($thread['locked'] ?? false)): ?>
                 <div class="reply-form-wrapper">
                     <h3><?= e($lang['thread_reply'] ?? 'Reply') ?></h3>
-                    <form id="replyForm" method="POST" action="/thread/<?= e($thread['id'] ?? '') ?>/reply">
+                    <form id="replyForm" method="POST" action="/t/<?= e($thread['id'] ?? '') ?>/reply">
                         <div class="markdown-toolbar">
                             <button type="button" class="md-btn" data-md="bold" title="Bold"><strong>B</strong></button>
                             <button type="button" class="md-btn" data-md="italic" title="Italic"><em>I</em></button>

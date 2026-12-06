@@ -27,7 +27,7 @@ Router::get('/threads', function () {
 });
 
 // Individual thread page
-Router::get('/thread/{id}', function ($params) {
+Router::get('/t/{id}', function ($params) {
     $langFile = __DIR__ . '/app/Lang/en.php';
     $lang = file_exists($langFile) ? require $langFile : [];
     $threadId = $params['id'] ?? '0';
@@ -277,4 +277,532 @@ Router::get('/admin/extensions', function () {
     $inSafeMode = $manager->isSafeMode();
 
     include __DIR__ . '/app/Views/admin_extensions.page.php';
+});
+
+// ─── Public Pages ─────────────────────────────────────────────────────
+
+// GET /register - Registration form
+Router::any('/register', function () {
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+    $error = '';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = 'Invalid CSRF token. Please try again.';
+        } else {
+            $username = trim($_POST['username'] ?? '');
+            $email = trim($_POST['email'] ?? '');
+            $password = $_POST['password'] ?? '';
+            $password2 = $_POST['password_confirm'] ?? '';
+
+            if (!$username || !$email || !$password) {
+                $error = 'All fields are required.';
+            } elseif ($password !== $password2) {
+                $error = 'Passwords do not match.';
+            } elseif (strlen($username) < 3 || strlen($username) > 32) {
+                $error = 'Username must be 3-32 characters.';
+            } elseif (!ctype_alnum($username)) {
+                $error = 'Username must be alphanumeric.';
+            } elseif (strlen($password) < 6) {
+                $error = 'Password must be at least 6 characters.';
+            } else {
+                // Check if username or email already exists
+                $existing = \Agora\Core\Auth\User::find($username);
+                if ($existing) {
+                    $error = 'Username already taken.';
+                } elseif (\Agora\Core\Auth\User::findByEmail($email)) {
+                    $error = 'Email already registered.';
+                } else {
+                    // Get registration mode
+                    $configFile = __DIR__ . '/storage/app.config.json';
+                    $config = [];
+                    if (file_exists($configFile)) {
+                        $config = json_decode(file_get_contents($configFile), true) ?: [];
+                    }
+                    $regMode = $config['registration_mode'] ?? 'public';
+
+                    if ($regMode === 'closed') {
+                        $error = 'Registration is currently closed.';
+                    } elseif ($regMode === 'invite' && empty($_POST['invite_code'])) {
+                        $error = 'An invite code is required.';
+                    } else {
+                        // Create user
+                        $storageDir = __DIR__ . '/storage/data/';
+                        $usersFile = $storageDir . 'users.json';
+                        $users = file_exists($usersFile) ? json_decode(file_get_contents($usersFile), true) ?? [] : [];
+
+                        $maxId = 0;
+                        foreach ($users as $u) {
+                            if (isset($u['id']) && $u['id'] > $maxId) $maxId = $u['id'];
+                        }
+
+                        $newUser = [
+                            'id' => $maxId + 1,
+                            'username' => $username,
+                            'email' => $email,
+                            'password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
+                            'role' => 'member',
+                            'status' => 'active',
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'is_suspended' => false,
+                        ];
+                        $users[] = $newUser;
+                        file_put_contents($usersFile, json_encode($users, JSON_PRETTY_PRINT));
+
+                        header('Location: /login?registered=1');
+                        exit;
+                    }
+                }
+            }
+        }
+    }
+
+    include __DIR__ . '/app/Views/register.page.php';
+});
+
+// GET /new - New thread form (requires login); guests get redirect
+Router::any('/new', function () {
+    if (!\Agora\Core\Auth\AuthManager::is_authenticated()) {
+        header('Location: /login');
+        exit;
+    }
+
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+    $error = '';
+    $success = false;
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = 'Invalid CSRF token.';
+        } else {
+            $title = trim($_POST['title'] ?? '');
+            $content = trim($_POST['content'] ?? '');
+            $categoryId = $_POST['category_id'] ?? '';
+
+            if (!$title || !$content) {
+                $error = 'Title and content are required.';
+            } else {
+                $currentUserId = \Agora\Core\Auth\AuthManager::get_current_user_id();
+                $db = \Agora\Core\Database::getInstance();
+
+                $thread = $db->insert('threads', [
+                    'user_id' => $currentUserId,
+                    'title' => $title,
+                    'content' => $content,
+                    'category_id' => $categoryId ?: null,
+                    'is_sticky' => false,
+                    'is_locked' => false,
+                    'views' => 0,
+                    'reply_count' => 0,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+
+                $threadId = $thread['id'];
+
+                // Create the first post (the thread starter)
+                $db->insert('posts', [
+                    'thread_id' => $threadId,
+                    'user_id' => $currentUserId,
+                    'content' => $content,
+                    'is_op' => true,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+
+                // Update user post count
+                $user = \Agora\Core\Auth\User::findUserById($currentUserId);
+                if ($user) {
+                    $user->incrementPosts();
+                    $user->save();
+                }
+
+                $success = true;
+                header('Location: /t/' . $threadId);
+                exit;
+            }
+        }
+    }
+
+    // Load categories for the dropdown
+    $categories = [];
+    try {
+        $categories = $db->select('categories');
+    } catch (\Exception $e) {
+        $categories = [];
+    }
+
+    include __DIR__ . '/app/Views/new_thread.page.php';
+});
+
+// GET /latest - Latest threads
+Router::get('/latest', function () {
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    $db = \Agora\Core\Database::getInstance();
+    $rawThreads = $db->getThreads();
+
+    $threads = [];
+    foreach ($rawThreads as $t) {
+        $author = $t['author_name'] ?? ($t['author'] ?? 'Unknown');
+        $userId = $t['user_id'] ?? null;
+        if ($userId) {
+            $user = \Agora\Core\Auth\User::findUserById((int)$userId);
+            if ($user) $author = $user->username;
+        }
+        $categoryName = '';
+        $categoryId = $t['category_id'] ?? null;
+        if ($categoryId) {
+            $cats = $db->select('categories', [], ['id' => $categoryId]);
+            if (!empty($cats)) $categoryName = $cats[0]['name'] ?? '';
+        }
+        if (!$categoryName) $categoryName = $t['category_name'] ?? '';
+
+        $threads[] = [
+            'id' => $t['id'] ?? 0,
+            'title' => $t['title'] ?? '',
+            'author' => $author,
+            'category' => $categoryName,
+            'category_color' => $t['category_color'] ?? '',
+            'relative_time' => 'Just now',
+            'created_at' => $t['created_at'] ?? date('Y-m-d H:i:s'),
+            'reply_count' => $t['reply_count'] ?? 0,
+            'views' => $t['views'] ?? 0,
+            'pinned' => (bool)($t['is_sticky'] ?? false),
+            'locked' => (bool)($t['is_locked'] ?? false),
+        ];
+    }
+
+    include __DIR__ . '/app/Views/latest.page.php';
+});
+
+// GET /unread - Unread threads
+Router::get('/unread', function () {
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    $db = \Agora\Core\Database::getInstance();
+    $rawThreads = $db->getThreads();
+
+    $threads = [];
+    foreach ($rawThreads as $t) {
+        $author = $t['author_name'] ?? ($t['author'] ?? 'Unknown');
+        $userId = $t['user_id'] ?? null;
+        if ($userId) {
+            $user = \Agora\Core\Auth\User::findUserById((int)$userId);
+            if ($user) $author = $user->username;
+        }
+        $categoryName = '';
+        $categoryId = $t['category_id'] ?? null;
+        if ($categoryId) {
+            $cats = $db->select('categories', [], ['id' => $categoryId]);
+            if (!empty($cats)) $categoryName = $cats[0]['name'] ?? '';
+        }
+        if (!$categoryName) $categoryName = $t['category_name'] ?? '';
+
+        $threads[] = [
+            'id' => $t['id'] ?? 0,
+            'title' => $t['title'] ?? '',
+            'author' => $author,
+            'category' => $categoryName,
+            'category_color' => $t['category_color'] ?? '',
+            'relative_time' => 'Just now',
+            'created_at' => $t['created_at'] ?? date('Y-m-d H:i:s'),
+            'reply_count' => $t['reply_count'] ?? 0,
+            'views' => $t['views'] ?? 0,
+            'pinned' => (bool)($t['is_sticky'] ?? false),
+            'locked' => (bool)($t['is_locked'] ?? false),
+        ];
+    }
+
+    include __DIR__ . '/app/Views/unread.page.php';
+});
+
+// GET /u/{name} - User profile
+Router::get('/u/{name}', function ($params) {
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    $username = $params['name'] ?? '';
+    $user = \Agora\Core\Auth\User::find($username);
+
+    if (!$user) {
+        http_response_code(404);
+        echo '<!DOCTYPE html><html><head><title>User Not Found</title></head>';
+        echo '<body><h1>User not found: ' . e($username) . '</h1>';
+        echo '<a href="/">← Back to forum</a></body></html>';
+        exit;
+    }
+
+    // Get user's threads
+    $db = \Agora\Core\Database::getInstance();
+    $threads = [];
+    try {
+        $rawThreads = $db->getThreads();
+        foreach ($rawThreads as $t) {
+            $userId = $t['user_id'] ?? null;
+            if ($userId == $user->id) {
+                $threads[] = $t;
+            }
+        }
+    } catch (\Exception $e) {
+        $threads = [];
+    }
+
+    include __DIR__ . '/app/Views/user_profile.page.php';
+});
+
+// GET /settings - User settings page
+Router::any('/settings', function () {
+    if (!\Agora\Core\Auth\AuthManager::is_authenticated()) {
+        header('Location: /login');
+        exit;
+    }
+
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+    $success = '';
+    $error = '';
+
+    $currentUserId = \Agora\Core\Auth\AuthManager::get_current_user_id();
+    $user = \Agora\Core\Auth\User::findUserById($currentUserId);
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = 'Invalid CSRF token.';
+        } else {
+            $newPassword = $_POST['new_password'] ?? '';
+            $bio = trim($_POST['bio'] ?? '');
+            $avatar = trim($_POST['avatar_url'] ?? '');
+
+            if ($user) {
+                if ($newPassword) {
+                    $user->password_hash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+                }
+                $user->bio = $bio;
+                $user->avatar_url = $avatar;
+                $user->save();
+                $success = 'Settings saved successfully.';
+            }
+        }
+    }
+
+    include __DIR__ . '/app/Views/user_settings.page.php';
+});
+
+// GET /search - Search
+Router::get('/search', function () {
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    $q = trim($_GET['q'] ?? '');
+    $threads = [];
+
+    if ($q) {
+        $db = \Agora\Core\Database::getInstance();
+        $allThreads = $db->getThreads();
+        $qLower = mb_strtolower($q);
+
+        foreach ($allThreads as $t) {
+            $title = mb_strtolower($t['title'] ?? '');
+            $content = mb_strtolower($t['content'] ?? '');
+            if (strpos($title, $qLower) !== false || strpos($content, $qLower) !== false) {
+                $threads[] = $t;
+            }
+        }
+    }
+
+    include __DIR__ . '/app/Views/search.page.php';
+});
+
+// GET /notifications - Notifications page
+Router::get('/notifications', function () {
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    include __DIR__ . '/app/Views/notifications.page.php';
+});
+
+// ─── Legal Pages ──────────────────────────────────────────────────────
+
+// GET /legal/imprint
+Router::get('/legal/imprint', function () {
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+    include __DIR__ . '/app/Views/legal_imprint.page.php';
+});
+
+// GET /legal/privacy
+Router::get('/legal/privacy', function () {
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+    include __DIR__ . '/app/Views/legal_privacy.page.php';
+});
+
+// GET /legal/rules
+Router::get('/legal/rules', function () {
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+    include __DIR__ . '/app/Views/legal_rules.page.php';
+});
+
+// ─── Admin Pages ──────────────────────────────────────────────────────
+
+// GET /admin/categories - Admin categories page
+Router::any('/admin/categories', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+    $success = '';
+
+    $db = \Agora\Core\Database::getInstance();
+    $categories = [];
+    try {
+        $categories = $db->select('categories');
+    } catch (\Exception $e) {
+        $categories = [];
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = 'Invalid CSRF token.';
+        } else {
+            $name = trim($_POST['name'] ?? '');
+            $description = trim($_POST['description'] ?? '');
+            $color = trim($_POST['color'] ?? '#4361ee');
+
+            if ($name) {
+                try {
+                    $db->insert('categories', [
+                        'name' => $name,
+                        'description' => $description,
+                        'color' => $color,
+                    ]);
+                    $success = 'Category created successfully.';
+                    // Reload categories
+                    $categories = $db->select('categories');
+                } catch (\Exception $e) {
+                    $error = 'Failed to create category: ' . $e->getMessage();
+                }
+            }
+        }
+    }
+
+    include __DIR__ . '/app/Views/admin_categories.page.php';
+});
+
+// GET /admin/users - Admin users page
+Router::get('/admin/users', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    $users = \Agora\Core\Auth\User::all();
+
+    include __DIR__ . '/app/Views/admin_users.page.php';
+});
+
+// GET /admin/settings - Admin settings page
+Router::any('/admin/settings', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+    $success = '';
+
+    // Load current config
+    $configFile = __DIR__ . '/storage/app.config.json';
+    $config = [];
+    if (file_exists($configFile)) {
+        $config = json_decode(file_get_contents($configFile), true) ?: [];
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = 'Invalid CSRF token.';
+        } else {
+            // Save settings
+            $config['forum_name'] = trim($_POST['forum_name'] ?? $config['forum_name'] ?? '');
+            $config['site_name'] = trim($_POST['site_name'] ?? $config['site_name'] ?? '');
+            $config['registration_mode'] = $_POST['registration_mode'] ?? $config['registration_mode'] ?? 'public';
+            $config['maintenance_mode'] = isset($_POST['maintenance_mode']) ? true : false;
+            $config['max_threads_per_page'] = (int)($_POST['max_threads_per_page'] ?? 20);
+            $json = json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+            file_put_contents($configFile, $json . "\n");
+            $success = 'Settings saved successfully.';
+        }
+    }
+
+    include __DIR__ . '/app/Views/admin_settings.page.php';
+});
+
+// GET /admin/threads - Admin threads management
+Router::get('/admin/threads', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    $db = \Agora\Core\Database::getInstance();
+    $threads = [];
+    try {
+        $threads = $db->getThreads();
+    } catch (\Exception $e) {
+        $threads = [];
+    }
+
+    include __DIR__ . '/app/Views/admin_threads.page.php';
+});
+
+// GET /admin/logs - Admin logs page
+Router::get('/admin/logs', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    include __DIR__ . '/app/Views/admin_logs.page.php';
+});
+
+// GET /admin/backups - Admin backups page
+Router::get('/admin/backups', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    include __DIR__ . '/app/Views/admin_backups.page.php';
+});
+
+// ─── API ──────────────────────────────────────────────────────────────
+
+// GET /api/notifications/count
+Router::get('/api/notifications/count', function () {
+    header('Content-Type: application/json');
+    if (!\Agora\Core\Auth\AuthManager::is_authenticated()) {
+        echo json_encode(['count' => 0]);
+        exit;
+    }
+    // Simple stub - no notification table yet
+    echo json_encode(['count' => 0]);
 });

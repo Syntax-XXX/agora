@@ -207,3 +207,10 @@ Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-
        avatar + name + badge + time in one row above the post text.
     d. The "#" under each author is a permalink without a label: show the post number ("#1") with aria-label.
     e. Admin role badge is red (looks like an error); use the accent/neutral badge colour.
+48. **Security (19:15, M14 A3 user actions):** the action route itself is fine (require_admin, CSRF, no action on
+    admins or yourself, CSV formula guard). But a ban/suspension only blocks the *password login*
+    (AuthManager::attempt). A banned user who is already logged in - session or remember-me cookie - keeps full
+    access, and a login through auth-oidc does not check the status at all. Fix: get_current_user() must return null
+    (and drop the session + remember token) when the user is suspended/banned; auth-oidc must refuse suspended/banned
+    accounts; suspending must also invalidate the user's remember tokens. Add tests: ban while logged in -> next
+    request is logged out; banned user via OIDC -> refused.

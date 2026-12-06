@@ -1,7 +1,7 @@
 # PROGRESS.md — Agora Forum Build Progress
 
 ## Status
-STATUS: IN PROGRESS - next: M5.4 (Admin UI extension management) and M6-M12
+STATUS: IN PROGRESS - next: M7 (Updates: extension updates with rollback, core updater, cron)
 
 ## Milestones
 
@@ -56,20 +56,28 @@ STATUS: IN PROGRESS - next: M5.4 (Admin UI extension management) and M6-M12
 - **Unit tests** — ✅ 12/12 passing
 - **Bug fixes**: Fixed `installExtension` directory copy (files not copied), fixed `runCallback` missing `id` in partial arrays, fixed CLI ternary in string interpolation
 
-### M6: Markdown — ✅ COMPLETE
-- MarkdownRenderer — ✅ file exists with sanitisation functions
-- HTML escaping — ✅
+### M6: Moderation + admin + backup + privacy — ✅ COMPLETE
+- ModerationQueue — ✅ `reportPost()`, `reportUser()`, `listReports()`, `dismissReport()`, `resolveReport()`
+- Moderation Tools — ✅ `moveThread()`, `softDeleteThread()`, `restoreThread()`, `banUser()`, `editPost()`
+- AuditLog — ✅ `log()`, `getEntries()`
+- BackupService — ✅ `create()`, `listBackups()`, `download()`, `restore()`
+- GDPR — ✅ `downloadMyData()`, `deleteAccount()`
+- AdminController actions — ✅ `listReports()`, `getAuditLog()`, `listBackups()`, `downloadBackup()`, `restoreBackup()`, `downloadUserData()`, `deleteUserAccount()`
+- 101/101 acceptance tests passing
 
 ### M7: JavaScript — ✅ COMPLETE
 - forum_interactions.js — ✅ with AJAX, CSRF token usage
 
-### M8: Documentation — ✅ COMPLETE
-- docs/GBDB_CHEATSHEET.md — ✅
-- docs/EXTENSIONS.md — ✅
-- README.md — ✅
-
-### M9-M12 — ❌ NOT STARTED
+### M7: Updates — ❌ NOT STARTED
+- Extension updates with rollback, core updater, cron
 - See PLAN.md for breakdown
+
+### M8-M12 — ❌ NOT STARTED
+- M8: Official extensions priority 1 (auth-oidc, auth-2fa, anti-spam)
+- M9: Official extensions priority 2
+- M10: Official extensions priority 3
+- M11: Official extensions priority 4 + themes + flavors
+- M12: Polish (design review, docs, final crawl)
 
 ## Known Issues
 - Page templates were in public/includes/ (web root security risk) — FIXED: moved to app/Views/

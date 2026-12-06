@@ -1,6 +1,5 @@
 #!/bin/bash
 # tests/run.sh — Agora Forum test runner (spec v2)
-set -e
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PASS=0
@@ -209,6 +208,78 @@ check_file "tests/unit/test_extension_manager.php"
 echo ""
 echo "--- M6: Admin ---"
 check_file "app/Controllers/AdminController.php"
+check_php_function "app/Controllers/AdminController.php" "requireAdmin"
+check_php_function "app/Controllers/AdminController.php" "getSettings"
+check_php_function "app/Controllers/AdminController.php" "updateSettings"
+
+# ============================================================
+# M6: Moderation Queue
+# ============================================================
+echo ""
+echo "--- M6: Moderation Queue ---"
+check_file "app/Core/Moderation/ModerationQueue.php"
+check_php_function "app/Core/Moderation/ModerationQueue.php" "reportPost"
+check_php_function "app/Core/Moderation/ModerationQueue.php" "reportUser"
+check_php_function "app/Core/Moderation/ModerationQueue.php" "listReports"
+check_php_function "app/Core/Moderation/ModerationQueue.php" "dismissReport"
+check_php_function "app/Core/Moderation/ModerationQueue.php" "resolveReport"
+
+# ============================================================
+# M6: Moderation tools (AdminController)
+# ============================================================
+echo ""
+echo "--- M6: Moderation Tools ---"
+check_php_function "app/Controllers/AdminController.php" "pinThread"
+check_php_function "app/Controllers/AdminController.php" "lockThread"
+check_php_function "app/Controllers/AdminController.php" "moveThread"
+check_php_function "app/Controllers/AdminController.php" "softDeleteThread"
+check_php_function "app/Controllers/AdminController.php" "restoreThread"
+check_php_function "app/Controllers/AdminController.php" "suspendUser"
+check_php_function "app/Controllers/AdminController.php" "banUser"
+check_php_function "app/Controllers/AdminController.php" "editPost"
+
+# ============================================================
+# M6: Audit Log
+# ============================================================
+echo ""
+echo "--- M6: Audit Log ---"
+check_file "app/Core/Moderation/AuditLog.php"
+check_php_function "app/Core/Moderation/AuditLog.php" "log"
+check_php_function "app/Core/Moderation/AuditLog.php" "getEntries"
+
+# ============================================================
+# M6: Backup + Restore
+# ============================================================
+echo ""
+echo "--- M6: Backup + Restore ---"
+check_file "app/Services/BackupService.php"
+check_php_function "app/Services/BackupService.php" "create"
+check_php_function "app/Services/BackupService.php" "listBackups"
+check_php_function "app/Services/BackupService.php" "download"
+check_php_function "app/Services/BackupService.php" "restore"
+
+# ============================================================
+# M6: GDPR Privacy
+# ============================================================
+echo ""
+echo "--- M6: Privacy (GDPR) ---"
+check_file "app/Core/Privacy/GDPR.php"
+check_php_function "app/Core/Privacy/GDPR.php" "downloadMyData"
+check_php_function "app/Core/Privacy/GDPR.php" "deleteAccount"
+
+# ============================================================
+# M6: Admin Controller additional actions
+# ============================================================
+echo ""
+echo "--- M6: Admin Actions ---"
+check_php_function "app/Controllers/AdminController.php" "listReports"
+check_php_function "app/Controllers/AdminController.php" "getAuditLog"
+check_php_function "app/Controllers/AdminController.php" "createBackup"
+check_php_function "app/Controllers/AdminController.php" "listBackups"
+check_php_function "app/Controllers/AdminController.php" "downloadBackup"
+check_php_function "app/Controllers/AdminController.php" "restoreBackup"
+check_php_function "app/Controllers/AdminController.php" "downloadUserData"
+check_php_function "app/Controllers/AdminController.php" "deleteUserAccount"
 
 # ============================================================
 # M7: JS — Forum interactions

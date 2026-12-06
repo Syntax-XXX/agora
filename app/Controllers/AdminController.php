@@ -355,4 +355,130 @@ class AdminController {
 
         return ['ok' => true, 'message' => "Backup created: $backupFile"];
     }
+
+    // ─── Moderation Tools ──────────────────────────────────────────────
+
+    public static function moveThread(int $threadId, int $newCategoryId): array {
+        self::requireAdmin();
+        $db = Database::getInstance();
+        $thread = $db->query('SELECT * FROM threads WHERE id = ?', [$threadId])[0] ?? null;
+        if (!$thread) return ['ok' => false, 'message' => 'Thread not found.'];
+        $db->update('threads', ['category_id' => $newCategoryId], ['id' => $threadId]);
+        return ['ok' => true, 'message' => 'Thread moved.'];
+    }
+
+    public static function softDeleteThread(int $threadId): array {
+        self::requireAdmin();
+        $db = Database::getInstance();
+        $db->update('threads', ['is_deleted' => 1], ['id' => $threadId]);
+        $db->update('posts', ['is_deleted' => 1], ['thread_id' => $threadId]);
+        return ['ok' => true, 'message' => 'Thread soft deleted.'];
+    }
+
+    public static function restoreThread(int $threadId): array {
+        self::requireAdmin();
+        $db = Database::getInstance();
+        $db->update('threads', ['is_deleted' => 0], ['id' => $threadId]);
+        $db->update('posts', ['is_deleted' => 0], ['thread_id' => $threadId]);
+        return ['ok' => true, 'message' => 'Thread restored.'];
+    }
+
+    public static function banUser(int $userId): array {
+        self::requireAdmin();
+        $user = User::findUserById($userId);
+        if (!$user) return ['ok' => false, 'message' => 'User not found.'];
+        if ($user->role === 'admin') return ['ok' => false, 'message' => 'Cannot ban an admin.'];
+        $user->status = 'banned';
+        $user->save();
+        return ['ok' => true, 'message' => 'User banned.'];
+    }
+
+    public static function editPost(int $postId, string $body): array {
+        self::requireAdmin();
+        $db = Database::getInstance();
+        $post = $db->query('SELECT * FROM posts WHERE id = ?', [$postId])[0] ?? null;
+        if (!$post) return ['ok' => false, 'message' => 'Post not found.'];
+        $db->update('posts', ['body' => $body], ['id' => $postId]);
+        return ['ok' => true, 'message' => 'Post edited.'];
+    }
+
+    // ─── Moderation Queue ──────────────────────────────────────────────
+
+    public static function listReports(?string $status = null): array {
+        self::requireAdmin();
+        $db = Database::getInstance();
+        $sql = 'SELECT * FROM moderation_reports';
+        if ($status !== null) {
+            $sql .= ' WHERE status = ' . $db->quote($status);
+        }
+        $sql .= ' ORDER BY created_at DESC';
+        return $db->query($sql);
+    }
+
+    // ─── Audit Log ─────────────────────────────────────────────────────
+
+    public static function getAuditLog(int $limit = 100): array {
+        self::requireAdmin();
+        $db = Database::getInstance();
+        return $db->query('SELECT * FROM audit_log ORDER BY created_at DESC LIMIT ' . (int)$limit);
+    }
+
+    // ─── Backup Management ─────────────────────────────────────────────
+
+    public static function listBackups(): array {
+        self::requireAdmin();
+        $backups = glob(__DIR__ . '/../../storage/backups/*.zip');
+        $result = [];
+        foreach ($backups as $file) {
+            $result[] = [
+                'name' => basename($file),
+                'size' => filesize($file),
+                'date' => date('Y-m-d H:i:s', filemtime($file)),
+            ];
+        }
+        usort($result, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+        return $result;
+    }
+
+    public static function downloadBackup(string $filename): array {
+        self::requireAdmin();
+        $path = __DIR__ . '/../../storage/backups/' . $filename;
+        if (!file_exists($path)) return ['ok' => false, 'message' => 'Backup not found.'];
+        return ['ok' => true, 'data' => base64_encode(file_get_contents($path)), 'mime' => 'application/zip'];
+    }
+
+    public static function restoreBackup(string $filename): array {
+        self::requireAdmin();
+        $path = __DIR__ . '/../../storage/backups/' . $filename;
+        if (!file_exists($path)) return ['ok' => false, 'message' => 'Backup not found.'];
+        $zip = new \ZipArchive();
+        if ($zip->open($path) !== true) return ['ok' => false, 'message' => 'Cannot open backup.'];
+        $base = __DIR__ . '/../../storage/';
+        $zip->extractTo($base . 'data/');
+        $zip->extractTo($base . 'config/');
+        $zip->close();
+        return ['ok' => true, 'message' => 'Restored successfully.'];
+    }
+
+    // ─── GDPR ──────────────────────────────────────────────────────────
+
+    public static function downloadUserData(int $userId): array {
+        self::requireAdmin();
+        $db = Database::getInstance();
+        $user = $db->query('SELECT * FROM users WHERE id = ?', [$userId])[0] ?? null;
+        if (!$user) return ['ok' => false, 'message' => 'User not found.'];
+        $posts = $db->query('SELECT id, thread_id, body, created_at, updated_at FROM posts WHERE user_id = ?', [$userId]);
+        $threads = $db->query('SELECT id, title, body, category_id, created_at, updated_at FROM threads WHERE user_id = ?', [$userId]);
+        $data = json_encode(['user' => $user, 'posts' => $posts, 'threads' => $threads], JSON_PRETTY_PRINT);
+        return ['ok' => true, 'json' => $data];
+    }
+
+    public static function deleteUserAccount(int $userId): array {
+        self::requireAdmin();
+        $db = Database::getInstance();
+        $db->deleteWhere('posts', ['user_id' => $userId]);
+        $db->deleteWhere('threads', ['user_id' => $userId]);
+        $db->deleteWhere('users', ['id' => $userId]);
+        return ['ok' => true, 'message' => 'Account deleted.'];
+    }
 }

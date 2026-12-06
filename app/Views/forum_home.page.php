@@ -85,7 +85,7 @@ foreach ($rawThreads as $t) {
         'pinned' => (bool)($t['is_sticky'] ?? $t['pinned'] ?? false),
         'locked' => (bool)($t['is_locked'] ?? false),
         'content' => $t['content'] ?? '',
-        'excerpt' => $t['content'] ?? '',
+        'excerpt' => trim(preg_replace('/\s+/', ' ', preg_replace('/[`*_#>\[\]]|^\s*[-+]\s+/m', '', (string)($t['content'] ?? '')))),
     ];
 }
 $unreadCount = 0; // TODO: implement unread tracking
@@ -113,14 +113,23 @@ $config['stats_users'] = $statsUsers;
         <!-- Thread list - dense rows -->
         <section class="thread-list" aria-label="<?= e($lang['nav_threads'] ?? 'Threads') ?>">
           <?php if (empty($threads)): ?>
-            <div class="empty-state" style="padding:var(--space-8) var(--space-4);text-align:center;">
-              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" style="margin:0 auto var(--space-4)">
+            <div class="empty-state" style="text-align:center;">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-faint)" stroke-width="1.5" style="margin:0 auto var(--space-4)" aria-hidden="true">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
               </svg>
-              <h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);color:var(--text);margin-bottom:var(--space-2)"><?= e($lang['forum_welcome'] ?? 'Welcome') ?></h2>
-              <p style="font-size:var(--text-sm);color:var(--text-muted);margin-bottom:var(--space-4)"><?= e($lang['forum_description'] ?? 'No threads yet. Be the first to start a discussion!') ?></p>
-              <?php if (AuthManager::is_authenticated()): ?>
-                <a href="/new" class="btn btn-primary"><?= e($lang['forum_start_thread'] ?? 'Start Thread') ?></a>
+              <?php $homeUser = AuthManager::is_authenticated() ? AuthManager::get_current_user() : null; $homeIsAdmin = $homeUser && (($homeUser->role ?? '') === 'admin' || !empty($homeUser->is_admin)); ?>
+              <?php if ($homeIsAdmin && empty($categories)): ?>
+                <h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);margin:0 0 var(--space-2)">Lege zuerst eine Kategorie an.</h2>
+                <p style="font-size:var(--text-sm);color:var(--text-muted);margin:0 0 var(--space-4)">Kategorien ordnen die Diskussionen deines Forums.</p>
+                <a href="/admin/categories" class="btn btn-primary">Kategorie anlegen</a>
+              <?php elseif ($homeUser): ?>
+                <h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);margin:0 0 var(--space-2)">Noch keine Threads.</h2>
+                <p style="font-size:var(--text-sm);color:var(--text-muted);margin:0 0 var(--space-4)">Starte die erste Diskussion.</p>
+                <a href="/new" class="btn btn-primary">Neuer Thread</a>
+              <?php else: ?>
+                <h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);margin:0 0 var(--space-2)">Noch keine Threads.</h2>
+                <p style="font-size:var(--text-sm);color:var(--text-muted);margin:0 0 var(--space-4)">Melde dich an, um die erste Diskussion zu starten.</p>
+                <a href="/login" class="btn btn-primary">Anmelden</a>
               <?php endif; ?>
             </div>
           <?php else: ?>

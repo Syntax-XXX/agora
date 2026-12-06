@@ -104,7 +104,7 @@ function flash($key, $default = null) {
  * @return string
  */
 function csrf_token() {
-    $key = 'csrf_token';
+    $key = 'agora_csrf_token';
     $token = session($key);
     if (!$token) {
         $token = bin2hex(random_bytes(32));
@@ -135,7 +135,7 @@ function csrf_meta() {
  */
 function validate_csrf($token) {
     if (!$token) return false;
-    $expected = session('csrf_token');
+    $expected = session('agora_csrf_token');
     if (!$expected) return false;
     return hash_equals($expected, $token);
 }

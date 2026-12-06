@@ -40,9 +40,24 @@ function abort(int $code, string $message = ''): never
             502 => 'Bad Gateway', 503 => 'Service Unavailable',
         ];
         $title = $codeNames[$code] ?? 'Error';
-        echo "<!DOCTYPE html><html><head><title>{$code} - {$title}</title></head>";
-        echo "<body style='font-family:sans-serif;padding:40px'><h1>{$code} - {$title}</h1>";
-        echo "<p>" . htmlspecialchars($message) . "</p></body></html>";
+        $view = dirname(__DIR__) . '/Views/error.page.php';
+        $rendered = false;
+        if (is_file($view)) {
+            try {
+                $errCode = $code; $errTitle = $title; $errMessage = $message;
+                ob_start();
+                include $view;
+                echo ob_get_clean();
+                $rendered = true;
+            } catch (\Throwable $t) {
+                ob_end_clean();
+            }
+        }
+        if (!$rendered) {
+            echo "<!DOCTYPE html><html><head><title>{$code} - {$title}</title></head>";
+            echo "<body style='font-family:sans-serif;padding:40px'><h1>{$code} - {$title}</h1>";
+            echo "<p>" . htmlspecialchars($message) . "</p></body></html>";
+        }
     }
     exit(1);
 }

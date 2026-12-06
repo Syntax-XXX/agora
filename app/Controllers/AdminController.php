@@ -28,8 +28,7 @@ class AdminController {
      */
     public static function requireAdmin(): void {
         if (!AuthManager::isAdmin()) {
-            http_response_code(403);
-            die('Access denied. Admin privileges required.');
+            abort(403, 'Access denied. Admin privileges required.');
         }
     }
 

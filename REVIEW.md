@@ -163,9 +163,9 @@ Pages, branch gh-pages) and the documentation site (`mkdocs.yml`, `docs/handbook
 ## Supervisor visual review 17:50 (M13 after the Sonnet rounds; screenshots desktop/mobile x light/dark)
 Progress: the fonts now load (Plex + Fraunces), home has list + right sidebar, Lucide icons, bottom tab bar on
 mobile, no external requests. Still wrong:
-40. **/login is broken**: a giant black rounded shape fills the page (an SVG/icon without width/height, or a
+40. **FIXED (supervisor-verified 18:50, login page looks good).** Was: **/login is broken**: a giant black rounded shape fills the page (an SVG/icon without width/height, or a
     `border-radius` element with no size limit). The form is below the fold. Same check for /register.
-41. **Dark mode does not exist**: with `prefers-color-scheme: dark` every page is still light. DESIGN.md section 3
+41. **FIXED (supervisor-verified 18:50, dark home/login look right).** Was: **Dark mode does not exist**: with `prefers-color-scheme: dark` every page is still light. DESIGN.md section 3
     defines the dark tokens; add them (media query + `[data-theme=dark]`) and a toggle in the user menu.
 42. **/admin is still unstyled** (REVIEW 29): sidebar links run together as a paragraph, the page title is pushed
     below the viewport, Logout is a browser-default button. Use the admin layout from DESIGN.md section 4.
@@ -185,3 +185,7 @@ Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-
     forum), light + dark logo and favicon (spec 10.1 A1). Dashboard: empty space; add the onboarding checklist
     (spec 10.1 A11: name set, category created, legal pages filled, first thread) and recent activity.
     /login (REVIEW 40) is still the giant black shape.
+46. (18:50) /login polish: hide the "OR / No external providers configured" block when no SSO provider exists (a
+    visitor must never see an admin message). The left column promises "Real-time discussions" - the forum has no
+    live updates, so do not claim it; take the feature list from what is installed or drop it. Guests should not see
+    "New thread" in the header (or it must lead to /login?next=/new with a short explanation).

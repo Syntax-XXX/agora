@@ -61,7 +61,7 @@ function downloadFile(string $url, string $target): bool
     $context = stream_context_create([
         'http' => [
             'timeout' => 60,
-            'user_agent' => 'Agora/1.0',
+            'user_agent' => 'Moothold/1.0',
             'ignore_errors' => false,
         ],
     ]);

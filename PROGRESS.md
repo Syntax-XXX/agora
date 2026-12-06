@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: M14 admin in the browser (A1 customizer, A3 users/groups, A4-A9; A2 category edit/delete and A10 legal editor done), then M15-M18
+STATUS: IN PROGRESS - next: M14 admin in the browser (A1 customizer, A3 groups/invites/profile edit, A4-A9; A2, A10 and A3 suspend/ban/delete/CSV done), then M15-M18
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

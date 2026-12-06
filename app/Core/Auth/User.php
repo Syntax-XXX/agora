@@ -250,7 +250,7 @@ class User {
      * @return bool
      */
     public function isSuspended(): bool {
-        return $this->status === 'suspended';
+        return in_array($this->status, ['suspended', 'banned'], true);
     }
 
     /**

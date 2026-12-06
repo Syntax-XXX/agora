@@ -1030,6 +1030,39 @@ Router::get('/admin/users', function () {
     include __DIR__ . '/app/Views/admin_users.page.php';
 });
 
+// POST /admin/users/action/{id} - suspend / unsuspend / ban / unban / role / delete
+Router::post('/admin/users/action/{id}', function ($params) {
+    \Agora\Core\Auth\AuthManager::require_admin();
+    if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) { http_response_code(403); echo 'Invalid CSRF token.'; exit; }
+    $id = (int)($params['id'] ?? 0);
+    $action = (string)($_POST['action'] ?? '');
+    $u = \Agora\Core\Auth\User::findUserById($id);
+    $me = \Agora\Core\Auth\AuthManager::get_current_user();
+    $msg = 'error=1';
+    if ($u && $u->role !== 'admin' && (!$me || (int)$me->id !== $id)) {
+        if (in_array($action, ['suspend', 'ban'], true)) { $u->status = $action === 'ban' ? 'banned' : 'suspended'; $u->save(); $msg = 'ok=' . $action; }
+        elseif (in_array($action, ['unsuspend', 'unban'], true)) { $u->status = 'active'; $u->save(); $msg = 'ok=' . $action; }
+        elseif ($action === 'role' && in_array($_POST['role'] ?? '', ['member', 'moderator'], true)) { $u->role = $_POST['role']; $u->save(); $msg = 'ok=role'; }
+        elseif ($action === 'delete') { $u->delete(); $msg = 'ok=delete'; }
+    }
+    header('Location: /admin/users?' . $msg);
+    exit;
+});
+
+// GET /admin/users.csv - CSV export
+Router::get('/admin/users.csv', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="users.csv"');
+    $out = fopen('php://output', 'w');
+    fputcsv($out, ['id', 'username', 'email', 'role', 'status', 'created_at']);
+    foreach (\Agora\Core\Auth\User::all() as $u) {
+        $cell = fn($v) => preg_match('/^[=+\-@]/', (string)$v) ? "'" . $v : $v;
+        fputcsv($out, [$u->id, $cell($u->username), $cell($u->email), $u->role, $u->status, $u->created_at]);
+    }
+    exit;
+});
+
 // GET /media/{file} - serve uploaded branding images (whitelisted names only)
 Router::get('/media/{file}', function ($params) {
     $fn = basename((string)($params['file'] ?? ''));

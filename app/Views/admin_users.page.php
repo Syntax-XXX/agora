@@ -16,10 +16,8 @@ $lang = require __DIR__ . '/../../app/Lang/en.php';
                            value="<?= e($search ?? '') ?>"
                            oninput="filterUsers(this.value)">
                 </div>
-                <button class="btn btn-primary" onclick="showAddUserForm()">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                    Add User
-                </button>
+                <a class="btn btn-outline" href="/admin/users.csv">Export CSV</a>
+                
             </div>
 
             <!-- User Table -->
@@ -29,12 +27,12 @@ $lang = require __DIR__ . '/../../app/Lang/en.php';
                         <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 6h7l1-3H9l1 3z"/>
                     </svg>
                     <h3>No users yet</h3>
-                    <p>Be the first to register, or add a user above.</p>
-                    <button class="btn btn-primary" onclick="showAddUserForm()">Add First User</button>
+                    <p>Members appear here after they register.</p>
+                    
                 </div>
             <?php else: ?>
                 <div class="admin-table-wrapper">
-                    <table class="admin-table">
+                    <table class="admin-table" id="userTable">
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -69,7 +67,7 @@ $lang = require __DIR__ . '/../../app/Lang/en.php';
                                     </span>
                                 </td>
                                 <td>
-                                    <?php $ust = !empty($u->is_suspended) ? 'banned' : 'active'; ?>
+                                    <?php $ust = $u->status === 'banned' ? 'banned' : ($u->status === 'suspended' ? 'suspended' : 'active'); ?>
                                     <span class="status-badge <?= $ust === 'active' ? 'success' : ($ust === 'banned' ? 'danger' : 'warning') ?>">
                                         <?= ucfirst(e($ust)) ?>
                                     </span>
@@ -80,26 +78,18 @@ $lang = require __DIR__ . '/../../app/Lang/en.php';
                                 </td>
                                 <td class="actions-cell">
                                     <div class="actions-btn-group">
-                                        <button class="btn btn-icon" onclick="editUser(<?= e($u->id) ?>)" title="Edit user"
-                                                aria-label="Edit user<?= e($u->id) ?>">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2 2 0 0 1 2 2.5v13.5a2 2 0 0 1-2 2.5h-13a2 2 0 0 1-2-2.5v-13.5a2 2 0 0 1 2-2.5h7z"/></svg>
-                                        </button>
-                                        <button class="btn btn-icon" onclick="toggleUserStatus(<?= e($u->id) ?>, '<?= e($u->status) ?>')" title="Ban/unban user"
-                                                aria-label="Ban/unban user<?= e($u->id) ?>">
-                                            <?php if ($u->status === 'banned'): ?>
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><line x1="1" y1="1" x2="23" y2="23"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
-                                            <?php else: ?>
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/><path d="M14 2v4l6 6"/></svg>
-                                            <?php endif; ?>
-                                        </button>
-                                        <button class="btn btn-icon danger" onclick="confirmDelete(<?= e($u->id) ?>)" title="Delete user"
-                                                aria-label="Delete user<?= e($u->id) ?>">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 6h7l1-3H9l1 3z"/></svg>
-                                        </button>
-                                        <form action="/admin/users/delete/<?= e($u->id) ?>" method="POST" id="delete-user-<?= e($u->id) ?>" style="display:none;">
+                                        <?php if ($u->role !== 'admin'): ?>
+                                        <form action="/admin/users/action/<?= e($u->id) ?>" method="POST" style="display:inline">
                                             <?= csrf_field() ?>
-                                            <input type="hidden" name="confirm" value="1">
+                                            <?php if ($u->status === 'active'): ?>
+                                                <button class="btn btn-outline" name="action" value="suspend" type="submit">Suspend</button>
+                                                <button class="btn btn-outline danger" name="action" value="ban" type="submit" onclick="return confirm('Ban this user?')">Ban</button>
+                                            <?php else: ?>
+                                                <button class="btn btn-outline" name="action" value="unsuspend" type="submit">Reactivate</button>
+                                            <?php endif; ?>
+                                            <button class="btn btn-outline danger" name="action" value="delete" type="submit" onclick="return confirm('Delete this user permanently?')">Delete</button>
                                         </form>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                             </tr>
@@ -113,51 +103,6 @@ $lang = require __DIR__ . '/../../app/Lang/en.php';
                     <?= $pagination ?? '' ?>
                 </div>
             <?php endif; ?>
-
-            <!-- Add User Form -->
-            <div id="addUserForm" class="admin-form-overlay" style="display:none;">
-                <div class="admin-form-container">
-                    <h3>Add New User</h3>
-                    <form action="/admin/users/create" method="POST">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="create">
-                        <div class="form-group">
-                            <label>Username</label>
-                            <input type="text" name="username" required
-                                   class="form-input"
-                                   placeholder="Enter username">
-                        </div>
-                        <div class="form-group">
-                            <label>Email</label>
-                            <input type="email" name="email"
-                                   class="form-input"
-                                   placeholder="Enter email">
-                        </div>
-                        <div class="form-group">
-                            <label>Role</label>
-                            <select name="role" class="form-select">
-                                <option value="user">User</option>
-                                <option value="mod">Moderator</option>
-                                <option value="admin">Admin</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Status</label>
-                            <select name="status" class="form-select">
-                                <option value="active">Active</option>
-                                <option value="pending">Pending</option>
-                                <option value="banned">Banned</option>
-                            </select>
-                        </div>
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">Create User</button>
-                            <button type="button" class="btn btn-outline" onclick="hideAddUserForm()" aria-label="Cancel">
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
 
             <script>
                 // Search filter

@@ -10,10 +10,27 @@ require_once __DIR__ . '/../../app/Core/helpers.php';
 
 $lang = require __DIR__ . '/../../app/Lang/en.php';
 
+// Handle POST requests on the welcome page
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+        http_response_code(419);
+        echo '<!DOCTYPE html><html><head><title>419 CSRF</title></head>';
+        echo '<body><h1>419 CSRF Token Expired</h1><p>Please go back.</p></body></html>';
+        exit;
+    }
+    // Valid token: set setup token and redirect to admin step
+    $token = bin2hex(random_bytes(32));
+    $configDir = __DIR__ . '/../../storage/config/';
+    mkdir($configDir, 0755, true);
+    file_put_contents($configDir . 'setup_token.txt', $token);
+    header('Location: /install/admin');
+    exit;
+}
+
 // Check if already installed
-$installed = file_exists(__DIR__ . '/../../storage/config/installed');
-if ($installed) {
-    header('Location: /');
+if (file_exists(__DIR__ . '/../../storage/installed.lock')) {
+    http_response_code(404);
+    echo '<!DOCTYPE html><html><head><title>404 Not Found</title></head><body><h1>404</h1><p>Forum is already installed.</p></body></html>';
     exit;
 }
 

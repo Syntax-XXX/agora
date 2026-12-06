@@ -123,8 +123,21 @@ class User {
     }
 
     /**
+     * Find a user by username or email.
+     * @param string $identifier
+     * @return User|null
+     */
+    public static function findByUsernameOrEmail(string $identifier): ?User {
+        // Try as username first (same as find())
+        $user = self::find($identifier);
+        if ($user !== null) return $user;
+        // Try as email
+        return self::findByEmail($identifier);
+    }
+
+    /**
      * Get all users.
-     * @return User[]
+     * @return array
      */
     public static function all(): array {
         $storageDir = __DIR__ . '/../../../storage/data/';
@@ -230,6 +243,14 @@ class User {
     }
 
     /**
+     * Check if user is suspended.
+     * @return bool
+     */
+    public function isSuspended(): bool {
+        return $this->status === 'suspended';
+    }
+
+    /**
      * Check if user has verified their email.
      * @return bool
      */
@@ -243,6 +264,15 @@ class User {
      */
     public function has2FA(): bool {
         return $this->two_fa_secret !== null && $this->two_fa_secret !== '';
+    }
+
+    /**
+     * Verify a plain-text password against the stored hash.
+     * @param string $password
+     * @return bool
+     */
+    public function verifyPassword(string $password): bool {
+        return password_verify($password, $this->password_hash);
     }
 
     /**

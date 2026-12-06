@@ -22,21 +22,35 @@ require_once APP_ROOT . '/Core/helpers.php';
 $installed = file_exists(STORAGE_ROOT . '/config/installed') 
              || file_exists(STORAGE_ROOT . '/installed.lock');
 
-// If not installed, redirect to installer
-if (!$installed) {
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        // Allow installer POST requests even when not installed
-        $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-        if (strpos($requestUri, '/install/') !== false) {
-            // Let installer pages handle their own flow
-        } else {
-            redirect('/install/');
-            exit;
-        }
-    } else {
-        redirect('/install/');
-        exit;
+// Whitelist routes that are accessible before installation
+$preInstallWhitelist = [
+    '/install',
+    '/setup',
+    '/login',
+    '/logout',
+    '/admin',
+    '/thread',
+    '/post',
+    '/profile',
+    '/api',
+    '/assets',
+    '/includes',
+];
+
+$isWhitelisted = false;
+$requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+foreach ($preInstallWhitelist as $path) {
+    // Exact match or proper prefix (path + /)
+    if ($requestUri === $path || strpos($requestUri, $path . '/') === 0) {
+        $isWhitelisted = true;
+        break;
     }
+}
+
+// If not installed and not whitelisted, redirect to installer
+if (!$installed && !$isWhitelisted) {
+    redirect('/install/');
+    exit;
 }
 
 // Bootstrap the application

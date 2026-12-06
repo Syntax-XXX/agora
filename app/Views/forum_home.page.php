@@ -21,6 +21,13 @@ if (file_exists($langFile)) {
     $lang = require $langFile;
 }
 
+// Load config for forum name
+$configFile = __DIR__ . '/../../storage/app.config.json';
+$config = [];
+if (file_exists($configFile)) {
+    $config = json_decode(file_get_contents($configFile), true) ?: [];
+}
+
 // Get theme (light/dark/system)
 $theme = $_COOKIE['agora_theme'] ?? 'light';
 if ($theme === 'system') {
@@ -39,7 +46,7 @@ $currentPage = 1;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($lang['forum_name'] ?? 'Agora') ?></title>
+    <title><?= e($config['forum_name'] ?? $config['site_name'] ?? $lang['forum_name'] ?? 'Agora') ?></title>
     <link rel="stylesheet" href="/assets/css/agora_design.css">
     <link rel="stylesheet" href="/assets/css/forum.css">
     <script src="/assets/js/forum_interactions.js" defer></script>
@@ -61,7 +68,7 @@ $currentPage = 1;
                     <line x1="2" y1="16" x2="8" y2="16" stroke="var(--primary)" stroke-width="2"/>
                     <line x1="24" y1="16" x2="30" y2="16" stroke="var(--primary)" stroke-width="2"/>
                 </svg>
-                <span class="logo-text"><?= e($lang['forum_name'] ?? 'Agora') ?></span>
+                <span class="logo-text"><?= e($config['forum_name'] ?? $config['site_name'] ?? $lang['forum_name'] ?? 'Agora') ?></span>
             </a>
 
             <form class="header-search" action="/search" method="get" role="search">

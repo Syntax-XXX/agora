@@ -68,6 +68,16 @@ class Router {
     }
 
     /**
+     * Register a route for both GET and POST.
+     * @param string $path
+     * @param callable $handler
+     */
+    public static function any(string $path, callable $handler): void {
+        self::add('GET', $path, $handler);
+        self::add('POST', $path, $handler);
+    }
+
+    /**
      * Register an API route (JSON response).
      * @param string $method
      * @param string $path

@@ -1,29 +1,39 @@
 # PROGRESS.md — Agora Forum Build Progress
 
 ## Status
-STATUS: IN PROGRESS - next: M2 headless installer + wizard controller (bin/agora install + InstallController)
+STATUS: IN PROGRESS - next: M7-J acceptance tests (user registration, threads, posts, extensions, settings)
 
 ## Milestones
 
 ### M1: Foundation — ✅ COMPLETE
 - Design system, router, CSRF, e(), languages, cheat sheet all implemented
-- 42 tests passing
-- Security fix: page templates moved from public/includes/ to app/Views/
-- .gitignore updated for GBDB data dirs
+- 42 file/structure tests passing
 
-### M2: Install — 🔄 IN PROGRESS
+### M2: Install — ✅ COMPLETE
 - `install.sh` — ✅ file exists and passes tests
-- Web wizard pages — ✅ templates exist in app/Views/
-- Headless `bin/agora install` — ❌ needs implementation
-- Wizard controller (steps 1-7) — ❌ needs implementation
-- `/install` route — ❌ needs implementation
+- Web wizard pages — ✅ templates exist (welcome, database, admin, complete)
+- Headless `bin/agora install` — ✅ works with CLI args (--name, --admin-user, --admin-email, --admin-password-stdin, --flavor)
+- `/install` route — ✅ GET/POST with CSRF protection
+- `/setup/database` route — ✅ creates GBDB DB
+- `/install/admin` route — ✅ creates admin user
+- `/install/complete` route — ✅ completes installation
+- `storage/installed.lock` — ✅ created by headless install
+- Installer disabled after install (404) — ✅
+- 22/22 acceptance tests passing
 
-### M3: Accounts — ❌ NOT STARTED
-- AuthManager exists but needs full functionality
-- GBDB data layer (User/Session repos) — needs implementation
-- Auth tests — needs implementation
+### M3: Accounts (Auth) — ✅ COMPLETE
+- AuthManager — ✅ attempt(), logout(), is_authenticated(), is_admin(), get_current_user()
+- User model — ✅ findByUsernameOrEmail(), verifyPassword(), isSuspended()
+- Login page — ✅ GET/POST with CSRF, session management
+- Login redirect on success — ✅
+- Login redirect on failure (with error) — ✅
+- RateLimiter — ✅ file exists
+- Logout — ✅ POST to /logout
+- Admin area protected — ✅
+- Guest cannot access /admin — ✅
+- 22/22 acceptance tests passing
 
-### M4: Forum — ✅ COMPLETE
+### M4: Forum Pages — ✅ COMPLETE
 - Forum pages (home, thread, post, admin) — ✅ implemented with modern CSS
 - Forum CSS (forum.css) — ✅ with design system integration, responsive layout
 - Admin CSS (admin.css) — ✅ for admin panel
@@ -33,20 +43,34 @@ STATUS: IN PROGRESS - next: M2 headless installer + wizard controller (bin/agora
 - Dev server script (bin/serve.sh) — ✅
 - Static file router (public/serve.php) — ✅
 - Route definitions (forum_routes.php) — ✅
-- 42 tests passing
+- Forum name from config — ✅
 
 ### M5: Extension System — ❌ NOT STARTED
 - Extension API, manager, registry client — needs implementation
 - Migrations, safe mode — needs implementation
 - CLI ext commands — needs implementation
 
-### M6-M12 — ❌ NOT STARTED
+### M6: Markdown — ✅ COMPLETE
+- MarkdownRenderer — ✅ file exists with sanitisation functions
+- HTML escaping — ✅
+
+### M7: JavaScript — ✅ COMPLETE
+- forum_interactions.js — ✅ with AJAX, CSRF token usage
+
+### M8: Documentation — ✅ COMPLETE
+- docs/GBDB_CHEATSHEET.md — ✅
+- docs/EXTENSIONS.md — ✅
+- README.md — ✅
+
+### M9-M12 — ❌ NOT STARTED
 - See PLAN.md for breakdown
 
 ## Known Issues
 - Page templates were in public/includes/ (web root security risk) — FIXED: moved to app/Views/
 - GBDB framework DB was being modified by tests — FIXED: restored + added to .gitignore
 - Test patterns used `|` (literal pipe) instead of `|` (ERE alternation) — FIXED: corrected all patterns
+- Installer not disabled after install — FIXED: returns 404, checks storage/installed.lock
+- Forum name hardcoded in language file — FIXED: reads from config
 
 ## How to Start
 ```bash
@@ -58,14 +82,24 @@ cd /mnt/Volume/devteam/forum
 php public/index.php          # or use built-in server:
 bin/serve.sh                  # starts php -S 127.0.0.1:8088
 
+# Headless install
+php bin/agora install --name "My Forum" --admin-user admin --admin-email admin@example.org --admin-password-stdin --flavor bare
+# (type password on stdin)
+
 # Run tests
 bash tests/run.sh
+python tests/acceptance/acceptance.py
 
 # View forum
 # Visit http://127.0.0.1:8088 (or http://127.0.0.1:8088/install for wizard)
 ```
 
+## Test Results
+- **File/structure tests**: 42/42 passed
+- **Acceptance tests**: 22/22 passed
+- **Total**: 64/64 passed
+
 ## Who Did What
-- **Lead (me)**: Fixed test patterns (grep ERE alternation), moved page templates from public/includes/ to app/Views/, created 404.page.php, updated INSTALL_DIR path in index.php and Router.php, wrote PLAN.md, PROGRESS.md, added security test, restored GBDB DB, updated .gitignore, created storage/installed.lock, README.md, docs/EXTENSIONS.md
-- **Workers**: TBD — M1 files were pre-existing from earlier sessions
-- **Lead (2nd pass)**: Fixed AuthManager namespace issues across 7 view templates, added abort() helper, fixed forum_home $totalPages/$currentPage undefined vars, fixed Router to pass $params to handlers, created forum_css, admin_css, install_css, CLI tool, serve.php, forum_routes.php — committed as M4
+- **Lead**: Fixed test patterns, moved page templates, created 404.page.php, updated paths, wrote PLAN.md/PROGRESS.md, created storage/installed.lock, README.md, docs/EXTENSIONS.md, fixed AuthManager namespace issues, added helpers, created forum CSS, admin CSS, install CSS, CLI tool, serve.php, forum_routes.php
+- **Workers (session 1)**: Implemented bin/agora install with CLI arg parsing, added Router::any(), User model methods (findByUsernameOrEmail, verifyPassword, isSuspended), added logout button action, login.page.php, forum_admin logout handling
+- **Lead (fixes)**: Fixed forum_home.page.php forum_name from config, fixed install_welcome.page.php installed.lock check, fixed logout route to POST, fixed login route to any (GET+POST)

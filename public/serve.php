@@ -20,8 +20,8 @@ if ($requestFile === __DIR__ . '/') {
     $requestFile = __DIR__ . '/index.php';
 }
 
-// If the request maps to an existing file, serve it directly
-if (file_exists($requestFile)) {
+// If the request maps to an existing FILE (not directory), serve it directly
+if (is_file($requestFile)) {
     // Determine MIME type
     $ext = strtolower(pathinfo($requestFile, PATHINFO_EXTENSION));
     $mimeTypes = [
@@ -51,11 +51,17 @@ if (file_exists($requestFile)) {
     }
 
     if ($contentType !== null) {
-        header("Content-Type: $contentType");
-        // Cache static assets for 1 hour (dev mode)
-        header('Cache-Control: max-age=3600, public');
-        readfile($requestFile);
-        return true;
+        // Only serve static files — do not serve .php files as static
+        // (they need to go through the router for proper routing/status codes)
+        if ($ext === 'php') {
+            // Fall through to router
+        } else {
+            header("Content-Type: $contentType");
+            // Cache static assets for 1 hour (dev mode)
+            header('Cache-Control: max-age=3600, public');
+            readfile($requestFile);
+            return true;
+        }
     }
 }
 

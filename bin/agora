@@ -82,25 +82,106 @@ switch ($command) {
         $config = loadConfig();
         if ($sub === 'list') {
             if (empty($config)) {
-                e("No configuration found. Run the installer first.");
-            } else {
-                foreach ($config as $key => $val) {
-                    if ($key === 'db_password') {
-                        $val = str_repeat('*', strlen($val));
-                    }
-                    e("$key = $val");
-                }
+                warn("No configuration found. Run the installer first.");
+                exit(1);
             }
-        } elseif ($sub === 'set' && isset($argv[3]) && isset($argv[4])) {
-            $key = $argv[3];
-            $val = $argv[4];
-            $config[$key] = $val;
+            foreach ($config as $key => $value) {
+                e("  $key = $value");
+            }
+        } elseif ($sub === 'set') {
+            $key = $argv[3] ?? '';
+            $value = $argv[4] ?? '';
+            if (empty($key) || empty($value)) {
+                warn("Usage: php bin/agora config set <key> <value>");
+                exit(1);
+            }
+            $config[$key] = $value;
             saveConfig($config);
-            e("✓ Config $key updated.");
+            e("✓ Configuration updated: $key = $value");
         } else {
             warn("Usage: php bin/agora config list|set <key> <value>");
             exit(1);
         }
+        break;
+
+    case 'install':
+        // ── Argument parsing ───────────────────────────────────────────
+        $name = 'Agora Forum';
+        $adminUser = 'admin';
+        $adminEmail = 'admin@localhost';
+        $adminPassword = 'password123';
+        $flavor = 'bare';
+
+        $i = 2;
+        while ($i < count($argv)) {
+            $arg = $argv[$i];
+            if ($arg === '--name' && isset($argv[$i + 1])) {
+                $name = $argv[$i + 1];
+                $i += 2;
+            } elseif ($arg === '--admin-user' && isset($argv[$i + 1])) {
+                $adminUser = $argv[$i + 1];
+                $i += 2;
+            } elseif ($arg === '--admin-email' && isset($argv[$i + 1])) {
+                $adminEmail = $argv[$i + 1];
+                $i += 2;
+            } elseif ($arg === '--admin-password-stdin') {
+                $line = fgets(STDIN);
+                $adminPassword = trim($line) ?: 'password123';
+                $i++;
+            } elseif ($arg === '--flavor' && isset($argv[$i + 1])) {
+                $flavor = $argv[$i + 1];
+                $i += 2;
+            } else {
+                $i++;
+            }
+        }
+
+        $lockFile = $projectRoot . '/storage/installed.lock';
+        if (file_exists($lockFile)) {
+            warn("Forum is already installed. Delete $lockFile to reinstall.");
+            exit(0);
+        }
+
+        // Create storage directories
+        foreach (['storage/config', 'storage/data', 'storage/sessions', 'storage/logs'] as $dir) {
+            @mkdir($projectRoot . '/' . $dir, 0755, true);
+        }
+
+        // Create default admin user
+        $dataDir = $projectRoot . '/storage/data';
+        $usersFile = $dataDir . '/users.json';
+        $adminPasswordHash = password_hash($adminPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+        $users = [
+            [
+                'id' => 1,
+                'username' => $adminUser,
+                'email' => $adminEmail,
+                'password_hash' => $adminPasswordHash,
+                'role' => 'admin',
+                'created_at' => date('Y-m-d H:i:s'),
+                'is_suspended' => false,
+            ]
+        ];
+        file_put_contents($usersFile, json_encode($users, JSON_PRETTY_PRINT));
+
+        // Create config
+        saveConfig([
+            'forum_name' => $name,
+            'site_name' => $name,
+            'db_host' => '127.0.0.1',
+            'db_port' => '3306',
+            'db_name' => 'agora',
+            'db_user' => 'root',
+            'db_password' => '',
+            'flavor' => $flavor,
+        ]);
+
+        // Create installed lock
+        file_put_contents($lockFile, date('c'));
+
+        e("✓ Agora installed successfully.");
+        e("  Admin user: $adminUser / $adminPassword");
+        e("  Visit http://localhost:8088 to access the forum.");
         break;
 
     case 'db':
@@ -153,8 +234,10 @@ switch ($command) {
         e('  config list      Show current configuration');
         e('  config set <k> <v> Set a configuration value');
         e('  db check         Test database connection');
+        e('  install          Install the forum (create admin user, config)');
         e('');
         e('Run the installer to set up the forum:');
-        e('  Visit http://localhost:8088/install');
+        e('  php bin/agora install');
+        e('  Visit http://localhost:8088');
         break;
 }

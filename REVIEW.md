@@ -57,3 +57,14 @@
     checked). It copies the repo to a temp dir, starts php -S, and tests the real app over HTTP. Current result on
     commit 5182614: **3/15 passed** (redirect loop everywhere). Make it pass 15/15, call it from `tests/run.sh`, and
     only then continue with new milestones. Run it after every change.
+
+## Supervisor check 05:10 (working tree of round 3) - acceptance 13/20, root cause of the remaining 7
+
+16. **`bin/agora install` does not exist.** `echo pw | php bin/agora install --name T --admin-user boss
+    --admin-email b@e.org --admin-password-stdin --flavor bare` only prints the usage text ("Commands: version, serve,
+    config, db check") and exits 0 without creating anything: `storage/` stays empty, no `storage/installed.lock`, no
+    admin user. That is why everything after "headless install" fails (`/` still redirects to /install/, no admin
+    to log in). Implement the `install` command (spec 2.2 last bullet): create secrets, GBDB instance + core tables,
+    the admin user, config, `storage/installed.lock`; unknown commands must exit 1. The web wizard and the CLI must
+    call the SAME installer service class (`app/Install/Installer.php`) so both paths stay identical.
+    (The acceptance test will additionally require `storage/installed.lock` after the command.)

@@ -167,17 +167,17 @@ mobile, no external requests. Still wrong:
     `border-radius` element with no size limit). The form is below the fold. Same check for /register.
 41. **FIXED (supervisor-verified 18:50, dark home/login look right).** Was: **Dark mode does not exist**: with `prefers-color-scheme: dark` every page is still light. DESIGN.md section 3
     defines the dark tokens; add them (media query + `[data-theme=dark]`) and a toggle in the user menu.
-42. **/admin is still unstyled** (REVIEW 29): sidebar links run together as a paragraph, the page title is pushed
+42. **FIXED (verified 19:05).** Was: /admin is still unstyled (REVIEW 29): sidebar links run together as a paragraph, the page title is pushed
     below the viewport, Logout is a browser-default button. Use the admin layout from DESIGN.md section 4.
-43. Home: the page has no max width (sidebar glued to the right edge at 1440 px; use a centred container,
+43. **FIXED (verified 19:05).** Was: Home: the page has no max width (sidebar glued to the right edge at 1440 px; use a centred container,
     ~1200 px); the empty state uses filler copy ("A modern, lightweight discussion forum.") and offers no action.
     DESIGN.md section 5: say what to do next ("Noch keine Threads. Starte die erste Diskussion." + button for
     members, "Lege zuerst eine Kategorie an" + link for admins). On mobile the sidebar comes before the content:
     content first, the sidebar boxes below or hidden.
-44. The "Create category" form on /admin/categories was not usable for a browser script (fields not visible until
+44. **FIXED (verified 19:05; my script used the wrong form).** Was: The "Create category" form on /admin/categories was not usable for a browser script (fields not visible until
     something is clicked?). Admins must be able to create a category with visible fields and one button.
 Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-browser a11y URL`.
-45. (18:20) Admin area looks right now (sidebar, title + help text, cards). Still to fix on /admin/settings: inputs
+45. **FIXED (verified 19:05).** (18:20) Admin area looks right now (sidebar, title + help text, cards). Still to fix on /admin/settings: inputs
     stretch over the whole 1100 px (max ~480 px, labels left/controls right per DESIGN.md), the maintenance checkbox
     floats in the middle without its label, "Forum Name" and "Site Name" are duplicates (keep one), the save buttons
     per section should become one sticky "Save changes" bar that appears only after a change. **"Logo URL" breaks the
@@ -197,3 +197,13 @@ Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-
 43. **FIXED** - home: centred 1200 px container, content before sidebar on mobile, real empty states (member / guest / admin without category), markdown stripped from excerpts.
 44. **FIXED** - /admin/categories: the create form is always visible (name, description, colour, one button); slug generated server-side; /c/{slug} resolves.
 45. **FIXED** - settings: one form, label-left/control-right (max 480 px), single "Forum name", sticky "Save changes" bar that appears after a change, logo (light/dark) + favicon upload stored in storage/uploads and served from /media/ (png/jpg/gif/webp/ico verified with getimagesize, no SVG), all sections actually saved; dashboard has onboarding checklist + recent activity.
+47. (19:05, supervisor screenshots with content) Home, thread page, dark mode, admin dashboard checklist and settings
+    (uploads, one form) look good now; 42-45 verified. Remaining:
+    a. Mixed language: the home empty state is German ("Noch keine Threads.", "Anmelden") inside an English UI. The
+       DESIGN text was only an example. All UI strings go through one translation function with English default and
+       a German translation (spec: language packs); the admin picks the forum language in Settings.
+    b. Sidebar "Categories" shows 0 threads for "Allgemeines" although it contains one thread.
+    c. Thread page on mobile: the author column (avatar, name, badge, "#") takes a third of the width. On < 640 px put
+       avatar + name + badge + time in one row above the post text.
+    d. The "#" under each author is a permalink without a label: show the post number ("#1") with aria-label.
+    e. Admin role badge is red (looks like an error); use the accent/neutral badge colour.

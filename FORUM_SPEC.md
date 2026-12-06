@@ -1,177 +1,347 @@
-# Project: "Agora" - a modern all-in-one community forum on the GBDB / GreenQL framework
+# Project "Agora" - a modern, modular community forum on the GBDB / GreenQL framework (spec v2)
 
-Goal: a complete, modern forum website where everything people usually have to assemble from many plugins
-(Discourse/XenForo/Flarum/NodeBB add-ons) is built in. PHP 8.4 + the GBDB framework that is already in this
-directory (`gbdb_framework/`, docs in `docs-gbdb/`, German). No other database, no Composer packages, no CDN:
-everything local and self-contained. UI language German (all texts in a language file, English as second language).
+Agora is a self-hosted forum in the spirit of XWiki's distribution model:
+
+- **Core** (this repository): a small, complete, bare-bones forum, a basic shell installer, a web setup wizard,
+  an extension manager and an updater. A fresh install is empty and works without any extension.
+- **Official extensions, themes, language packs and flavors** live in a second repository,
+  `../agora-extensions` (later on GitHub), and are published as a static, signed extension registry on GitHub Pages.
+  The core downloads, installs and updates them from that registry, chosen by the admin in the web UI.
+- The official extensions are maintained together with the core and released in lock-step, so the
+  "all-in-one package" works without third-party plugins that break on upgrades (the most common complaint
+  about Flarum, Discourse, XenForo and phpBB).
+
+PHP 8.1+ (tested on 8.4) and the GBDB framework already in this directory (`gbdb_framework/`, docs in `docs-gbdb/`,
+German). No other database, no Composer packages, no CDN, no Node build step: everything is plain PHP, CSS and small
+vanilla JS. UI language German, English as the second language; every text lives in language files.
+GBDB is zlib-licensed: keep `LICENSE.txt` of the framework and credit it in the README.
+
+---
 
 ## 0. Ground rules for the build
 
-- **Read the framework docs first** (`docs-gbdb/04`, `05`, `06`, `10`, `12`, `13`, `18`) and write
-  `docs/GBDB_CHEATSHEET.md`: the exact PHP calls this project uses (createInstance/withInstance, createDatabase,
-  createTable, insertData, getData with filter, editData, deleteData, page, fulltext, Auth::*, Route, Validate,
-  Cache) with one tested example each. Every worker spec must point to this cheat sheet - the workers have never
-  seen GBDB. Verify each example by running it with `php` before relying on it.
-- GBDB status (docs 18): simple reads are stable; complex WHERE, joins, transactions, unique indexes are
-  beta/experimental. So: keep queries simple, do filtering/joining in PHP, enforce uniqueness in PHP, keep one
-  data access layer (`app/Repo/*.php`) so storage details stay in one place.
-- Security is a feature, not an add-on: every write request has a CSRF token (the framework has none - build
-  `app/Security/Csrf.php`), every output is escaped (`e()` helper), passwords only via the framework's hashing,
-  uploads validated by content type + size + re-encoding of images (GD), rate limits on login/register/post.
-- No mail server exists here: mail is written to `storage/mail/*.eml` (a `Mailer` interface, file transport).
-  Use `verifyMail: false` for Auth registration unless the mail flow is implemented via the file transport.
-- Regenerate secrets: the copied `gbdb_framework/.config/.runtime/` contains the upstream author's key material.
-  Find out from the docs (02, 12, 15) how keys/setup token are created and create fresh ones for this install.
-- Structure:
+- **Read the framework docs first** (`docs-gbdb/04`, `05`, `06`, `10`, `11`, `12`, `13`, `18`) and write
+  `docs/GBDB_CHEATSHEET.md` before any worker writes GBDB code: the exact PHP calls this project uses
+  (createInstance/withInstance, createDatabase, createTable, insertData, getData with filter, editData, deleteData,
+  page, fulltext, Auth::*, Route, Validate, Cache) with one example each, every example verified by running it with
+  `php`. Every worker spec must point to this cheat sheet: the workers have never seen GBDB.
+- GBDB status (docs 18): simple reads are stable; complex WHERE, joins, transactions and unique indexes are
+  beta/experimental. Keep queries simple, filter/join in PHP, enforce uniqueness in PHP, and keep one data access
+  layer (`app/Repo/*.php`) so storage details stay in one place. Extensions get their own tables through the
+  migration API (section 3), never by touching core tables directly.
+- Security is a feature: CSRF token on every write request (`app/Security/Csrf.php`, the framework has none),
+  every output escaped (`e()`), passwords only via the framework's hashing, uploads validated by type + size +
+  image re-encoding (GD), rate limits on login/register/post, extension packages verified (section 3.4).
+- Mail: a `Mailer` interface with transports `file` (writes `storage/mail/*.eml`, default and used by the tests),
+  `sendmail` and `smtp` (own minimal SMTP client with STARTTLS + AUTH LOGIN/PLAIN), chosen in the wizard/admin.
+- Fresh secrets per install: the copied `gbdb_framework/.config/.runtime/` holds the upstream author's key material.
+  Find out from the docs (02, 12, 15) how keys and the setup token are created; the installer creates new ones.
+- **No demo content, ever.** Nothing is pre-filled: no categories, users, threads or sample texts.
+- Repository layout of the core:
   ```
-  public/index.php        front controller (only web root), assets in public/assets (own CSS + small vanilla JS)
-  app/                    Controllers, Repo (data access), Services, Views (PHP templates), Security, Lang
-  storage/                uploads, mail, logs, cache (not web-accessible)
-  tests/                  automated tests (see 3.)
-  bin/                    setup.php (CLI alternative to the web installer), serve.sh
+  install.sh              basic shell installer (section 2.1)
+  public/index.php        front controller (the only web root); public/assets/ (core CSS/JS/icons)
+  app/                    Core (Kernel, Router, Http, Security, Repo, Services, Controllers, Views, Lang),
+                          Extension/ (manager, registry client, hooks, migrations), Install/ (wizard)
+  extensions/             installed extensions (written by the extension manager, not committed)
+  storage/                config, data, uploads, mail, logs, cache, backups, packages (not web-accessible)
+  bin/agora               CLI: install, ext:list/install/enable/disable/update/remove, update, cron, safe-mode, backup
+  tests/                  automated tests (section 7)
+  docs/                   cheat sheet, admin guide, extension developer guide
   ```
-- Run locally: `bin/serve.sh` -> `php -S 127.0.0.1:8088 -t public public/index.php`.
-- Every milestone ends green: all tests pass, then commit (`git add -A && git commit -m "M<n>: ..."`).
+- Extensions repository layout (`../agora-extensions`, its own git repo, already initialised):
+  ```
+  extensions/<vendor>/<name>/extension.json + code      one folder per extension, theme, language pack, flavor
+  tools/build.php        packs every folder into dist/packages/<id>/<id>-<version>.zip, writes dist/index.json
+  tools/sign.php         signs dist/index.json with Ed25519 (sodium) -> dist/index.json.sig
+  tools/keygen.php       creates the signing key pair (private key stays out of git: keys/ is .gitignored)
+  dist/                  build output = the static registry that GitHub Pages serves
+  .github/workflows/pages.yml   builds dist/ on every push to main and deploys it to GitHub Pages
+  tests/                 every extension's tests run against a checked-out core
+  ```
+- Run locally: `bin/serve.sh` -> `php -S 127.0.0.1:8088 -t public public/index.php`; the test registry is served
+  with `php -S 127.0.0.1:8098 -t ../agora-extensions/dist`.
+- Every milestone ends green: all tests pass, then commit in the repository you changed.
 
-## 1. Features (the "whole package")
+---
 
-### M1 Foundation
-- Front controller + router (framework `Route` or a small own router), layout template, error pages 404/403/500.
-- Config file, language files (de, en), `e()` escaping, flash messages, CSRF middleware.
-- **No demo content, ever.** A fresh install is empty: no categories, users, threads or sample texts. Everything is
-  configured by the owner after installation.
-- **First-run installer** (`/install`, the only page reachable while the forum is not installed; every other URL
-  redirects there): step 1 environment check (PHP version, extensions, writable `storage/`), step 2 forum name,
-  base URL, language, timezone, step 3 first local administrator (username, email, password twice), step 4 done.
-  It creates the GBDB instance `agora`, base `forum`, all tables, fresh secrets, writes `storage/installed.lock`
-  and is then permanently disabled (returns 404). `php bin/setup.php --name ... --admin-user ... --admin-email ...
-  --admin-password-stdin` does the same from the CLI (used by the tests).
-- After installation the admin is sent to the admin area with an onboarding checklist: create first category,
-  set registration mode, configure login methods (local / OIDC), set logo/colours, write rules/terms page.
+## 1. Core (bare bones, always installed)
 
-### M2 Accounts
-- **Login methods are configurable in the admin area:** local accounts (username/email + password) and/or one or
-  more **OpenID Connect providers** (see M2b). Local login can be restricted to admins only ("SSO only" mode), but
-  **local administrators always keep a local login** (break-glass access, `/login?local=1`) so a broken OIDC
-  configuration can never lock the owner out.
-- Registration mode (admin setting): open, invite-only (admin creates invite links), admin-approval, closed.
-  Admins can create accounts manually (with "must change password on first login").
-- Register (username, email, password + confirmation, honeypot field, min. form time 3 s), login with username
-  or email, logout (POST + CSRF), "remember me", password change, password reset via token (mail to file).
-- Roles: admin, moderator, member; banned/suspended state with end date and reason.
-- Login rate limit: 5 failed attempts / 15 min per IP+account, then lock with clear message.
-- Optional TOTP two-factor authentication for local accounts (RFC 6238, own implementation, QR as inline SVG or
-  otpauth URI text, 10 one-time recovery codes); admins can require 2FA for staff roles.
+The core alone is a complete, secure, modern-looking forum. Everything else is an extension.
 
-### M2b OpenID Connect (single sign-on)
-- Generic OIDC client (Authorization Code flow + PKCE S256, `state` and `nonce`), works with Keycloak, Authentik,
-  Authelia, Zitadel, Microsoft Entra ID, Google, GitLab and any standard provider. No Composer packages: own code
-  using PHP `openssl` + `curl`.
-- Admin UI per provider: display name, button label/icon colour, issuer URL (discovery via
+### C1 Foundation
+- Front controller, router, layout template with **view slots** (named places extensions can render into:
+  `head`, `nav.main`, `nav.user`, `sidebar`, `thread.header`, `post.footer`, `post.actions`, `composer.toolbar`,
+  `profile.tabs`, `settings.tabs`, `admin.menu`, `admin.dashboard.widgets`, `footer`), error pages 404/403/500,
+  config, language files (de, en), `e()`, flash messages, CSRF middleware, maintenance mode page.
+- **Default theme "Agora"** (light + dark, section 6) is part of the core so a bare install looks finished.
+
+### C2 Accounts and access
+- Local accounts: register (username, email, password twice, honeypot, min. form time 3 s), login with username or
+  email, logout (POST + CSRF), remember me, password change, password reset via token mail, email verification.
+- Registration modes: open, admin approval, invite-only (admin invite links), closed.
+- Admins can create accounts ("must change password on first login"), edit, suspend (until date + reason), ban,
+  delete (anonymise as "deleted user").
+- **Local administrators always keep a local login** (`/login?local=1`) even when an SSO extension is configured as
+  the only login method: a broken SSO setup must never lock the owner out.
+- **Auth provider interface** (`app/Core/Auth/AuthProvider.php`): login buttons, callback route, identity linking
+  table (provider, subject, user id). OIDC, LDAP etc. plug in here as extensions.
+- Groups and permissions: roles admin/moderator/member/guest plus custom groups; permissions per category
+  (view, read, start thread, reply, upload, moderate). Extensions register their own permissions.
+- Login rate limit: 5 failed attempts / 15 min per IP+account, then lock with a clear message.
+
+### C3 Forum
+- Categories with sub-categories (order, description, colour, icon, per-category permissions).
+- Threads (title, body, views, reply count, last post info, pinned, locked), posts with a safe markdown renderer
+  (headings, bold/italic, lists, links with `rel="nofollow ugc"`, code blocks with language label, quotes, tables,
+  images from own uploads; NO raw HTML), quote-reply, edit with edit history (visible to mods), soft delete +
+  restore, image uploads (re-encoded, max size setting), pagination (20 posts/page), "jump to first unread",
+  "search inside this thread", live preview in the composer.
+- Lists: latest, unread, my threads, per category. Basic search (GBDB `fulltext` over titles and posts).
+- Profiles: avatar (upload re-encoded to 256 px or generated identicon), display name, bio, join date, post count,
+  last activity. Member list. Settings page: profile, password, email, notification preferences, theme
+  (light/dark/system), language.
+- In-app notifications (core types: reply in my thread, quote, moderation action): bell with unread count
+  (JSON endpoint polled every 30 s), mark read / all read. Extensions add notification types.
+
+### C4 Moderation and administration
+- Report post/user -> moderation queue (resolve / dismiss / act). Mod tools: pin, lock, move, soft delete/restore,
+  edit, suspend, ban. Audit log of every moderation and admin action.
+- Admin area: dashboard (users, threads, posts per day as simple SVG charts; update notices; onboarding checklist
+  after install: create first category, registration mode, login methods, logo/colours, legal pages), forum
+  settings (name, logo, favicon, base URL, language, timezone, mail transport + "send test mail"), categories,
+  users/groups/permissions, legal pages (imprint / privacy policy / rules - required in Germany, editable markdown,
+  linked in the footer), maintenance mode.
+- **Backup / restore**: one-click backup of data + uploads + config into `storage/backups/*.zip` (also before every
+  update), download, restore from the admin area and `bin/agora backup`.
+- Privacy (GDPR, core because it is a legal requirement): download my data (JSON), delete my account.
+
+### C5 Extension manager, updater and setup wizard (sections 2-4)
+
+---
+
+## 2. Installation (like XWiki: a basic installer, then the web wizard)
+
+### 2.1 `install.sh` (basic, non-destructive)
+- `curl -fsSL <raw github url>/install.sh | bash` or run from a checkout. Options: `--dir /var/www/agora`,
+  `--web nginx|apache|caddy|builtin`, `--domain forum.example.org`, `--version x.y.z`, `--yes` (non-interactive),
+  `--dry-run`. Interactive mode asks only these few questions (with sensible defaults).
+- Detects the distro (Debian/Ubuntu apt, Fedora/RHEL dnf, Arch pacman, Alpine apk), checks PHP >= 8.1 and the needed
+  extensions (curl, mbstring, openssl, sodium, gd, json, zip, fileinfo), offers to install missing packages (shows
+  the exact command and asks before using sudo), downloads the core release (or uses the checkout), sets owner and
+  permissions of `storage/` and `extensions/`, writes a web server config snippet for the chosen server (shown,
+  only installed with confirmation) or starts the PHP built-in server for a quick test.
+- Never overwrites an existing install (detects `storage/installed.lock` and offers `bin/agora update` instead).
+- Ends by printing the URL of the web setup wizard and a one-time setup token (also stored in `storage/`).
+- `shellcheck`-clean if shellcheck is available; tested with `--dry-run` and with `--web builtin` into a temp dir.
+
+### 2.2 Web setup wizard (`/install`, the "Distribution Wizard")
+While the forum is not installed every URL redirects here; the setup token from `install.sh` is required (so a
+stranger cannot take over a fresh install). Steps, each with Back/Continue and a progress bar:
+1. **Welcome + environment check** (PHP version, extensions, writable dirs, registry reachable yes/no).
+2. **Basics**: forum name, base URL, language, timezone, mail transport (+ test mail).
+3. **Administrator**: first local admin (username, email, password twice). Fresh secrets and the GBDB instance
+   `agora` / base `forum` / all core tables are created here.
+4. **Flavor**: pick a ready-made selection, read from the registry (each flavor is itself an extension):
+   - *Bare bones* - core only (always available, also offline)
+   - *Community* - reactions, mentions, private messages, polls, badges, trust levels, tags, bookmarks/watch,
+     advanced search, link previews, RSS/SEO, anti-spam, drafts
+   - *Support / Q&A* - solved answers, post voting, tags, advanced search, wiki posts, anti-spam
+   - *Company / Intranet* - OpenID Connect SSO, 2FA, private categories, groups, announcements, API/webhooks
+5. **Customise**: every extension from the registry as a card (name, description, size, screenshot) grouped by
+   area, with checkboxes pre-set by the flavor; dependencies are added automatically and shown; themes and
+   language packs can be picked here too.
+6. **Install plan**: what will be downloaded and installed (resolved dependencies, versions, sizes), then
+   "Install" with live progress (polling a job endpoint; the job continues if the browser is closed).
+7. **Report**: what was installed, warnings, next steps (links to the onboarding checklist). The wizard is then
+   disabled (404). It can be re-run later from Admin -> Extensions -> "Setup assistant" (only adds/removes
+   extensions, never resets data).
+- Offline / registry unreachable: the wizard explains it, installs the bare core, and the admin can install
+  extensions later or upload extension zips manually.
+- `bin/agora install --name ... --admin-user ... --admin-email ... --admin-password-stdin --flavor bare|community|...
+  --extensions a,b,c --registry URL` does the same headless (used by the tests).
+
+---
+
+## 3. Extension system
+
+### 3.1 Package format
+An extension is a folder (zipped for distribution) with `extension.json`:
+```json
+{
+  "id": "agora/reactions", "name": {"de": "Reaktionen", "en": "Reactions"},
+  "description": {"de": "...", "en": "..."}, "version": "1.0.0", "type": "extension",
+  "requires": {"agora": "^1.0", "php": ">=8.1", "php-ext": ["gd"]},
+  "dependencies": {"agora/notifications-plus": "^1.0"}, "conflicts": {},
+  "category": "engagement", "icon": "smile", "screenshots": ["shot1.png"], "license": "MIT",
+  "bootstrap": "src/Extension.php", "migrations": "migrations/", "assets": {"css": [], "js": []},
+  "lang": "lang/", "settings": [{"key": "max_per_post", "type": "int", "default": 6, "label": {"de": "...", "en": "..."}}]
+}
+```
+`type` is one of `extension`, `theme`, `language`, `flavor` (a flavor only lists dependencies). Versions are semver;
+constraints support `^`, `~`, `>=`, `<`, exact and `*`.
+
+### 3.2 Extension API (stable, documented in `docs/EXTENSIONS.md` with a tutorial "build your first extension")
+The bootstrap class implements `Agora\Extension\ExtensionInterface` (`register(Api $api)`, optional `boot`,
+`onEnable`, `onDisable`, `onUninstall`). `Api` lets an extension: add routes (with permission + CSRF handling from
+the core), listen to and dispatch events (`post.created`, `post.rendering`, `user.registered`, `user.login`,
+`thread.viewed`, `cron.hourly`, ...), render into view slots, add assets, permissions, notification types,
+markdown rules (through a safe extension point, never raw HTML), admin pages and settings forms (generated from the
+`settings` schema), user settings tabs, profile tabs, auth providers, search filters, API endpoints, CLI commands,
+scheduled tasks, and use its own tables through migrations (`up` / `down`, versioned, recorded per extension).
+Themes provide CSS token overrides, optional template overrides and a preview image.
+(GBDB has its own plugin concept, docs 11: reuse what fits, but the forum's extension API above is the contract.)
+
+### 3.3 Lifecycle (Admin -> Extensions and `bin/agora ext:*`)
+- Browse/search the registry (cards with filters: category, installed, updates), details page with description,
+  screenshots, versions, changelog, dependencies (green = ok, yellow = other version, red = incompatible).
+- **Install plan**: resolve transitive dependencies against the running core version; refuse with a clear reason
+  when incompatible. Install = download -> verify -> unpack to `extensions/<vendor>/<name>/` -> migrations -> enable.
+- Enable / disable without data loss; uninstall with optional "delete data" (runs `down` migrations); orphaned
+  dependencies are offered for removal.
+- **Update**: per extension or "update all"; automatic backup first; migrations; files swapped atomically
+  (unpack to a temp dir, then rename); automatic rollback when a migration or the boot check fails.
+- **Safety**: an exception in an extension is caught, logged, the extension is disabled and the admin is notified;
+  **safe mode** (`bin/agora safe-mode on`, or `?safe_mode=<token>` for admins) boots without any extension.
+- Manual zip upload (admins only; unsigned packages need an explicit "I trust this package" confirmation).
+
+### 3.4 Registry (GitHub Pages) and trust
+- Registry = static files: `index.json` (all packages: id, versions, `requires`, dependencies, sha256, size,
+  download URL, changelog, release date; flavors; latest core release with download URL + sha256) and
+  `index.json.sig` (Ed25519 signature, PHP `sodium`). The core ships the registry's public key and verifies
+  the signature of the index and the sha256 of every downloaded zip; any mismatch aborts the install.
+- Several registries can be configured (default: the official GitHub Pages URL; custom/company registries with
+  their own public key). The index is cached (24 h), refreshed by the daily cron and on demand.
+- **Core updates**: the dashboard shows "Agora x.y.z is available" from the registry; one-click update = backup ->
+  maintenance mode -> download + verify -> swap core files (never touching `storage/` and `extensions/`) ->
+  migrations -> compatibility check of installed extensions (incompatible ones are disabled and listed) -> done,
+  with rollback on failure. Optional automatic install of patch releases.
+- Cron: `bin/agora cron` (documented crontab line) plus a "pseudo-cron" fallback on page requests at most once per
+  hour, for hosts without cron.
+
+---
+
+## 4. Official extensions (in `../agora-extensions`)
+
+What people ask for most in forum software (Flarum/Discourse/NodeBB/XenForo communities, admin forums,
+r/selfhosted, 2024-2026): good search (incl. inside a thread and with filters), trust levels and badges,
+SSO (OIDC/LDAP), anti-spam that works (a registration question beats captchas), link/media previews,
+email digests, wiki posts, polls, solved answers, up-votes with "sort by votes", webhooks/API, statistics,
+easy install and upgrades without broken plugins, light on resources (shared hosting / 1 GB VPS).
+
+Build them in this order (each with its own tests, all registered in the registry):
+
+| Priority | Extension id | What |
+|---|---|---|
+| 1 | `agora/auth-oidc` | OpenID Connect SSO (section 4.1) |
+| 1 | `agora/auth-2fa` | TOTP two-factor (RFC 6238, otpauth URI + QR as inline SVG, 10 recovery codes, enforce for staff) |
+| 1 | `agora/anti-spam` | registration question (Q&A), honeypot+timing, optional StopForumSpam lookup, link limits for new users, first-post approval queue, word filter (block/replace) |
+| 1 | `agora/reactions` | reactions on posts (like, love, haha, wow, sad, thanks), one per user, toggle, counts, "who reacted" |
+| 1 | `agora/mentions` | @mentions with autocomplete, link + notification |
+| 2 | `agora/private-messages` | 1:1 and group conversations (max 10), unread state, leave, block user |
+| 2 | `agora/polls` | single/multiple choice, end date, results after vote or after end |
+| 2 | `agora/solved` | mark solution (author or mod), "solved" filter, solution shown under the first post |
+| 2 | `agora/post-voting` | up/down votes on replies, "sort by votes" |
+| 2 | `agora/tags` | tags (max 5 per thread), tag pages, tag filter |
+| 2 | `agora/bookmarks` | bookmarks, watch/unwatch thread, follow category, notifications |
+| 2 | `agora/trust-levels` | reputation from received reactions/solutions, trust levels 0-3 with configurable thresholds and limits |
+| 2 | `agora/badges` | automatic badges (first post, 10/100 posts, first solution, 1 year member, popular post) + manual badges, leaderboard (week/month/all) |
+| 3 | `agora/search-advanced` | filters (category, author, tag, date, solved, has-poll), sort, highlight, search-as-you-type |
+| 3 | `agora/link-previews` | rich previews for pasted links (OpenGraph/oEmbed fetched server-side with SSRF protection: no private IPs, timeouts, size limit, cache) + privacy-friendly click-to-load video embeds |
+| 3 | `agora/drafts` | draft autosave (localStorage + server) |
+| 3 | `agora/wiki-posts` | posts that trusted users can edit together, with history |
+| 3 | `agora/notifications-plus` | email notifications and daily/weekly digest, per-type preferences, unsubscribe link |
+| 3 | `agora/seo-feeds` | RSS (latest, per category, per tag), sitemap.xml, clean URLs `/t/123-slug`, OpenGraph tags |
+| 3 | `agora/api-webhooks` | read-only JSON API (`/api/v1/...`, public data) with API keys, outgoing webhooks (HMAC-signed) on events |
+| 3 | `agora/statistics` | privacy-friendly analytics for admins (no cookies, no IPs stored), CSV export |
+| 3 | `agora/announcements` | announcement banner (dismissable, per group, start/end date) |
+| 4 | `agora/pwa` | web app manifest, icons, offline page, optional web push notifications (VAPID) |
+| 4 | `agora/auth-ldap` | LDAP/Active Directory login (only if `php-ldap` exists) |
+| themes | `agora/theme-midnight`, `agora/theme-paper`, `agora/theme-high-contrast` | additional themes (default theme stays in core) |
+| languages | `agora/lang-fr`, ... | optional language packs (de + en are in core) |
+| flavors | `agora/flavor-community`, `agora/flavor-support`, `agora/flavor-intranet` | dependency sets for the wizard |
+
+### 4.1 `agora/auth-oidc` (single sign-on)
+- Generic OIDC client: Authorization Code flow + PKCE S256, `state`, `nonce`; works with Keycloak, Authentik,
+  Authelia, Zitadel, Microsoft Entra ID, Google, GitLab and any standard provider; own code with PHP `openssl` + `curl`.
+- Admin UI per provider: display name, button label/colour, issuer URL (discovery via
   `/.well-known/openid-configuration`), client ID, client secret (stored encrypted with the install's secret key),
-  scopes (default `openid profile email`), claim mapping (username, display name, email, groups claim),
-  "test connection" button that fetches the discovery document and JWKS and shows the result.
-- ID token validation: signature against the provider's JWKS (RS256 and ES256, key rotation via `kid`, JWKS cached
-  with refresh on unknown `kid`), `iss`, `aud`, `exp`/`iat` with small clock skew, `nonce`. Reject `alg=none` and
-  HS* with a public key. Optional userinfo endpoint call.
-- Account handling: user identities table (provider, `sub`, linked user id). First login: auto-create account
-  (setting on/off) with username from the mapped claim (made unique), or link to an existing local account only
-  after the user proves the local password (never auto-link by email unless the provider marks `email_verified`
-  AND the admin enabled "trust verified email"). Users can link/unlink providers in their settings.
-- Role mapping: admin maps provider groups/roles claim values to forum roles (admin/moderator/member) and
-  optionally to forum groups; mapping is applied on every login. "Allowed groups" setting can deny login.
-- Logout: local logout always; optional RP-initiated logout (`end_session_endpoint`) if the provider offers it.
-- Tests: `tests/mock_oidc.py` (Python stdlib) is a tiny OIDC provider for the test suite (discovery, JWKS with an
-  RSA key generated by `openssl`, authorize/token endpoints, configurable claims and errors). E2E tests: login via
-  OIDC creates the account, second login reuses it, role mapping, wrong `aud`/expired token/bad nonce/bad
-  signature/tampered state are all rejected, local admin login still works with SSO-only mode.
+  scopes (default `openid profile email`), claim mapping (username, display name, email, groups), "test connection"
+  (fetches discovery + JWKS and shows the result). Multiple providers; option "SSO only" (local admins keep their
+  break-glass login, section C2).
+- ID token validation: signature against the JWKS (RS256 and ES256, key rotation via `kid`, JWKS cache refreshed
+  on unknown `kid`), `iss`, `aud`, `exp`/`iat` with small clock skew, `nonce`; reject `alg=none` and HS*.
+  Optional userinfo call.
+- Accounts: first login auto-creates the account (setting) with a unique username from the mapped claim, or links
+  to an existing local account only after the user proves the local password (never auto-link by email unless the
+  provider says `email_verified` AND the admin enabled "trust verified email"). Users link/unlink providers in
+  their settings. Group/role mapping (provider groups -> forum roles/groups) applied on every login; "allowed
+  groups" can deny login. Local logout always; RP-initiated logout when `end_session_endpoint` exists.
+- Tests with `tests/mock_oidc.py` (Python stdlib mini provider: discovery, JWKS with an RSA key generated by
+  `openssl`, authorize/token endpoints, configurable claims and error cases): login creates the account, second
+  login reuses it, role mapping, wrong `aud` / expired / bad nonce / bad signature / tampered state rejected,
+  local admin login still works in SSO-only mode.
 
-### M3 Profiles
-- Public profile: avatar (upload, re-encoded and resized to 256 px, default identicon), display name, bio
-  (markdown), location, website, signature, join date, post count, reputation, badges, last activity.
-- Settings page: profile, password, notification preferences, theme (light/dark/system), language.
-- Member list with search and sort (newest, most posts, reputation). Online-now list (activity in last 5 min).
+---
 
-### M4 Forum core
-- Categories with sub-forums (order, description, icon/color, per-category permissions: who may read/post).
-- Threads: title, body, tags (max 5), views, reply count, last post info, pinned, locked, solved state.
-- Posts: markdown (own safe renderer: headings, bold/italic, lists, links with rel=nofollow, code blocks,
-  quotes, images from own uploads only; NO raw HTML), quote-reply, @mentions (link + notification),
-  edit with edit history (who/when, previous versions visible to mods), soft delete (mods can restore).
-- Pagination (20 posts/page), "jump to first unread", draft autosave (localStorage + server draft).
+## 5. Non-functional requirements
+- Page render < 300 ms with test data of 60 threads / 400 posts (created by the tests, never shipped).
+- Runs on shared hosting and a 1 GB VPS: no daemons required, file-based GBDB, pseudo-cron fallback.
+- No PHP warnings/notices (E_ALL in dev, logged in prod). All forms: server-side validation with field-level
+  errors and old input preserved. Accessible (labels, aria, keyboard navigation, visible focus).
+- The core works with zero extensions installed and with every official extension installed together.
 
-### M5 Engagement
-- Reactions on posts (like, love, haha, wow, sad, thanks - one per user per post, toggle), counts.
-- Reputation: received reactions; trust levels 0-3 (new users: max 2 links/post, no images, rate limit).
-- Mark a reply as solution (thread author or mod) -> thread shows "solved", solution pinned below first post.
-- Polls in threads (single/multiple choice, optional end date, results after vote or after end).
-- Bookmarks, watch/unwatch thread, follow category.
-- Badges (automatic: first post, 10/100 posts, first solution, 1 year member, popular post with 10 reactions).
-- Leaderboard (week / month / all time).
+## 6. Design: it must look modern (2025/2026 standard, comparable to Discourse / Flarum / Linear)
+- Design system in `public/assets/css/` (core theme "Agora"): CSS custom properties (colour tokens, spacing scale
+  4/8/12/16/24/32, radius 8-12 px, shadows), system font stack (`system-ui, -apple-system, "Segoe UI", Roboto,
+  sans-serif`), 16 px base, line-height 1.6, max content width ~1100 px. Themes only override tokens (+ optional
+  templates), so every extension automatically matches every theme.
+- Light and dark from the same tokens (`prefers-color-scheme` + per-user toggle), WCAG AA contrast in both.
+- Sticky top bar (logo, search, new-thread button, notification bell with badge, avatar menu); thread lists as
+  clean cards/rows with avatar stack, category colour chip, reply/view counts, relative time ("vor 5 Min.");
+  thread view with avatars, role chips, action buttons; extension UI uses the same components (documented in
+  `docs/EXTENSIONS.md`: buttons, cards, chips, forms, modals, toasts, empty states).
+- Inline SVG icon set (`app/Views/icons.php`, Lucide-style paths), no emoji as icons.
+- Micro-interactions: hover/focus states, 150-200 ms transitions, skeleton/loading states, toasts, friendly empty
+  states, `prefers-reduced-motion` respected. Mobile first: works at 360 px without horizontal scrolling.
+- The setup wizard and the extension manager get the same care (they are the first thing a new owner sees).
+- Every page is checked in the browser on desktop AND mobile and rated with `devteam-browser look`; target >= 8/10.
 
-### M6 Notifications and messages
-- In-app notifications: reply in watched thread, @mention, quote, reaction, solution, PM, moderation action.
-  Bell with unread count (polling every 30 s via small JSON endpoint), mark read / mark all read.
-- Private conversations (1:1 and group up to 10), unread state, leave conversation, block user.
-- Email digest option (written to storage/mail).
+## 7. Tests (definition of done)
+- `tests/run.sh` (core repo): builds the extension registry from `../agora-extensions` into a temp dir with a test
+  signing key, serves it on 127.0.0.1:8098, runs `bin/agora install` headless on a fresh temp instance, starts
+  `php -S 127.0.0.1:8099`, runs all tests, stops the servers, exits non-zero on any failure.
+- Python 3 stdlib HTTP end-to-end tests (`unittest`, `urllib`, `http.cookiejar`) + `php tests/unit/*.php` for pure
+  units (markdown renderer, CSRF, validation, semver constraints, dependency resolver, signature check, slug).
+- Must be covered: install.sh `--dry-run`; the web wizard end to end (bare and community flavor); setup token
+  required; wizard disabled after install; extension install/enable/disable/update/rollback/uninstall; tampered
+  zip (bad sha256) and tampered index (bad signature) rejected; incompatible extension refused; failing extension
+  auto-disabled; safe mode; core update from a test release; permissions (guest/member/mod/admin); CSRF rejection;
+  XSS (`<script>` in posts renders escaped); rate limits; OIDC (section 4.1); backup + restore.
+- Browser tests with `devteam-browser` (headless Chromium, see `devteam-browser --help`): `tests/browser/*.json`
+  click-through flows (wizard -> first category -> register -> login -> thread -> reply -> react -> logout; extension
+  install from the admin UI; moderation flow; PM flow) via `devteam-browser run --base http://127.0.0.1:8099 FILE`,
+  plus `devteam-browser crawl http://127.0.0.1:8099/ --max 80` with zero problems.
+- Each extension has tests in `../agora-extensions/tests/` that `tests/run.sh` also runs.
 
-### M7 Discovery
-- Full-text search over thread titles and posts (GBDB `fulltext`), filters: category, author, tag, date, solved.
-- Lists: latest, top (day/week/month/all), unread, unanswered, my threads, by tag.
-- RSS feeds (latest, per category), sitemap.xml, clean URLs (`/t/123-thread-title-slug`), OpenGraph meta tags.
-
-### M8 Moderation and admin
-- Report post/user with reason -> moderation queue (resolve / dismiss / act).
-- Mod tools: pin, lock, move, merge threads, split posts, soft delete/restore, edit, warn, suspend, ban.
-- Approval queue for trust level 0 users' first post (setting), word filter (block / replace list).
-- Audit log of every moderation and admin action.
-- Admin dashboard: stats (users, threads, posts per day - simple SVG charts), settings (forum name, logo,
-  registration open/closed, rate limits, trust level thresholds), category management, user management,
-  badge management, announcements banner.
-
-### M9 Privacy, API, polish
-- GDPR: download my data (JSON), delete my account (anonymise posts as "deleted user").
-- Read-only JSON API: `/api/v1/categories`, `/threads?category=`, `/threads/{id}`, `/users/{name}` (public data only).
-- Responsive design (mobile first), dark mode, keyboard navigation, accessible forms (labels, aria),
-  web app manifest + icons, print-friendly thread view.
-- No seed/demo script. Tests create their own data through the installer/CLI setup and the normal HTTP endpoints
-  (or a test-only fixture helper under `tests/`, never shipped in `public/` or `app/`).
-
-## 1b. Design: it must look modern (2025/2026 standard, comparable to Discourse / Flarum / Linear)
-- Own design system in `public/assets/css/`: CSS custom properties (colour tokens, spacing scale 4/8/12/16/24/32,
-  radius 8-12 px, shadows), one modern system font stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`)
-  or a locally hosted variable font, 16 px base, line-height 1.6, max content width ~1100 px.
-- Light and dark theme from the same tokens (`prefers-color-scheme` + manual toggle stored per user), WCAG AA
-  contrast in both.
-- Layout: sticky top bar (logo, search, new-thread button, notification bell with badge, avatar menu), thread
-  lists as clean cards/rows with avatar stack, category colour chip, tags, reply/view counts, relative time
-  ("vor 5 Min."); thread view with avatars, author badges/role chips, reaction bar, quote/reply buttons.
-- Inline SVG icons (own small icon set, e.g. Lucide-style paths copied into `app/Views/icons.php`), no emoji as icons.
-- Micro-interactions: hover/focus states, 150-200 ms transitions, skeleton/loading states for AJAX, toasts for
-  success/error, empty states with friendly text, `prefers-reduced-motion` respected.
-- Mobile first: works at 360 px width without horizontal scrolling, bottom-sheet style menus on phones.
-- Every page is checked in the browser (see 3.) on desktop AND mobile and rated with `devteam-browser look`;
-  target score >= 8/10, fix what the review lists.
-
-## 2. Non-functional requirements
-- Page render < 300 ms with test data of 60 threads / 400 posts (created by the tests) on this PC (measure in tests with the PHP built-in server).
-- No PHP warnings/notices (error_reporting E_ALL, display in dev, log in prod).
-- All forms: server-side validation with field-level error messages, old input preserved.
-
-## 3. Tests (the definition of done)
-- `tests/run.sh`: starts `php -S 127.0.0.1:8099` on a fresh temporary GBDB instance, runs all tests, stops the
-  server. Tests in Python 3 standard library only (`unittest`, `urllib`, `http.cookiejar`) as HTTP end-to-end
-  tests, plus `php tests/unit/*.php` for pure PHP units (markdown renderer, CSRF, validation, slug, trust levels).
-- Each milestone adds tests for every feature it adds, including permission tests (guest/member/mod/admin),
-  CSRF rejection, XSS escaping (post containing `<script>` must render escaped), rate limits.
-- Browser tests with the installed tool `devteam-browser` (headless Chromium, see `devteam-browser --help`):
-  `tests/browser/*.json` click-through flows (register -> login -> create thread -> reply -> react -> logout,
-  moderation flow, PM flow) run by `tests/run.sh` via `devteam-browser run --base http://127.0.0.1:8099 FILE`,
-  plus `devteam-browser crawl http://127.0.0.1:8099/ --max 80` with zero problems (no JS errors, no 404/500,
-  no PHP warnings, no overflow, no POST form without CSRF token).
-- `tests/run.sh` must exit 0 at the end of every milestone.
-
-## 4. Build order
-M1 (incl. installer) -> M2 -> M2b (OIDC) -> M4 (basic) -> M3 -> M4 (complete) -> M5 -> M6 -> M7 -> M8 -> M9.
+## 8. Build order and milestones
+1. **M1 Foundation**: cheat sheet, layout + design system + view slots, router, CSRF, `e()`, lang, test harness.
+2. **M2 Install**: `bin/agora install` (headless), web setup wizard steps 1-3 + 7, `install.sh`.
+3. **M3 Accounts** (C2) and **M4 Forum** (C3) -> a usable bare-bones forum.
+4. **M5 Extension system**: package format, API, manager UI, CLI, migrations, safe mode; registry tooling in
+   `../agora-extensions` (build, sign, Pages workflow); wizard steps 4-6; first extensions `agora/reactions` and
+   `agora/mentions` to prove the API.
+5. **M6 Moderation + admin + backup + privacy** (C4).
+6. **M7 Updates**: extension updates with rollback, core updater, cron.
+7. **M8** official extensions priority 1 (auth-oidc, auth-2fa, anti-spam), **M9** priority 2, **M10** priority 3,
+   **M11** priority 4 + themes + flavors.
+8. **M12 Polish**: design review of every page (desktop + mobile), docs (README with install guide, admin guide,
+   extension developer guide), final crawl.
 After each milestone: run tests, commit, update `PROGRESS.md` (done / open / known issues).
-If time runs out: a smaller, fully working and tested forum beats a big broken one.
+If time runs out: a smaller, fully working and tested core + extension system beats many broken features.
+
+## 9. Publishing (done by the supervisor, not by the team)
+The two repositories are published to GitHub only after they pass review: `agora` (core, releases with zips) and
+`agora-extensions` (GitHub Pages registry). The team prepares everything (Pages workflow, README, LICENSE, release
+script `bin/release.sh`) but never pushes anywhere. Until then the registry URL is configurable and the tests use
+the local test registry.

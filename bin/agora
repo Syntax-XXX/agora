@@ -798,6 +798,90 @@ switch ($command) {
         }
         break;
 
+    case 'worker':
+        require_once $projectRoot . '/app/Core/JobQueue.php';
+        require_once $projectRoot . '/app/Core/Worker.php';
+        $queue = new \Agora\Core\JobQueue($projectRoot);
+        $worker = new \Agora\Core\Worker($queue);
+        $workerSub = $argv[2] ?? '';
+        if ($workerSub === 'run') {
+            $workerId = $argv[3] ?? 'worker-' . getmypid();
+            $queueName = $argv[4] ?? 'default';
+            e("Worker '$workerId' starting on queue '$queueName' (Ctrl+C to stop)...");
+            $sig = null;
+            pcntl_signal(SIGINT, function () use ($sig) { exit(0); });
+            while (true) {
+                pcntl_signal_dispatch();
+                $results = $worker->runLoop($workerId, $queueName, maxIterations: 1, interval: 2);
+                if ($results[0]['status'] ?? '' === 'no_job') {
+                    e("  No jobs available, sleeping...");
+                }
+            }
+        } elseif ($workerSub === 'once') {
+            $workerId = $argv[3] ?? 'worker-' . getmypid();
+            $queueName = $argv[4] ?? 'default';
+            $result = $worker->runOnce($workerId, $queueName);
+            if ($result['status'] === 'no_job') {
+                e("No jobs available.");
+            } elseif ($result['status'] === 'success') {
+                e("✓ Job {$result['job_id']} completed.");
+            } else {
+                warn("✗ Job {$result['job_id']} failed: {$result['error']}");
+                exit(1);
+            }
+        } else {
+            warn("Usage: php bin/agora worker run [<worker-id> [<queue]]");
+            warn("       php bin/agora worker once [<worker-id> [<queue]]");
+            exit(1);
+        }
+        break;
+
+    case 'job':
+        require_once $projectRoot . '/app/Core/JobQueue.php';
+        $queue = new \Agora\Core\JobQueue($projectRoot);
+        $jobSub = $argv[2] ?? '';
+        if ($jobSub === 'add') {
+            $type = $argv[3] ?? '';
+            $payloadJson = $argv[4] ?? '{}';
+            if (empty($type)) {
+                warn("Usage: php bin/agora job add <type> <payload-json>");
+                exit(1);
+            }
+            $payload = json_decode($payloadJson, true);
+            if ($payload === null && json_last_error() !== JSON_ERROR_NONE) {
+                warn("Invalid JSON payload: " . json_last_error_msg());
+                exit(1);
+            }
+            $jobId = $queue->enqueue($type, $payload ?? []);
+            e("✓ Job enqueued: $jobId (type: $type)");
+        } elseif ($jobSub === 'list') {
+            $status = $argv[3] ?? null;
+            $jobs = $queue->listJobs($status);
+            if (empty($jobs)) {
+                e("No jobs found.");
+            } else {
+                e("Jobs (" . count($jobs) . "):");
+                foreach ($jobs as $job) {
+                    $statusStr = str_pad($job['status'] ?? 'unknown', 10);
+                    e("  {$job['id']}  [$statusStr]  {$job['type']}  (attempts: {$job['attempts']})");
+                }
+            }
+        } elseif ($jobSub === 'stats') {
+            $stats = $queue->getStats();
+            e("Queue statistics:");
+            e("  Total:    {$stats['total']}");
+            e("  Queued:   {$stats['queued']}");
+            e("  Running:  {$stats['running']}");
+            e("  Completed:{$stats['completed']}");
+            e("  Failed:   {$stats['failed']}");
+        } else {
+            warn("Usage: php bin/agora job add <type> <payload-json>");
+            warn("       php bin/agora job list [status]");
+            warn("       php bin/agora job stats");
+            exit(1);
+        }
+        break;
+
     case 'help':
     default:
         e('Agora CLI v1.0.0');
@@ -824,6 +908,13 @@ switch ($command) {
         e('');
         e('OIDC commands:');
         e('  oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]');
+        e('');
+        e('Worker / job commands:');
+        e('  worker run [<worker-id> [<queue]]   Run worker loop on a queue');
+        e('  worker once [<worker-id> [<queue]]  Process one job and exit');
+        e('  job add <type> <payload-json>       Enqueue a job');
+        e('  job list [status]                   List jobs by status');
+        e('  job stats                           Show queue statistics');
         e('');
         e('Run the installer to set up the forum:');
         e('  php bin/agora install');

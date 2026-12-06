@@ -65,7 +65,7 @@ $__name = trim((string)($__cfg['forum_name'] ?? ''));
 $__checks = [
   ['Forum name set', $__name !== '' && !in_array(strtolower($__name), ['agora', 'agora forum'], true), '/admin/settings', 'Set name'],
   ['First category created', count($__cats) > 0, '/admin/categories', 'Create category'],
-  ['Legal pages filled in', !empty($__cfg['legal_imprint']), '/legal/imprint', 'Review'],
+  ['Legal pages filled in', !empty($__cfg['legal_imprint']), '/admin/legal', 'Edit'],
   ['First thread posted', count($__threads) > 0, '/new', 'Start thread'],
 ];
 $__done = count(array_filter($__checks, fn($c) => $c[1]));

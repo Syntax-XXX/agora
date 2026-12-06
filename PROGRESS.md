@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: M13 dark/mobile screenshot pass, then M14 admin-in-browser
+STATUS: IN PROGRESS - next: M14 admin in the browser (A1 customizer, A3 users/groups, A4-A9; A2 category edit/delete and A10 legal editor done), then M15-M18
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing
@@ -171,3 +171,9 @@ python tests/acceptance/acceptance.py
 - All 9 migration SQL files pass `CREATE TABLE` check
 - All 9 Extension.php files pass namespace, interface, method, and pattern tests
 - **608 tests passing (0 failures)**
+
+## Round (Sonnet 5.5, tech lead) - M13 finish + start of M14
+- REVIEW 40-45 fixed and verified with screenshots (desktop/mobile x light/dark): login/register layout, dark mode (theme.js + toggle), home container/empty states, admin dashboard checklist, settings single form with logo/favicon upload (/media/), category create form.
+- M14 started: A2 category edit/delete routes (delete moves threads to no category), A10 legal pages editor (/admin/legal, plain text, escaped), checklist item wired to it.
+- Open in M14: A1 theme customizer, A3 users/groups, A4 registration/safety, A5 email templates + test mail, A6 moderation queue, A7 registry browser, A8 updates, A9 backups UI.
+- All three acceptance tests green (22/22, 27/27, 28/28). Everything was done by the lead directly (no worker batches this round: changes were CSS/glue in shared files).

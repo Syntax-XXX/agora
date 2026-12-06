@@ -955,6 +955,68 @@ Router::any('/admin/categories', function () {
     include __DIR__ . '/app/Views/admin_categories.page.php';
 });
 
+// GET|POST /admin/legal - edit imprint / privacy / rules
+Router::any('/admin/legal', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+    $lang = []; $viewSlots = []; $success = '';
+    $configFile = __DIR__ . '/storage/app.config.json';
+    $config = file_exists($configFile) ? (json_decode(file_get_contents($configFile), true) ?: []) : [];
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = 'Invalid CSRF token.';
+        } else {
+            foreach (['legal_imprint', 'legal_privacy', 'legal_rules'] as $k) {
+                $config[$k] = mb_substr(trim((string)($_POST[$k] ?? '')), 0, 50000);
+            }
+            file_put_contents($configFile, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+            $success = 'Legal pages saved.';
+        }
+    }
+    include __DIR__ . '/app/Views/admin_legal.page.php';
+});
+
+// POST /admin/categories/delete/{id} - delete a category (threads are moved to "no category")
+Router::post('/admin/categories/delete/{id}', function ($params) {
+    \Agora\Core\Auth\AuthManager::require_admin();
+    if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) { http_response_code(403); echo 'Invalid CSRF token.'; exit; }
+    $db = \Agora\Core\Database::getInstance();
+    $id = (int)($params['id'] ?? 0);
+    $db->update('threads', ['category_id' => null], ['category_id' => $id]);
+    $db->deleteWhere('categories', ['id' => $id]);
+    header('Location: /admin/categories');
+    exit;
+});
+
+// GET|POST /admin/categories/edit/{id} - edit a category
+Router::any('/admin/categories/edit/{id}', function ($params) {
+    \Agora\Core\Auth\AuthManager::require_admin();
+    $lang = []; $viewSlots = []; $success = '';
+    $db = \Agora\Core\Database::getInstance();
+    $id = (int)($params['id'] ?? 0);
+    $rows = $db->select('categories', [], ['id' => $id]);
+    if (empty($rows)) { http_response_code(404); include __DIR__ . '/app/Views/404.page.php'; exit; }
+    $cat = $rows[0];
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = 'Invalid CSRF token.';
+        } else {
+            $name = trim((string)($_POST['name'] ?? ''));
+            $color = trim((string)($_POST['color'] ?? ''));
+            if ($name === '') { $error = 'Please enter a category name.'; }
+            else {
+                $db->update('categories', [
+                    'name' => $name,
+                    'description' => trim((string)($_POST['description'] ?? '')),
+                    'color' => preg_match('/^#[0-9a-fA-F]{6}$/', $color) ? $color : ($cat['color'] ?? '#1F6F5C'),
+                ], ['id' => $id]);
+                $success = 'Category saved.';
+                $cat = $db->select('categories', [], ['id' => $id])[0];
+            }
+        }
+    }
+    include __DIR__ . '/app/Views/admin_category_edit.page.php';
+});
+
 // GET /admin/users - Admin users page
 Router::get('/admin/users', function () {
     \Agora\Core\Auth\AuthManager::require_admin();

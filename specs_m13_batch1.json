@@ -1,0 +1,47 @@
+[
+  {
+    "task_id": "m13_01_routes",
+    "file": "forum_routes.php",
+    "spec": "Update forum_routes.php to use DESIGN.md-compliant view pages:\n1. Change /login route (line ~189) to include 'app/Views/forum_login.page.php' instead of 'app/Views/login.page.php'\n2. Change /register route (line ~382) to include 'app/Views/forum_register.page.php' instead of 'app/Views/register.page.php'\n3. Change /new route (line ~463) to include 'app/Views/forum_post.page.php' instead of 'app/Views/new_thread.page.php' (forum_post already handles both new thread and reply)\n4. Keep all other logic (auth checks, CSRF, redirects) exactly the same - only change the include paths\n5. Do NOT delete the old view files (login.page.php, register.page.php, new_thread.page.php) - they may be referenced elsewhere\n\nVerify with: php -l forum_routes.php && grep -n 'forum_login.page\\|forum_register.page\\|forum_post.page' forum_routes.php"
+  },
+  {
+    "task_id": "m13_02_home",
+    "file": "app/Views/forum_home.page.php",
+    "spec": "Fix forum_home.page.php per REVIEW.md item 27:\n1. Thread list and sidebar must be side-by-side on desktop (already using forum-container with main+aside - verify CSS grid works)\n2. Thread excerpt: change line 207 from `mb_strimwidth($thread['title'] ?? '', 0, 120, '…')` to show actual content preview from $thread['content_preview'] or $thread['excerpt'] - if not available, keep title but don't repeat it as excerpt\n3. Stats box (sidebar): ensure $config['stats_threads'], $config['stats_posts'], $config['stats_users'] are populated from database/config - currently shows 0/0/0\n4. Category counts: ensure $cat['thread_count'] is populated for each category in sidebar - currently shows 0\n5. Timestamp: ensure 'Just now' and other relative times appear INSIDE the thread-item card, not outside - check line 212 thread-meta-item\n6. Use DESIGN.md tokens throughout: --text, --text-muted, --accent, --border, --radius-panel, --space-*, var(--font-body), var(--font-display)\n7. Ensure empty state uses DESIGN.md empty-state pattern (illustration, title, description, CTA)\n8. Keep all existing functionality (pagination, badges, category filter, mobile tabs)\n\nVerify with: php -l app/Views/forum_home.page.php && grep -c 'var(--' app/Views/forum_home.page.php"
+  },
+  {
+    "task_id": "m13_03_thread",
+    "file": "app/Views/forum_thread.page.php",
+    "spec": "Fix forum_thread.page.php per REVIEW.md item 28:\n1. First post author name: ensure each post shows author name (currently missing on first post) - add author display with link to /u/{username}\n2. Avatar initials: change line with 'U' fallback to use first letter of username: `strtoupper(mb_substr($post['author'] ?? 'U', 0, 1))`\n3. Relative timestamps: replace raw datetime with relative time format (e.g., '2h ago', 'Yesterday', 'Jan 15') - use a helper function or inline logic\n4. Thread title: ensure h1 uses Fraunces 30px (var(--font-display) var(--text-2xl) font-weight-600) not 16px - check current title styling\n5. Permalinks (# links): style # links as quiet text with hover underline, not noisy buttons - use `--text-muted` color, small size\n6. Reply area: 'Login to reply' should be quiet text + primary button, not prominent - redesign the reply form header\n7. Use DESIGN.md tokens throughout: --text, --text-muted, --accent, --border, --bg, --bg-elevated, --radius-panel, --space-*, var(--font-body), var(--font-display)\n8. Ensure post content uses proper typography (line-height, spacing, code blocks, blockquotes)\n9. Keep all existing functionality (pagination, reply form, markdown preview, quotes)\n\nVerify with: php -l app/Views/forum_thread.page.php && grep -c 'var(--' app/Views/forum_thread.page.php"
+  },
+  {
+    "task_id": "m13_04_admin_categories",
+    "file": "app/Views/admin_categories.page.php",
+    "spec": "Redesign admin_categories.page.php to use DESIGN.md admin layout (match forum_admin.page.php pattern):\n1. Use admin-layout with admin-sidebar (240px) and admin-content\n2. Sidebar: use forum_admin.page.php sidebar pattern with proper nav links (Dashboard, Categories, Users, Settings, Extensions, Logs, Backups, Threads)\n3. Content: category table with DESIGN.md tokens (--border, --radius-control, --space-*, var(--font-body), var(--font-mono for IDs))\n4. Category rows: show color dot, name, slug, thread count, actions (edit/delete)\n5. Add category button: btn-primary with plus icon\n6. Empty state: DESIGN.md empty-state pattern\n7. Use CSS variables: --bg, --bg-elevated, --text, --text-muted, --accent, --border, --danger\n8. Responsive: sidebar collapses on mobile, mobile tab bar at bottom\n9. Keep all existing functionality (CSRF, form handling, validation)\n\nVerify with: php -l app/Views/admin_categories.page.php && grep -c 'admin-layout\\|admin-sidebar\\|var(--' app/Views/admin_categories.page.php"
+  },
+  {
+    "task_id": "m13_05_admin_users",
+    "file": "app/Views/admin_users.page.php",
+    "spec": "Redesign admin_users.page.php to use DESIGN.md admin layout (match forum_admin.page.php pattern):\n1. Use admin-layout with admin-sidebar (240px) and admin-content\n2. Sidebar: same as admin_categories with active 'Users' link\n3. Content: user table with columns (ID, Username, Email, Role, Status, Posts, Joined, Actions)\n3. Use DESIGN.md tokens: --bg, --bg-elevated, --text, --text-muted, --accent, --border, --danger, --radius-control, --space-*, var(--font-body), var(--font-mono)\n4. Role badges: admin=accent, mod=highlight, user=muted\n5. Status badges: active=success, banned=danger, pending=warning\n6. Actions: edit, ban/unban, delete (with confirmation)\n7. Empty state and pagination\n8. Responsive: sidebar collapses on mobile\n9. Keep all existing functionality (CSRF, search, pagination)\n\nVerify with: php -l app/Views/admin_users.page.php && grep -c 'admin-layout\\|admin-sidebar\\|var(--' app/Views/admin_users.page.php"
+  },
+  {
+    "task_id": "m13_06_admin_settings",
+    "file": "app/Views/admin_settings.page.php",
+    "spec": "Redesign admin_settings.page.php to use DESIGN.md admin layout (match forum_admin.page.php pattern):\n1. Use admin-layout with admin-sidebar (240px) and admin-content\n2. Sidebar: same pattern with active 'Settings' link\n3. Content: organized sections (General, Appearance, Registration, Posting, Email, Advanced)\n4. Each section: card with section title, description, form fields using DESIGN.md form-input, form-select, form-textarea\n5. Use DESIGN.md tokens throughout\n6. Save button per section or single save at bottom\n7. Keep existing functionality (CSRF, validation, config persistence)\n\nVerify with: php -l app/Views/admin_settings.page.php && grep -c 'admin-layout\\|admin-sidebar\\|var(--' app/Views/admin_settings.page.php"
+  },
+  {
+    "task_id": "m13_07_admin_threads",
+    "file": "app/Views/admin_threads.page.php",
+    "spec": "Redesign admin_threads.page.php to use DESIGN.md admin layout (match forum_admin.page.php pattern):\n1. Use admin-layout with admin-sidebar (240px) and admin-content\n2. Sidebar: same pattern with active 'Threads' link\n3. Content: thread table with columns (ID, Title, Author, Category, Replies, Views, Status, Created, Actions)\n4. Status badges: normal, pinned, locked\n5. Actions: view, pin/unpin, lock/unlock, delete\n6. Use DESIGN.md tokens throughout\n7. Search/filter by category, status, author\n8. Pagination\n9. Keep existing functionality\n\nVerify with: php -l app/Views/admin_threads.page.php && grep -c 'admin-layout\\|admin-sidebar\\|var(--' app/Views/admin_threads.page.php"
+  },
+  {
+    "task_id": "m13_08_admin_logs",
+    "file": "app/Views/admin_logs.page.php",
+    "spec": "Redesign admin_logs.page.php to use DESIGN.md admin layout (match forum_admin.page.php pattern):\n1. Use admin-layout with admin-sidebar (240px) and admin-content\n2. Sidebar: same pattern with active 'Logs' link\n3. Content: log table with columns (Time, Level, Channel, Message, Context)\n4. Level badges: debug=muted, info=accent, warning=highlight, error=danger, critical=danger\n5. Use DESIGN.md tokens, var(--font-mono) for timestamps and context\n6. Filter by level, date range, channel\n7. Pagination\n8. Keep existing functionality\n\nVerify with: php -l app/Views/admin_logs.page.php && grep -c 'admin-layout\\|admin-sidebar\\|var(--' app/Views/admin_logs.page.php"
+  },
+  {
+    "task_id": "m13_09_admin_backups",
+    "file": "app/Views/admin_backups.page.php",
+    "spec": "Redesign admin_backups.page.php to use DESIGN.md admin layout (match forum_admin.page.php pattern):\n1. Use admin-layout with admin-sidebar (240px) and admin-content\n2. Sidebar: same pattern with active 'Backups' link\n3. Content: two sections - Create Backup (button with spinner) and Existing Backups (table with Date, Size, Type, Actions)\n4. Actions: download, restore (with confirmation), delete\n5. Use DESIGN.md tokens throughout\n6. Progress indicator for backup creation\n7. Keep existing functionality\n\nVerify with: php -l app/Views/admin_backups.page.php && grep -c 'admin-layout\\|admin-sidebar\\|var(--' app/Views/admin_backups.page.php"
+  }
+]

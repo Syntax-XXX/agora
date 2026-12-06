@@ -187,6 +187,41 @@ Router::any('/install/admin', function () {
 
 // Login page
 Router::any('/login', function () {
+    require_once __DIR__ . '/app/Core/helpers.php';
+    require_once __DIR__ . '/app/Core/Auth/AuthManager.php';
+
+    // Handle POST login
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $_SESSION['flash'] = ['error' => 'Invalid CSRF token. Please try again.'];
+            header('Location: /login');
+            exit;
+        }
+        $identifier = trim($_POST['username'] ?? '');
+        $password   = $_POST['password'] ?? '';
+
+        if ($identifier === '' || $password === '') {
+            $_SESSION['flash'] = ['error' => 'Please enter your username and password.', 'old' => ['username' => $identifier]];
+            header('Location: /login');
+            exit;
+        }
+
+        $user = \Agora\Core\Auth\AuthManager::attempt($identifier, $password);
+        if ($user !== null) {
+            // Set redirect after login
+            $redirect = $_POST['redirect'] ?? $_GET['redirect'] ?? '/';
+            header('Location: ' . $redirect);
+            exit;
+        }
+
+        $_SESSION['flash'] = ['error' => 'Invalid username or password.', 'old' => ['username' => $identifier]];
+        header('Location: /login');
+        exit;
+    }
+
+    // Generate CSRF token for the form
+    csrf_token();
+
     $langFile = __DIR__ . '/app/Lang/en.php';
     $lang = file_exists($langFile) ? require $langFile : [];
     $viewSlots = [];
@@ -198,7 +233,7 @@ Router::any('/login', function () {
         $oidcProviders = json_decode(file_get_contents($oidcConfigFile), true) ?: [];
     }
 
-    include __DIR__ . '/app/Views/login.page.php';
+    include __DIR__ . '/app/Views/forum_login.page.php';
 });
 
 // Logout page
@@ -380,83 +415,100 @@ Router::get('/admin/extensions', function () {
 
 // GET /register - Registration form
 Router::any('/register', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
-    $viewSlots = [];
-    $error = '';
+    require_once __DIR__ . '/app/Core/helpers.php';
+    require_once __DIR__ . '/app/Core/Auth/AuthManager.php';
+    require_once __DIR__ . '/app/Core/Auth/User.php';
 
+    // Handle POST registration
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
-            $error = 'Invalid CSRF token. Please try again.';
-        } else {
-            $username = trim($_POST['username'] ?? '');
-            $email = trim($_POST['email'] ?? '');
-            $password = $_POST['password'] ?? '';
-            $password2 = $_POST['password_confirm'] ?? '';
+            $_SESSION['flash'] = ['errors' => ['csrf' => 'Invalid CSRF token. Please try again.'], 'old' => $_POST];
+            header('Location: /register');
+            exit;
+        }
+        $username = trim($_POST['username'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+        $password2 = $_POST['password_confirm'] ?? '';
 
-            if (!$username || !$email || !$password) {
-                $error = 'All fields are required.';
-            } elseif ($password !== $password2) {
-                $error = 'Passwords do not match.';
-            } elseif (strlen($username) < 3 || strlen($username) > 32) {
-                $error = 'Username must be 3-32 characters.';
-            } elseif (!ctype_alnum($username)) {
-                $error = 'Username must be alphanumeric.';
-            } elseif (strlen($password) < 6) {
-                $error = 'Password must be at least 6 characters.';
+        $regErrors = [];
+        if (!$username || !$email || !$password) {
+            $regErrors['required'] = 'All fields are required.';
+        }
+        if ($password !== $password2) {
+            $regErrors['password'] = 'Passwords do not match.';
+        }
+        if (!$regErrors && (strlen($username) < 3 || strlen($username) > 32)) {
+            $regErrors['username'] = 'Username must be 3-32 characters.';
+        }
+        if (!$regErrors && !ctype_alnum($username)) {
+            $regErrors['username'] = 'Username must be alphanumeric.';
+        }
+        if (!$regErrors && strlen($password) < 6) {
+            $regErrors['password'] = 'Password must be at least 6 characters.';
+        }
+        if (!$regErrors) {
+            $existing = \Agora\Core\Auth\User::find($username);
+            if ($existing) {
+                $regErrors['username'] = 'Username already taken.';
+            } elseif (User::findByEmail($email)) {
+                $regErrors['email'] = 'Email already registered.';
             } else {
-                // Check if username or email already exists
-                $existing = \Agora\Core\Auth\User::find($username);
-                if ($existing) {
-                    $error = 'Username already taken.';
-                } elseif (\Agora\Core\Auth\User::findByEmail($email)) {
-                    $error = 'Email already registered.';
+                // Get registration mode
+                $configFile = __DIR__ . '/storage/app.config.json';
+                $config = [];
+                if (file_exists($configFile)) {
+                    $config = json_decode(file_get_contents($configFile), true) ?: [];
+                }
+                $regMode = $config['registration_mode'] ?? 'public';
+
+                if ($regMode === 'closed') {
+                    $regErrors['system'] = 'Registration is currently closed.';
+                } elseif ($regMode === 'invite' && empty($_POST['invite_code'])) {
+                    $regErrors['code'] = 'An invite code is required.';
                 } else {
-                    // Get registration mode
-                    $configFile = __DIR__ . '/storage/app.config.json';
-                    $config = [];
-                    if (file_exists($configFile)) {
-                        $config = json_decode(file_get_contents($configFile), true) ?: [];
+                    // Create user
+                    $storageDir = __DIR__ . '/storage/data/';
+                    $usersFile = $storageDir . 'users.json';
+                    $users = file_exists($usersFile) ? json_decode(file_get_contents($usersFile), true) ?? [] : [];
+
+                    $maxId = 0;
+                    foreach ($users as $u) {
+                        if (isset($u['id']) && $u['id'] > $maxId) $maxId = $u['id'];
                     }
-                    $regMode = $config['registration_mode'] ?? 'public';
 
-                    if ($regMode === 'closed') {
-                        $error = 'Registration is currently closed.';
-                    } elseif ($regMode === 'invite' && empty($_POST['invite_code'])) {
-                        $error = 'An invite code is required.';
-                    } else {
-                        // Create user
-                        $storageDir = __DIR__ . '/storage/data/';
-                        $usersFile = $storageDir . 'users.json';
-                        $users = file_exists($usersFile) ? json_decode(file_get_contents($usersFile), true) ?? [] : [];
+                    $newUser = [
+                        'id' => $maxId + 1,
+                        'username' => $username,
+                        'email' => $email,
+                        'password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
+                        'role' => 'member',
+                        'status' => 'active',
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'is_suspended' => false,
+                    ];
+                    $users[] = $newUser;
+                    file_put_contents($usersFile, json_encode($users, JSON_PRETTY_PRINT));
 
-                        $maxId = 0;
-                        foreach ($users as $u) {
-                            if (isset($u['id']) && $u['id'] > $maxId) $maxId = $u['id'];
-                        }
-
-                        $newUser = [
-                            'id' => $maxId + 1,
-                            'username' => $username,
-                            'email' => $email,
-                            'password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
-                            'role' => 'member',
-                            'status' => 'active',
-                            'created_at' => date('Y-m-d H:i:s'),
-                            'is_suspended' => false,
-                        ];
-                        $users[] = $newUser;
-                        file_put_contents($usersFile, json_encode($users, JSON_PRETTY_PRINT));
-
-                        header('Location: /login?registered=1');
-                        exit;
-                    }
+                    $_SESSION['flash'] = ['success' => 'Registration successful! Please log in.'];
+                    header('Location: /login?registered=1');
+                    exit;
                 }
             }
         }
+        $_SESSION['flash'] = ['errors' => $regErrors, 'old' => $_POST];
+        header('Location: /register');
+        exit;
     }
 
-    include __DIR__ . '/app/Views/register.page.php';
+    // Generate CSRF token for the form
+    csrf_token();
+
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    include __DIR__ . '/app/Views/forum_register.page.php';
 });
 
 // GET /new - New thread form (requires login); guests get redirect
@@ -534,7 +586,7 @@ Router::any('/new', function () {
         $categories = [];
     }
 
-    include __DIR__ . '/app/Views/new_thread.page.php';
+    include __DIR__ . '/app/Views/forum_post.page.php';
 });
 
 // GET /latest - Latest threads

@@ -261,6 +261,7 @@ try { $categories = $db->select('categories'); } catch (\Exception $e) { $catego
     </div>
 
     <!-- ===== Main Content ===== -->
+    <div class="forum-layout">
     <main class="forum-main">
       <div class="forum-container">
         <!-- Thread list - dense rows -->
@@ -411,6 +412,7 @@ try { $categories = $db->select('categories'); } catch (\Exception $e) { $catego
         </ul>
       </section>
     </aside>
+    </div>
 
     <!-- ===== Mobile Bottom Tab Bar ===== -->
     <nav class="forum-mobile-tabs" aria-label="Mobile navigation">

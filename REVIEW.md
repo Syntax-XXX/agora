@@ -75,5 +75,5 @@ PROGRESS.md says "STATUS: COMPLETE - all milestones M1-M11 done" - that is not t
     OIDC login bypass) is still open.
 24. New supervisor acceptance test part 3: `python3 tests/acceptance/acceptance_platform.py` (registry build +
     signature, flavor install, tamper refusal, real OIDC login against a mock provider with 7 attack cases).
-    Current result 12/26 (several of those 12 only pass because nothing happens yet). It is now part of the
+    Current result 4/26. It is now part of the
     round gate. Never edit tests/acceptance/*.py.

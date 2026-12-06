@@ -224,4 +224,11 @@ Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-
     and `url(  'HTTPS://...')` with unusual whitespace/case/comments in between (`url(/**/https:`). Simplest safe rule:
     reject any backslash, any `/*` comment, `image-set`, `@import`, `@font-face` with non-relative src, and allow
     url() only with a relative path starting with `/media/` or `/assets/`. Add tests for each bypass.
-49. **FIXED (Sonnet round, found while building invites)** - invite-only registration accepted ANY non-empty invite code. Codes are now real (admin page /admin/invites, single/multi use, expiry, revoke) and validated + consumed on registration. Test: tests/e2e/test_safety.py.
+50. **FIXED (Sonnet round, found while building invites; was mis-numbered 49)** - invite-only registration accepted ANY non-empty invite code. Codes are now real (admin page /admin/invites, single/multi use, expiry, revoke) and validated + consumed on registration. Test: tests/e2e/test_safety.py.
+
+## Supervisor check 20:45 - item 49 is still OPEN
+The Sonnet round reused the number 49 for its invite fix (now renumbered 50), so the custom CSS item was never worked on.
+`php tests/acceptance/css_bypass_check.php .` today: 5 of 8 cases FAIL - `@\69mport`, `u\72l(`, `image-set("https://..")`,
+`-webkit-image-set(..)` and `url(/**/https://..)` are all accepted by Appearance::cssError(). Fix as described in item 49
+(reject backslashes, comments, image-set, non-relative url()), add the cases to tests/unit, and make the check print 9x PASS.
+Use the next free number (51+) for new items.

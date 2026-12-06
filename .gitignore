@@ -3,3 +3,4 @@ storage/
 __pycache__/
 gbdb_framework/GBDB_GQL/.DB/.storage/
 gbdb_framework/GBDB_GQL/.DB/.system/
+.wiki-build/

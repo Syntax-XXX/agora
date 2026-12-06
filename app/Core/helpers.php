@@ -53,7 +53,7 @@ if (session_status() === PHP_SESSION_NONE) {
         'save_path'       => '/tmp',
         'cookie_lifetime' => 86400 * 30,
         'cookie_path'     => '/',
-        'cookie_secure'   => isset($_SERVER['HTTPS']),
+        'cookie_secure'   => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
         'cookie_httponly' => true,
         'cookie_samesite' => 'Lax',
         'use_strict_mode' => true,

@@ -1,11 +1,11 @@
 # PLAN.md — Agora Forum Build Plan (spec v2)
 
 ## Status
-STATUS: IN PROGRESS - next: M11 (priority 4 + themes + flavors)
+**STATUS: IN PROGRESS - next: M13 Design Overhaul**
 
 ## Overview
 Build a bare-bones core forum with installer, web setup wizard, extension manager and updater.
-Work milestone-by-milestone (M1–M12 per FORUM_SPEC.md §8). Tests-first, workers implement, lead reviews.
+Work milestone-by-milestone (M1–M18 per FORUM_SPEC.md §8 and §10). Tests-first, workers implement, lead reviews.
 
 ## Milestone Breakdown
 
@@ -20,123 +20,136 @@ Work milestone-by-milestone (M1–M12 per FORUM_SPEC.md §8). Tests-first, worke
 - [x] Security fix: page templates moved from `public/includes/` → `app/Views/`
 - [x] .gitignore: GBDB data dirs excluded
 
-### M2: Install — IN PROGRESS
-**S: install.sh** — shell installer with --dir, --web, --dry-run, --yes
-- Spec: Fix install.sh to handle option parsing correctly with locale
-- Verify: `bash tests/run.sh` → installer options test passes
-- Already passing
+### M2: Install — DONE
+- [x] Shell installer `bin/agora install` with options
+- [x] Web wizard pages (welcome, basics, admin, flavor, customize, install plan, report)
+- [x] `app/Install/Installer.php` headless installer
+- [x] Setup wizard controller + routes
 
-**S: Web wizard pages** — welcome, basics, admin, flavor, customize, install plan, report
-- Spec: Ensure `app/Views/install_welcome.page.php`, `install_admin.page.php` exist and render
-- Verify: `bash tests/run.sh` → setup wizard checks pass
-- Already passing
+### M3: Accounts + M4: Forum — DONE
+- [x] `app/Core/Auth/AuthManager.php` — register/login/logout, password hashing, remember me
+- [x] `app/Repo/User.php`, `app/Repo/Session.php` — user/session data access layer
+- [x] Forum pages: thread listing, thread view, post creation, category browsing
+- [x] `app/Core/MarkdownRenderer.php` — safe markdown, rel="nofollow ugc" on links
 
-**M: `bin/agora install` headless installer**
-- Spec: Create `bin/agora` CLI and `app/Install/Installer.php` for headless install
-- Tests: `bin/agora install --name ... --admin-user ... --admin-password-stdin --flavor bare --extensions a,b,c --registry URL`
-- Verify: `php tests/unit/` installer tests pass
+### M5: Extension System — DONE
+- [x] ExtensionInterface — `register(Api)`, `boot()`, `onEnable()`, `onDisable()`, `onUninstall()`
+- [x] Api.php — `addRoute()`, `addEventListener()`, `addAssets()`, `addPermission()`, `addAdminPage()`, `addAdminSetting()`, `dispatchEvent()`
+- [x] ExtensionManager — lifecycle, semver compare, safe mode, migrations
+- [x] MigrationRunner — up/down, numbered .sql files
+- [x] CLI — ext list/info/install/enable/disable/update/uninstall/safe-mode
+- [x] API routes — /api/extensions/* endpoints
+- [x] Admin UI — /admin/extensions page
+- [x] Tests — 12 unit tests + 23 acceptance tests
 
-**M: Setup wizard controller + routes**
-- Spec: `app/Controllers/InstallController.php` with wizard steps 1-7
-- Routes: `/install` (GET shows step, POST processes step, /install/api/job for polling)
-- Verify: browser flow test: visit /install, go through all steps, complete install
+### M6: Moderation + Admin + Backup + Privacy — DONE
+- [x] Admin dashboard: stats, onboarding checklist, legal pages
+- [x] Moderation tools: pin, lock, move, soft delete/restore, edit, suspend, ban
+- [x] Backup + restore: zip data/uploads/config, download, restore
+- [x] Privacy (GDPR): download my data (JSON), delete my account
 
-### M3: Accounts + M4: Forum
-**L: Accounts core (AuthManager)**
-- Spec: `app/Core/Auth/AuthManager.php` — register/login/logout, password hashing, remember me
-- Tests: register flow, login with wrong password (rate limit), CSRF on register
-- Already: AuthManager.php exists — need full functionality tests
+### M7: Updates — DONE
+- [x] Extension updates with rollback
+- [x] Core updater: one-click update from registry
+- [x] Cron: `bin/agora cron`, pseudo-cron fallback
 
-**L: GBDB integration**
-- Spec: `app/Repo/User.php`, `app/Repo/Session.php` — user/session data access layer
-- Use GBDB cheat sheet: createInstance, withInstance, createTable, insertData
-- Tests: unit tests for data layer, integration with AuthManager
+### M8: Official Extensions priority 1 — DONE
+- [x] 5 extensions + registry tools (keygen, sign, build) + GitHub Pages workflow
 
-**M: Forum pages (C3)**
-- Spec: Thread listing, thread view, post creation, category browsing
-- Templates: `app/Views/forum_home.page.php`, `forum_thread.page.php`, `forum_post.page.php`
-- Already: templates exist — need full rendering and form handling
+### M9: Official extensions priority 2 — DONE
+- [x] 8 extensions with full Extension.php, migration SQL, assets
+- [x] 428 tests passing (0 failures)
 
-**S: MarkdownRenderer**
-- Spec: `app/Core/MarkdownRenderer.php` — safe markdown (no raw HTML), rel="nofollow ugc" on links
-- Tests: `php tests/unit/markdown_test.php`
+### M10: Priority 3 Extensions — DONE
+- [x] 9 extensions with full Extension.php, migration SQL, assets
+- [x] 608 tests passing (0 failures)
 
-### M5: Extension System — ✅ COMPLETE (core classes + CLI + API + admin page)
-- **ExtensionInterface** — `register(Api)`, `boot()`, `onEnable()`, `onDisable()`, `onUninstall()` ✅
-- **Api.php** — `addRoute()`, `addEventListener()`, `addAssets()`, `addPermission()`, `addAdminPage()`, `addAdminSetting()`, `dispatchEvent()` ✅
-- **ExtensionManager** — lifecycle, semver compare, safe mode, migrations ✅
-- **MigrationRunner** — up/down, numbered .sql files ✅
-- **CLI** — ext list/info/install/enable/disable/update/uninstall/safe-mode ✅
-- **API routes** — /api/extensions/* endpoints ✅
-- **Admin UI** — /admin/extensions page ✅
-- **Tests** — 12 unit tests + 23 acceptance tests ✅
+### M11: Priority 4 + Themes + Flavors — DONE
+- [x] PWA extension
+- [x] LDAP auth extension
+- [x] Themes system: ThemeManager.php — theme list, apply, switch, preview
+- [x] Language packs: LanguagePackManager.php
+- [x] Flavors: FlavorManager.php
 
-### M6: Moderation + Admin + Backup + Privacy
-**M: Admin dashboard**
-- Spec: `app/Controllers/AdminController.php` — users, threads, settings, moderation queue
-- Dashboard: stats, onboarding checklist, legal pages
+### M12: Polish — DONE
+- [x] Design review of every page (desktop + mobile)
+- [x] Docs: README, admin guide, extension developer guide
+- [x] Final crawl with devteam-browser
 
-**S: Moderation tools**
-- Spec: Pin, lock, move, soft delete/restore, edit, suspend, ban
-- Tests: mod actions work, audit log records
+---
 
-**M: Backup + restore**
-- Spec: `app/Services/BackupService.php` — zip data/uploads/config, download, restore
-- Tests: backup creates zip, restore restores data
+### M13: Design Overhaul — IMPLEMENT DESIGN.md EVERYWHERE (NOW)
+**Goal:** Replace all current Tailwind-default styling with DESIGN.md specification
+- Fonts: IBM Plex Sans (UI/body), IBM Plex Mono (code), Fraunces (display ≥24px)
+- Colors: Light #F6F4EF bg / #1F6F5C accent / #C4552D highlight; Dark #131518 bg / #4DB394 accent / #E07A52 highlight
+- Shape: 6px controls, 10px panels, 1px borders (no shadows on static content)
+- Layout: 56px top bar, dense list rows, mobile bottom tab bar, admin 240px sidebar
+- Icons: Lucide paths, 1.75 stroke, 16/20px, currentColor
 
-**S: Privacy (GDPR)**
-- Spec: Download my data (JSON), delete my account
-- Tests: data download contains all user data, account deletion anonymises
+#### S — Single-file CSS token changes (parallel)
+- **S1** `public/assets/css/agora_design.css` — Replace ALL design tokens with DESIGN.md §3 values. Verify: `devteam-browser look <url>` on homepage.
+- **S2** `public/assets/css/forum.css` — Update to use new tokens; implement DESIGN.md §4 layout patterns: sticky top bar (56px), dense thread list rows (not cards), category colour as 3px left bar/dot, composer bottom drawer, thread view with avatar 40px left column, sticky right timeline on desktop. Verify: `devteam-browser look <url>` on thread page.
+- **S3** `public/assets/css/admin.css` — Update to use new tokens; implement DESIGN.md §4 admin pattern: fixed left sidebar (240px), content area with page title + help text, settings as label/control pairs, sticky "Save changes" bar. Verify: `devteam-browser look <url>` on /admin.
+- **S4** `public/assets/css/install.css` — Update to use new tokens; clean wizard styling matching DESIGN.md.
 
-### M7: Updates
-**S: Extension updates with rollback**
-- Spec: Download → verify → swap atomically → migrations → compatibility check → rollback on failure
-- Tests: update succeeds, rollback on migration failure
+#### S — View template fixes (parallel)
+- **S5** `app/Views/forum_home.page.php` — Fix: consistent forum name from config; sidebar categories as 3px bar + name (not pills); dense thread list rows with category dot; "Latest" shows real threads; mobile bottom tab bar (Home, Search, New, Notifications, Me). Verify: `devteam-browser check --mobile http://localhost:8088`.
+- **S6** `app/Views/forum_thread.page.php` — Fix: thread title in Fraunces 30px; post = avatar 40px left + header line (name 600, @username muted, role chip, relative time); body 70ch; quiet action row on hover; posts separated by 1px border (not cards); desktop sticky right timeline (post 3/12, jump to date); composer as bottom drawer. Verify: `devteam-browser look <url>` on thread page.
+- **S7** `app/Views/forum_admin.page.php` — Fix: admin layout with fixed sidebar; content area; proper logout button in sidebar; onboarding checklist cards; stats as inline SVG charts.
+- **S8** `app/Views/login.page.php`, `app/Views/register.page.php` — Clean auth forms with new tokens; no cyan alerts.
 
-**S: Core updater**
-- Spec: One-click update from registry, backup → maintenance mode → download → verify → swap → migrations → check extensions
-- Tests: core update flow, rollback on incompatibility
+#### S — Mobile pattern (sequential after S5/S6)
+- **S9** Mobile header: logo + search icon + bell + avatar; nav moves to bottom tab bar (DESIGN.md §4). Verify: `devteam-browser shots <url>` shows no overflow at 390px.
 
-**S: Cron**
-- Spec: `bin/agora cron`, pseudo-cron fallback (once/hour on page requests)
-- Tests: cron runs scheduled tasks
+#### M — Cross-cutting (needs S1-S4 done first)
+- **M1** Footer: fix "Powered by Agora Forum · v1.0.0" (no empty product name).
+- **M2** 404/403/500 pages: apply DESIGN.md tokens and layout.
+- **M3** Run full acceptance test suite: `python3 tests/acceptance/acceptance.py && python3 tests/acceptance/acceptance_forum.py && python3 tests/acceptance/acceptance_platform.py` — all must stay green.
 
-### M8: Official Extensions priority 1 (auth-oidc, auth-2fa, anti-spam, reactions, mentions) ✅ COMPLETE
-- 5 extensions + registry tools (keygen, sign, build) + GitHub Pages workflow
-- See PROGRESS.md for details
+#### Verification Commands
+```bash
+# Start forum
+php -S 127.0.0.1:8088 -t public public/index.php > /tmp/srv.log 2>&1 & echo $! > /tmp/srv.pid
 
-### M9: Official extensions priority 2 (private-messages, polls, solved, post-voting, tags, bookmarks, trust-levels, badges) ✅ COMPLETE
-- 8 extensions with full Extension.php, migration SQL, assets
-- 428 tests passing (0 failures)
-### M10: Priority 3 Extensions — ✅ COMPLETE
-- 9 extensions with full Extension.php, migration SQL, assets
-- 608 tests passing (0 failures)
+# Screenshots (desktop 1440x900, mobile 390x844, light + dark)
+devteam-browser shots http://127.0.0.1:8088
+devteam-browser shots http://127.0.0.1:8088/t/1
+devteam-browser shots http://127.0.0.1:8088/admin
+devteam-browser shots http://127.0.0.1:8088/login
 
-### M11: Priority 4 + Themes + Flavors — NEXT
-**S: PWA extension** — service worker, manifest.json, install prompt
-- Spec: Create `agora/pwa` extension with offline caching, push notifications
-- Verify: `bash tests/run.sh` → PWA extension checks pass
+# Design review
+devteam-browser look /tmp/devteam/shots/<latest>.png
 
-**S: LDAP auth extension** — integrate with LDAP directory
-- Spec: Create `agora/auth-ldap` extension with LDAP bind/search/sync
-- Verify: `bash tests/run.sh` → LDAP extension checks pass
+# Crawl all pages
+devteam-browser crawl http://127.0.0.1:8088 --max 80
 
-**S: Themes system** — CSS theme switching, theme registry
-- Spec: `app/Core/ThemeManager.php` — theme list, apply, switch, preview
-- Verify: browser test — switch theme, CSS updates
+# Acceptance tests
+python3 tests/acceptance/acceptance.py
+python3 tests/acceptance/acceptance_forum.py
+python3 tests/acceptance/acceptance_platform.py
 
-**S: Language packs** — community language files, pack manager
-- Spec: `app/Core/LanguagePackManager.php` — download/enable community languages
-- Verify: `bash tests/run.sh` → language pack checks pass
+# Stop server
+kill $(cat /tmp/srv.pid)
+```
 
-**S: Flavors** — forum customization presets (minimal, full, social)
-- Spec: `app/Core/FlavorManager.php` — install flavors, feature toggles
-- Verify: `bash tests/run.sh` → flavor system checks pass
+---
 
-### M12: Polish
-- Design review of every page (desktop + mobile)
-- Docs: README, admin guide, extension developer guide
-- Final crawl with devteam-browser
+### M14: Web Admin Console (DESIGN.md §10.1)
+Every admin task doable in web UI — no config file edits.
+
+### M15: Theme SDK
+`app/Core/ThemeManager.php` — create/install/switch/preview themes; theme.json manifest; CSS variables override; asset bundling.
+
+### M16: Extension SDK
+CLI `bin/agora ext scaffold <name>` — generates Extension.php, manifest.json, migration stub, assets/, tests/; manifest validation; icon generator; README template.
+
+### M17: Community Flavor Installer
+One-click install of signed community flavors (registry: index.json + flavor zips); extension compatibility matrix; rollback on failure.
+
+### M18: Final QA + Release
+All three acceptance suites pass; browser crawl clean; screenshots match DESIGN.md; docs complete; PROGRESS.md = "STATUS: COMPLETE".
+
+---
 
 ## Worker Sizing Guide
 - **S** = one file, clear behaviour, test decides it → worker, parallel when files differ

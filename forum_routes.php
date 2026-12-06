@@ -909,6 +909,84 @@ Router::get('/admin/backups', function () {
     include __DIR__ . '/app/Views/admin_backups.page.php';
 });
 
+// GET /c/{id} - Category threads
+Router::get('/c/{id}', function ($params) {
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+    $viewSlots = [];
+
+    $categoryId = (int)($params['id'] ?? 0);
+    $db = \Agora\Core\Database::getInstance();
+
+    // Get category
+    $category = null;
+    try {
+        $cats = $db->select('categories', [], ['id' => $categoryId]);
+        if (!empty($cats)) $category = $cats[0];
+    } catch (\Exception $e) {}
+
+    if (!$category) {
+        http_response_code(404);
+        include __DIR__ . '/app/Views/404.page.php';
+        exit;
+    }
+
+    // Get threads in this category
+    $threads = [];
+    try {
+        $rawThreads = $db->getThreads();
+        foreach ($rawThreads as $t) {
+            if (($t['category_id'] ?? 0) == $categoryId) {
+                $author = '';
+                $userId = $t['user_id'] ?? null;
+                if ($userId) {
+                    $user = \Agora\Core\Auth\User::findUserById((int)$userId);
+                    if ($user) $author = $user->username;
+                }
+                if (!$author) { $author = $t['author_name'] ?? ($t['author'] ?? 'Unknown'); }
+
+                $createdAt = $t['created_at'] ?? date('Y-m-d H:i:s');
+                $timeDiff = strtotime($createdAt);
+                if ($timeDiff) {
+                    $diff = time() - $timeDiff;
+                    if ($diff < 60) $relative = 'Just now';
+                    elseif ($diff < 3600) $relative = floor($diff / 60) . 'm ago';
+                    elseif ($diff < 86400) $relative = floor($diff / 3600) . 'h ago';
+                    else $relative = floor($diff / 86400) . 'd ago';
+                } else { $relative = 'Just now'; }
+
+                $lastActivityAt = $t['updated_at'] ?? $createdAt;
+                $lastDiff = time() - strtotime($lastActivityAt);
+                if ($lastDiff < 60) $lastRelative = 'Just now';
+                elseif ($lastDiff < 3600) $lastRelative = floor($lastDiff / 60) . 'm ago';
+                elseif ($lastDiff < 86400) $lastRelative = floor($lastDiff / 3600) . 'h ago';
+                else $lastRelative = floor($lastDiff / 86400) . 'd ago';
+
+                $threads[] = [
+                    'id' => $t['id'] ?? 0,
+                    'title' => $t['title'] ?? '',
+                    'author' => $author,
+                    'category' => $category['name'] ?? '',
+                    'category_color' => $category['color'] ?? '',
+                    'relative_time' => $relative,
+                    'last_activity' => $lastRelative,
+                    'created_at' => $createdAt,
+                    'reply_count' => $t['reply_count'] ?? 0,
+                    'views' => $t['views'] ?? 0,
+                    'pinned' => (bool)($t['is_sticky'] ?? $t['pinned'] ?? false),
+                    'locked' => (bool)($t['is_locked'] ?? false),
+                ];
+            }
+        }
+    } catch (\Exception $e) { $threads = []; }
+
+    // Load all categories for sidebar
+    $categories = [];
+    try { $categories = $db->select('categories'); } catch (\Exception $e) { $categories = []; }
+
+    include __DIR__ . '/app/Views/category_threads.page.php';
+});
+
 // ─── API ──────────────────────────────────────────────────────────────
 
 // GET /api/notifications/count

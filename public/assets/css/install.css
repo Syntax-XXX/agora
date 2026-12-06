@@ -1,317 +1,81 @@
 /**
- * install.css — Agora Forum v1.0
- * 
- * Installer wizard styles: centered card layout, step progress bar, form styling.
+ * install.css — Installer wizard styles matching DESIGN.md
+ * Clean centered card, step progress bar, form styling.
  */
 
 /* ===== Installer Page ===== */
-.install-page {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-6);
-    background: var(--bg);
-}
+.install-page { min-height: calc(100vh - var(--header-height)); display: flex; align-items: center; justify-content: center; padding: var(--space-8) var(--space-4); }
 
-.install-container {
-    width: 100%;
-    max-width: 560px;
-}
+.install-container { width: 100%; max-width: 640px; }
 
-/* ===== Installer Header ===== */
-.install-header {
-    text-align: center;
-    margin-bottom: var(--space-8);
-}
+/* ===== Install Card ===== */
+.install-card { background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); box-shadow: var(--shadow-popover); overflow: hidden; }
 
-.install-logo {
-    margin-bottom: var(--space-4);
-}
-
-.install-logo svg {
-    width: 64px;
-    height: 64px;
-}
-
-.install-header h1 {
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: var(--space-2);
-}
-
-.install-header p {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-}
+.install-header { padding: var(--space-6) var(--space-8); border-bottom: var(--border-width) solid var(--border); text-align: center; }
+.install-logo { margin-bottom: var(--space-4); }
+.install-logo svg { width: 48px; height: 48px; stroke: var(--accent); stroke-width: 1.75; fill: none; }
+.install-header h1 { font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl); color: var(--text); margin-bottom: var(--space-2); }
+.install-header p { font-size: var(--text-sm); color: var(--text-muted); }
 
 /* ===== Step Progress Bar ===== */
-.step-progress {
-    display: flex;
-    justify-content: center;
-    gap: var(--space-2);
-    margin-bottom: var(--space-6);
-}
+.install-progress { display: flex; gap: var(--space-2); margin-top: var(--space-4); justify-content: center; }
+.install-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.install-step-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); border: var(--border-width) solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: var(--fw-semibold); font-size: var(--text-sm); color: var(--text-muted); transition: all var(--transition-base); }
+.install-step.active .install-step-circle { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.install-step.complete .install-step-circle { background: var(--success); border-color: var(--success); color: var(--on-accent); }
+.install-step.complete .install-step-circle::before { content: "✓"; }
+.install-step-label { font-size: var(--text-xs); color: var(--text-faint); text-align: center; }
+.install-step.active .install-step-label { color: var(--accent); font-weight: var(--fw-medium); }
 
-.step-indicator {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-}
+.install-body { padding: var(--space-6) var(--space-8); }
 
-.step-dot {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    border: 2px solid var(--border);
-    color: var(--text-muted);
-    background: var(--bg-secondary);
-    transition: all 0.3s ease;
+/* ===== Form ===== */
+.install-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.install-form .form-group { margin-bottom: 0; }
+.install-form .form-label { display: block; font-size: var(--text-sm); font-weight: var(--fw-medium); color: var(--text); margin-bottom: var(--space-2); }
+.install-form .form-label .required { color: var(--danger); }
+.install-form .form-hint { font-size: var(--text-xs); color: var(--text-faint); margin-top: var(--space-1); }
+.install-form .form-input, .install-form .form-select {
+  width: 100%; padding: var(--space-2) var(--space-3); font-family: var(--font-ui); font-size: var(--text-sm); line-height: 1.5; color: var(--text); background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
+.install-form .form-input:focus, .install-form .form-select:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+.install-form .form-input::placeholder { color: var(--text-faint); }
 
-.step-dot.active {
-    border-color: var(--primary);
-    background: var(--primary);
-    color: var(--text-inverse);
-}
+/* DB Host/Port Row */
+.db-row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); align-items: center; }
+.db-row .form-select { width: auto !important; min-width: 160px; }
+.db-row .form-input[type="number"] { width: 80px; text-align: center; }
 
-.step-dot.completed {
-    border-color: var(--success);
-    background: var(--success);
-    color: var(--text-inverse);
-}
-
-.step-line {
-    width: 40px;
-    height: 2px;
-    background: var(--border);
-}
-
-.step-line.completed {
-    background: var(--success);
-}
-
-/* ===== Installer Card ===== */
-.install-card {
-    background: var(--bg-secondary);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-}
-
-.install-card-header {
-    padding: var(--space-6) var(--space-6) var(--space-4);
-    border-bottom: 1px solid var(--border);
-}
-
-.install-card-header h2 {
-    font-size: var(--text-xl);
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: var(--space-2);
-}
-
-.install-card-header p {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-}
-
-.install-card-body {
-    padding: var(--space-6);
-}
-
-.install-card-footer {
-    padding: var(--space-4) var(--space-6);
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--bg-tertiary);
-}
-
-/* ===== Form Styling ===== */
-.install-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
-
-.install-form .form-group {
-    margin-bottom: 0;
-}
-
-.install-form label {
-    display: block;
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--text);
-    margin-bottom: var(--space-1);
-}
-
-.install-form .form-hint {
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    margin-top: var(--space-1);
-}
-
-.install-form input[type="text"],
-.install-form input[type="email"],
-.install-form input[type="password"],
-.install-form input[type="url"],
-.install-form select {
-    width: 100%;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: var(--text-sm);
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-sans);
-}
-
-.install-form input:focus,
-.install-form select:focus {
-    outline: none;
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.2);
-}
-
-/* ===== DB Host/Port Row ===== */
-.db-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: var(--space-3);
-    align-items: center;
-}
-
-.db-row select {
-    width: auto !important;
-    min-width: 160px;
-}
-
-.db-row input[type="number"] {
-    width: 80px;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: var(--text-sm);
-    text-align: center;
-    background: var(--bg);
-    color: var(--text);
-}
-
-/* ===== Validation ===== */
-.validation-step {
-    margin-top: var(--space-4);
-}
-
-.validation-item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3);
-    border-radius: var(--radius-sm);
-    margin-bottom: var(--space-2);
-    font-size: var(--text-sm);
-}
-
-.validation-item.success {
-    background: var(--success-light);
-    color: var(--success);
-}
-
-.validation-item.error {
-    background: var(--danger-light);
-    color: var(--danger);
-}
-
-.validation-icon {
-    font-size: var(--text-base);
-    flex-shrink: 0;
-}
-
-.validation-item.success .validation-icon::before {
-    content: "✓";
-    font-weight: 700;
-}
-
-.validation-item.error .validation-icon::before {
-    content: "✗";
-    font-weight: 700;
-}
+/* ===== Validation Steps ===== */
+.validation-step { margin-top: var(--space-4); }
+.validation-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-control); margin-bottom: var(--space-2); font-size: var(--text-sm); }
+.validation-item.success { background: var(--success-soft); color: var(--success); }
+.validation-item.error { background: var(--danger-soft); color: var(--danger); }
+.validation-item.pending { background: var(--surface-2); color: var(--text-muted); }
+.validation-icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; fill: none; flex-shrink: 0; }
+.validation-item.success .validation-icon { color: var(--success); }
+.validation-item.error .validation-icon { color: var(--danger); }
+.validation-item.pending .validation-icon { color: var(--text-faint); animation: pulse 1.5s ease-in-out infinite; }
 
 /* ===== Success Screen ===== */
-.install-success {
-    text-align: center;
-    padding: var(--space-6);
-}
-
-.install-success-icon {
-    width: 64px;
-    height: 64px;
-    margin: 0 auto var(--space-4);
-    background: var(--success);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-inverse);
-    font-size: var(--text-2xl);
-}
-
-.install-success h2 {
-    font-size: var(--text-xl);
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: var(--space-2);
-}
-
-.install-success p {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-    margin-bottom: var(--space-6);
-}
-
-.install-success .btn {
-    min-width: 200px;
-}
+.install-success { text-align: center; padding: var(--space-6); }
+.install-success-icon { width: 64px; height: 64px; margin: 0 auto var(--space-4); background: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-accent); }
+.install-success-icon svg { width: 32px; height: 32px; stroke: currentColor; stroke-width: 1.75; fill: none; }
+.install-success h2 { font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); color: var(--text); margin-bottom: var(--space-2); }
+.install-success p { font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-6); }
 
 /* ===== Warning Box ===== */
-.install-warning {
-    background: var(--warning-light);
-    border: 1px solid var(--warning);
-    border-radius: var(--radius);
-    padding: var(--space-4);
-    font-size: var(--text-sm);
-    color: var(--warning);
-    margin-bottom: var(--space-4);
-}
+.install-warning { background: var(--warning-soft); border: var(--border-width) solid var(--warning); border-radius: var(--radius-panel); padding: var(--space-4); font-size: var(--text-sm); color: var(--warning); margin-bottom: var(--space-4); }
+.install-warning strong { display: block; margin-bottom: var(--space-1); }
 
-.install-warning strong {
-    display: block;
-    margin-bottom: var(--space-1);
-}
+/* ===== Footer ===== */
+.install-footer { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-8); border-top: var(--border-width) solid var(--border); background: var(--surface-2); }
+.install-footer .btn { min-width: 120px; }
 
 /* ===== Responsive ===== */
 @media (max-width: 576px) {
-    .install-container {
-        max-width: 100%;
-    }
-
-    .install-card-footer {
-        flex-direction: column;
-        gap: var(--space-3);
-    }
-
-    .step-line {
-        width: 24px;
-    }
+  .install-container { max-width: 100%; }
+  .install-header, .install-body, .install-footer { padding-left: var(--space-4); padding-right: var(--space-4); }
+  .install-footer { flex-direction: column; }
+  .install-footer .btn { width: 100%; }
 }

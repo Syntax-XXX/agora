@@ -84,6 +84,8 @@ foreach ($rawThreads as $t) {
         'views' => $t['views'] ?? 0,
         'pinned' => (bool)($t['is_sticky'] ?? $t['pinned'] ?? false),
         'locked' => (bool)($t['is_locked'] ?? false),
+        'content' => $t['content'] ?? '',
+        'excerpt' => $t['content'] ?? '',
     ];
 }
 $unreadCount = 0; // TODO: implement unread tracking
@@ -93,6 +95,15 @@ $currentPage = 1;
 // Load categories for sidebar
 $categories = [];
 try { $categories = $db->select('categories'); } catch (\Exception $e) { $categories = []; }
+
+// Compute stats from DB
+$statsThreads = 0; $statsPosts = 0; $statsUsers = 0;
+try { $statsThreads = count($db->select('threads')); } catch (\Exception $e) {}
+try { $statsPosts = count($db->select('posts')); } catch (\Exception $e) {}
+try { $statsUsers = count($db->select('users')); } catch (\Exception $e) {}
+$config['stats_threads'] = $statsThreads;
+$config['stats_posts'] = $statsPosts;
+$config['stats_users'] = $statsUsers;
 ?>
 <!DOCTYPE html>
 <html lang="de" data-theme="<?= e($theme) ?>">

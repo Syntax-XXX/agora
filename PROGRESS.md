@@ -1,7 +1,7 @@
 # PROGRESS.md — Agora Forum Build Progress
 
 ## Status
-STATUS: IN PROGRESS - next: M10-M12
+STATUS: IN PROGRESS - next: M11-M12
 
 ## Milestones
 
@@ -143,3 +143,18 @@ python tests/acceptance/acceptance.py
 - All 8 Extension.php files pass namespace, interface, method, and pattern tests
 - Fixed test runner: corrected namespace regex escaping (`\\\\\\\\` → `\\\\`), fixed migration directory grep
 - **428 tests passing (0 failures)**
+
+### M10: Priority 3 Extensions — ✅ COMPLETE
+- **9 official extensions** in extensions/agora/ (agora-extensions repo):
+  - **search-advanced** — ✅ extension.json, src/Extension.php, migrations/, assets/, full-text search, filters, sort by relevance, snippet highlighting, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\search_advanced\\Extension
+  - **link-previews** — ✅ extension.json, src/Extension.php, migrations/, assets/, OpenGraph og: metadata extraction, link preview cards, ssrf/SSRF protection, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\link_previews\\Extension
+  - **drafts** — ✅ extension.json, src/Extension.php, migrations/ (drafts table), assets/, draft save/load/restore, autosave, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\drafts\\Extension
+  - **wiki-posts** — ✅ extension.json, src/Extension.php, migrations/ (wiki_posts + wiki_revisions tables), assets/, version history, diff, rollback, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\wiki_posts\\Extension
+  - **notifications-plus** — ✅ extension.json, src/Extension.php, migrations/ (notifications table), assets/, real-time/email digest/priority, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\notifications_plus\\Extension
+  - **seo-feeds** — ✅ extension.json, src/Extension.php, migrations/ (seo_redirects table), assets/, RSS feeds, sitemap.xml, canonical URLs, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\seo_feeds\\Extension
+  - **api-webhooks** — ✅ extension.json, src/Extension.php, migrations/ (webhooks + webhook_deliveries tables), assets/, REST API v1, webhook delivery, HMAC signature verification, ApiKey auth, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\api_webhooks\\Extension
+  - **statistics** — ✅ extension.json, src/Extension.php, migrations/ (statistics table), assets/, analytics dashboard, activity tracking, CSV export, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\statistics\\Extension
+  - **announcements** — ✅ extension.json, src/Extension.php, migrations/ (announcements table), assets/, forum-wide banners, group targeting, dismiss functionality, register/addRoute/addEvent/addPermission/addAssets, namespace Agora\\announcements\\Extension
+- All 9 migration SQL files pass `CREATE TABLE` check
+- All 9 Extension.php files pass namespace, interface, method, and pattern tests
+- **608 tests passing (0 failures)**

@@ -126,22 +126,8 @@ class Worker
     private function registerBuiltInHandlers(): void
     {
         $this->handlers['send_email'] = function (array $payload): array {
-            $to = $payload['to'] ?? '';
-            $subject = $payload['subject'] ?? '';
-            $body = $payload['body'] ?? '';
-
-            // Log email to storage/mail/ for local delivery
-            $mailDir = dirname(dirname(__DIR__)) . '/storage/mail';
-            @mkdir($mailDir, 0755, true);
-            $mailFile = $mailDir . '/' . uniqid('mail_', true) . '.json';
-            file_put_contents($mailFile, json_encode([
-                'to' => $to,
-                'subject' => $subject,
-                'body' => $body,
-                'sent_at' => time(),
-            ], JSON_PRETTY_PRINT));
-
-            return ['sent' => true, 'to' => $to, 'subject' => $subject];
+            require_once __DIR__ . '/Mailer.php';
+            return \Agora\Core\Mailer::deliver((string)($payload['to'] ?? ''), (string)($payload['subject'] ?? ''), (string)($payload['body'] ?? ''));
         };
 
         $this->handlers['cleanup_sessions'] = function (array $payload): array {

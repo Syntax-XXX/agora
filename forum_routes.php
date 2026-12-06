@@ -1028,6 +1028,30 @@ Router::any('/admin/invites', function () {
     include __DIR__ . '/app/Views/admin_invites.page.php';
 });
 
+// GET|POST /admin/jobs - background job queue (email etc.)
+Router::any('/admin/jobs', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+    foreach (['JobQueue', 'Worker', 'Mailer'] as $c) { require_once __DIR__ . '/app/Core/' . $c . '.php'; }
+    $lang = agora_lang(); $viewSlots = []; $success = ''; $error = '';
+    $queue = new \Agora\Core\JobQueue(__DIR__);
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) { http_response_code(403); $error = 'Invalid CSRF token.'; }
+        else {
+            $do = (string)($_POST['do'] ?? '');
+            if ($do === 'run') { $success = \Agora\Core\Mailer::drain(20) . ' mail job(s) processed.'; }
+            elseif ($do === 'cleanup') { $success = $queue->cleanup(86400) . ' old job(s) removed.'; }
+            elseif ($do === 'test') {
+                $me = \Agora\Core\Auth\AuthManager::get_current_user();
+                $id = $me ? \Agora\Core\Mailer::queue((string)$me->email, 'Agora test email', "This is a test email from your forum.\n") : '';
+                if ($id === '') { $error = 'Your account has no valid email address.'; } else { \Agora\Core\Mailer::drain(1); $success = 'Test email queued and processed.'; }
+            }
+        }
+    }
+    $stats = $queue->getStats();
+    $jobs = array_slice(array_reverse($queue->listJobs()), 0, 50);
+    include __DIR__ . '/app/Views/admin_jobs.page.php';
+});
+
 // GET|POST /admin/legal - edit imprint / privacy / rules
 Router::any('/admin/legal', function () {
     \Agora\Core\Auth\AuthManager::require_admin();

@@ -282,7 +282,34 @@ check_php_function "app/Controllers/AdminController.php" "downloadUserData"
 check_php_function "app/Controllers/AdminController.php" "deleteUserAccount"
 
 # ============================================================
-# M7: JS — Forum interactions
+# M7: Updates — Extension updates with rollback, core updater, cron
+# ============================================================
+echo ""
+echo "--- M7: Updates ---"
+
+# --- M7.1: Extension updates with rollback ---
+echo "--- M7.1: Extension Updates ---"
+check_grep "app/Extension/ExtensionManager.php" 'updateFromRegistry' "ExtensionManager has updateFromRegistry"
+check_grep "app/Extension/ExtensionManager.php" 'verifyExtension|hash|sha|verify' "Extension update has verification"
+check_grep "app/Extension/ExtensionManager.php" 'rollback|restore|backup' "Update has rollback on failure"
+
+# --- M7.2: Core Updater ---
+echo "--- M7.2: Core Updater ---"
+check_file "app/Services/CoreUpdater.php"
+check_php_function "app/Services/CoreUpdater.php" "checkForUpdates"
+check_php_function "app/Services/CoreUpdater.php" "update"
+check_php_function "app/Services/CoreUpdater.php" "rollback"
+
+# --- M7.3: Cron ---
+echo "--- M7.3: Cron ---"
+check_file "app/Services/CronManager.php"
+check_php_function "app/Services/CronManager.php" "schedule"
+check_php_function "app/Services/CronManager.php" "run"
+check_php_function "app/Services/CronManager.php" "pseudoCron"
+check_php_function "app/Services/CronManager.php" "listTasks"
+
+# ============================================================
+# M7: JS — Forum interactions (legacy numbering)
 # ============================================================
 echo ""
 echo "--- M7: JavaScript ---"

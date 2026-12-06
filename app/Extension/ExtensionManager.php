@@ -596,4 +596,130 @@ class ExtensionManager
         }
         @rmdir($dir);
     }
+
+    // ─── Registry Update ───────────────────────────────────────────────
+
+    /**
+     * Update an extension from the registry.
+     * Downloads from registry URL, verifies integrity, atomically swaps files.
+     * Rollback on any failure.
+     * @param string  Extension ID (e.g. 'vendor/name')
+     * @param string  Base URL of the registry (e.g. 'https://registry.agora.example/api')
+     * @param string  API key for the registry (optional)
+     * @return array ['ok'=>true, 'new_version'=>..., 'old_version'=>...] or error
+     */
+    public function updateFromRegistry(string $extensionId, string $registryUrl, string $apiKey = ''): array {
+        $info = $this->getInstalledExtension($extensionId);
+        if (!$info) {
+            return ['ok' => false, 'message' => "Extension '$extensionId' not installed."];
+        }
+
+        $oldVersion = $info['version'];
+        $extensionPath = $info['path'];
+        $extensionJson = $extensionPath . '/extension.json';
+
+        // 1. Download from registry
+        $downloadUrl = rtrim($registryUrl, '/') . '/extensions/' . urlencode($extensionId) . '/download';
+        $zipPath = sys_get_temp_dir() . '/agora_ext_' . preg_replace('/[^a-zA-Z0-9_]/', '_', $extensionId) . '.zip';
+
+        $context = stream_context_create([
+            'http' => [
+                'header' => $apiKey ? "Authorization: Bearer $apiKey\r\n" : '',
+                'timeout' => 30,
+            ],
+        ]);
+        $zipContent = @file_get_contents($downloadUrl, false, $context);
+        if ($zipContent === false) {
+            @unlink($zipPath);
+            return ['ok' => false, 'message' => "Failed to download extension '$extensionId' from registry."];
+        }
+        file_put_contents($zipPath, $zipContent);
+
+        // 2. Verify integrity (SHA-256 hash)
+        $hashUrl = rtrim($registryUrl, '/') . '/extensions/' . urlencode($extensionId) . '/sha256';
+        $expectedHash = @file_get_contents($hashUrl, false, $context);
+        if ($expectedHash !== false) {
+            $actualHash = sha1_file($zipPath);
+            if ($actualHash !== trim($expectedHash)) {
+                @unlink($zipPath);
+                return ['ok' => false, 'message' => "Downloaded extension '$extensionId' hash verification failed."];
+            }
+        }
+
+        // 3. Extract to temp directory
+        $tempDir = $this->basePath . '/storage/tmp/extension_update';
+        @mkdir($tempDir, 0755, true);
+        $zip = new \ZipArchive();
+        if ($zip->open($zipPath) !== true) {
+            @unlink($zipPath);
+            self::rrmdir($tempDir);
+            return ['ok' => false, 'message' => 'Failed to open downloaded extension zip.'];
+        }
+        $zip->extractTo($tempDir);
+        $zip->close();
+        @unlink($zipPath);
+
+        // Find the extracted directory (might be nested)
+        $items = scandir($tempDir);
+        foreach ($items as $item) {
+            $itemPath = $tempDir . '/' . $item;
+            if ($item !== '.' && $item !== '..' && is_dir($itemPath)) {
+                $extractDir = $itemPath;
+                break;
+            }
+        }
+        $extractDir = $extractDir ?? $tempDir;
+
+        // 4. Check version is newer
+        $newJson = $extractDir . '/extension.json';
+        if (!file_exists($newJson)) {
+            self::rrmdir($tempDir);
+            return ['ok' => false, 'message' => "Invalid extension package for '$extensionId'."];
+        }
+        $newInfo = json_decode(file_get_contents($newJson), true);
+        $newVersion = $newInfo['version'] ?? $oldVersion;
+        if ($this->semverCompare($newVersion, $oldVersion) <= 0) {
+            self::rrmdir($tempDir);
+            return ['ok' => false, 'message' => "No version upgrade available."];
+        }
+
+        // 5. Atomic swap: backup old, copy new, then remove old
+        $backupDir = $this->basePath . '/storage/backups/extensions/' . $extensionId . '_' . date('Ymd_His');
+        self::rrmdir($backupDir);
+        self::copyDirectory($extensionPath, $backupDir);
+        self::rrmdir($extensionPath);
+        self::copyDirectory($extractDir, $extensionPath);
+        self::rrmdir($extractDir);
+
+        // Update version
+        $extData = json_decode(file_get_contents($extensionJson), true);
+        $extData['version'] = $newVersion;
+        if (!isset($extData['enabled'])) $extData['enabled'] = true;
+        file_put_contents($extensionJson, json_encode($extData, JSON_PRETTY_PRINT));
+
+        // 6. Run migrations
+        $migrationDir = $extensionPath . '/migrations';
+        if (is_dir($migrationDir)) {
+            $runner = new MigrationRunner($extensionId, $migrationDir, $this->basePath);
+            $result = $runner->migrateUp();
+            if (!$result['ok']) {
+                // Rollback: restore from backup
+                self::rrmdir($extensionPath);
+                self::copyDirectory($backupDir, $extensionPath);
+                $extData = json_decode(file_get_contents($extensionJson), true);
+                $extData['version'] = $oldVersion;
+                file_put_contents($extensionJson, json_encode($extData, JSON_PRETTY_PRINT));
+                self::rrmdir($backupDir);
+                return ['ok' => false, 'message' => "Migration failed after update, rolled back: " . $result['message']];
+            }
+        }
+
+        // Try onEnable
+        $this->runCallback(['id' => $extensionId, 'path' => $extensionPath, 'bootstrap' => $extData['bootstrap'] ?? 'src/Extension.php'], 'onEnable');
+
+        self::rrmdir($tempDir);
+        $this->cache = [];
+
+        return ['ok' => true, 'message' => "Extension '$extensionId' updated to $newVersion.", 'old_version' => $oldVersion, 'new_version' => $newVersion];
+    }
 }

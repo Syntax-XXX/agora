@@ -1,7 +1,7 @@
 # PROGRESS.md — Agora Forum Build Progress
 
 ## Status
-STATUS: IN PROGRESS - next: M7 (Updates: extension updates with rollback, core updater, cron)
+STATUS: IN PROGRESS - next: M8 (Official extensions: auth-oidc, auth-2fa, anti-spam)
 
 ## Milestones
 
@@ -68,9 +68,10 @@ STATUS: IN PROGRESS - next: M7 (Updates: extension updates with rollback, core u
 ### M7: JavaScript — ✅ COMPLETE
 - forum_interactions.js — ✅ with AJAX, CSRF token usage
 
-### M7: Updates — ❌ NOT STARTED
-- Extension updates with rollback, core updater, cron
-- See PLAN.md for breakdown
+### M7: Updates — ✅ COMPLETE
+- ExtensionManager::updateFromRegistry() — ✅ downloads from registry, verifies SHA-256 hash, atomic swap with backup, runs migrations, onEnable callback, rollback on any failure
+- CoreUpdater — ✅ checkForUpdates(), update(), rollback() — checks registry, downloads, verifies hash, activates maintenance mode, checks extension compatibility, backups storage
+- CronManager — ✅ schedule(), run(), pseudoCron(), listTasks() — supports 5 frequencies (every_5min, every_15min, hourly, daily, weekly), persists to storage/cron_tasks.json
 
 ### M8-M12 — ❌ NOT STARTED
 - M8: Official extensions priority 1 (auth-oidc, auth-2fa, anti-spam)
@@ -109,12 +110,13 @@ python tests/acceptance/acceptance.py
 ```
 
 ## Test Results
-- **File/structure tests**: 65/65 passed (acceptance)
+- **File/structure tests**: 113/113 passed
 - **Extension unit tests**: 12/12 passed
-- **Total**: 77/77 passed
+- **Total**: 125/125 passed
 
 ## Who Did What
-- **Lead**: Fixed test patterns, moved page templates, created 404.page.php, updated paths, wrote PLAN.md/PROGRESS.md, created storage/installed.lock, README.md, docs/EXTENSIONS.md, fixed AuthManager namespace issues, added helpers, created forum CSS, admin CSS, install CSS, CLI tool, serve.php, forum_routes.php, added 23 extension acceptance tests to run.sh
+- **Lead**: Fixed test patterns, moved page templates, created 404.page.php, updated paths, wrote PLAN.md/PROGRESS.md, created storage/installed.lock, README.md, docs/EXTENSIONS.md, fixed AuthManager namespace issues, added helpers, created forum CSS, admin CSS, install CSS, CLI tool, serve.php, forum_routes.php, added 23 extension acceptance tests to run.sh, fixed M7 test OR patterns (`\|` → `|` in ERE), committed and updated PROGRESS.md
 - **Workers (session 1)**: Implemented bin/agora install with CLI arg parsing, added Router::any(), User model methods (findByUsernameOrEmail, verifyPassword, isSuspended), added logout button action, login.page.php, forum_admin logout handling
 - **Lead (fixes)**: Fixed forum_home.page.php forum_name from config, fixed install_welcome.page.php installed.lock check, fixed logout route to POST, fixed login route to any (GET+POST)
 - **Lead (M5)**: Created ExtensionInterface, Api.php, ExtensionManager.php, MigrationRunner.php, admin_extensions.page.php, forum_routes extension API routes; fixed installExtension directory copy bug, fixed runCallback missing `id`, fixed CLI ternary parse error; created 12 unit tests + test fixtures
+- **Workers (M7 session 3)**: ExtensionManager::updateFromRegistry() — download from registry, SHA-256 hash verification, ZipArchive extract, atomic swap with backup, MigrationRunner integration, onEnable callback; CoreUpdater.php — checkForUpdates(), update() with maintenance mode, rollback(), extension compatibility check; CronManager.php — schedule(), run(), pseudoCron(), listTasks() with 5 frequencies

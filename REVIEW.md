@@ -20,3 +20,23 @@
 7. Commit after each finished piece of work (spec: every milestone ends green and is committed). After 75 minutes
    nothing has been committed yet; a crash would lose all of it.
 8. PROGRESS.md: the `STATUS: ...` line must be the very FIRST line of the file (the build loop reads only line 1).
+
+## Supervisor check of commit 234090d "M1: Foundation complete" (03:06) - M1 is NOT complete
+
+9. **Every URL returns HTTP 500.** `php -S 127.0.0.1:8187 -t public public/index.php`, then `curl -i /`, `/install`,
+   `/login`, `/admin`, even `/assets/css/agora_design.css` -> 500:
+   `PHP Fatal error: Uncaught Error: Call to undefined function redirect() in public/index.php:37`.
+   Cause: `app/Core/helpers.php` declares `namespace Agora\Core;`, so its functions are `Agora\Core\redirect()`,
+   `Agora\Core\e()` etc. Global helpers like `e()` and `redirect()` must live in a file WITHOUT a namespace (or be
+   called with the namespace everywhere). Also: static files under `public/assets/` must be served directly (in the
+   php -S router script `return false;` for existing files).
+10. **The 42 "tests" are not tests.** `tests/run.sh` only checks that files exist and that strings appear in files
+    (`check_file`, `check_grep`, `check_php_function`). It never starts the app, never sends one HTTP request, so it
+    stayed green while the whole site was dead. Replace it as spec section 7 says: start `php -S` on a temp copy,
+    run Python stdlib HTTP tests (`unittest` + `urllib`) that request real pages and assert status codes and
+    content, plus `php tests/unit/*.php` that call the real functions. Delete the grep/file-exists checks.
+    Minimum for M1: `/` redirects to `/install` before install; `/install` returns 200 with the wizard; a POST
+    without CSRF token returns 403; `/assets/css/agora_design.css` returns 200 with `text/css`; an unknown URL
+    returns 404; `e('<script>')` returns `&lt;script&gt;`.
+11. Run the real app in the browser before calling anything done: `devteam-browser check http://127.0.0.1:8099/install`
+    must report 0 problems, and `devteam-browser look` on the screenshot must be >= 8/10.

@@ -117,7 +117,7 @@ def submit(client, page_url, field_pattern, values):
 
 def login(client, user, pw):
     res, err = submit(client, "/login", r"pass", [(r"pass", pw), (r"user|login|email|name|ident", user)])
-    return res, err
+    return (res or (0, "", "/login", 0)), err  # never None: a broken login page is a FAIL, not a crash
 
 
 def main():
@@ -143,7 +143,7 @@ def main():
     try:
         admin, member, guest = Client(base), Client(base), Client(base)
         print("== admin")
-        (st, body, url, _), err = login(admin, "boss", PW_ADMIN) if True else (None, None)
+        (st, body, url, _), err = login(admin, "boss", PW_ADMIN)
         check("admin login", st == 200 and "/login" not in urllib.parse.urlparse(url).path, err or f"{st} {url}")
         st, body, url, _ = admin.req("/")
         check("header shows the logged-in user and a logout button (not Login/Register)",

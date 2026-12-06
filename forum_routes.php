@@ -186,9 +186,36 @@ Router::get('/post/{id}', function ($params) {
 
 // Admin page (protected)
 Router::get('/admin', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+
     $langFile = __DIR__ . '/app/Lang/en.php';
     $lang = file_exists($langFile) ? require $langFile : [];
     $viewSlots = [];
+
+    $db = \Agora\Core\Database::getInstance();
+    $stats = [];
+    try {
+        $stats['total_threads'] = count($db->getThreads());
+    } catch (\Exception $e) {
+        $stats['total_threads'] = 0;
+    }
+    try {
+        $stats['total_users'] = count(\Agora\Core\Auth\User::all());
+    } catch (\Exception $e) {
+        $stats['total_users'] = 0;
+    }
+    try {
+        $allPosts = $db->select('posts');
+        $stats['total_posts'] = count($allPosts);
+    } catch (\Exception $e) {
+        $stats['total_posts'] = 0;
+    }
+    try {
+        $stats['total_categories'] = count($db->select('categories'));
+    } catch (\Exception $e) {
+        $stats['total_categories'] = 0;
+    }
+
     include __DIR__ . '/app/Views/forum_admin.page.php';
 });
 

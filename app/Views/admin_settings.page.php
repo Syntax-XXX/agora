@@ -1,82 +1,4 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Settings | Agora Forum</title>
-    <link rel="stylesheet" href="/assets/css/forum.css">
-    <link rel="stylesheet" href="/assets/css/admin.css">
-</head>
-<body>
-    <div class="admin-layout">
-        <!-- Admin Sidebar -->
-        <aside class="admin-sidebar">
-            <div class="admin-sidebar-brand">
-                <a href="/" class="forum-logo" aria-label="Agora Forum">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3v8l6 4L12 15l-6-4 6-4z"/></svg>
-                    <span>Agora</span>
-                </a>
-            </div>
-            <nav class="admin-nav" aria-label="Main navigation">
-                <ul role="menu">
-                    <li>
-                        <a href="/admin" class="<?= !isset($_GET['page']) || $_GET['page'] !== 'settings' ? '' : 'active' ?>"
-                           aria-current="page">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9l9 6 9-6v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2z"/><line x1="12" y1="3" x2="12" y2="21"/><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/></svg>
-                            Dashboard
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/threads" class="<?= isset($_GET['page']) && $_GET['page'] === 'threads' ? 'active' : '' ?>"
-                           aria-current="page">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                            Threads
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/users" class="<?= isset($_GET['page']) && $_GET['page'] === 'users' ? 'active' : '' ?>"
-                           aria-current="page">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                            Users
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/categories" class="<?= isset($_GET['page']) && $_GET['page'] === 'categories' ? 'active' : '' ?>"
-                           aria-current="page">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-                            Categories
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/settings" class="<?= isset($_GET['page']) && $_GET['page'] === 'settings' ? 'active' : '' ?>"
-                           aria-current="page">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                            Settings
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/logs" class="<?= isset($_GET['page']) && $_GET['page'] === 'logs' ? 'active' : '' ?>"
-                           aria-current="page">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-                            Logs
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/backups" class="<?= isset($_GET['page']) && $_GET['page'] === 'backups' ? 'active' : '' ?>"
-                           aria-current="page">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            Backups
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-        </aside>
-
-        <!-- Admin Main Content -->
-        <main class="admin-content">
-            <div class="admin-page-header">
-                <h1>Forum Settings</h1>
-            </div>
+<?php $pageTitle='Settings'; $adminActive='settings'; $adminSubtitle='General forum settings'; require __DIR__.'/_admin_top.php'; ?>
 
             <?php if (!empty($success)): ?>
                 <div class="alert alert-success"><?= e($success) ?></div>
@@ -290,7 +212,4 @@
                     Save All Changes
                 </button>
             </div>
-        </main>
-    </div>
-</body>
-</html>
+<?php require __DIR__.'/_admin_bottom.php'; ?>

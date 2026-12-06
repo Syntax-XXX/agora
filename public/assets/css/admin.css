@@ -211,3 +211,34 @@
   .dashboard-stats { grid-template-columns: 1fr; }
   .admin-page-header h1 { font-size: var(--text-xl); }
 }
+/* ===== Mobile: sidebar becomes a horizontal scroll strip (no off-canvas toggle) ===== */
+@media (max-width: 1024px) {
+  .admin-layout { flex-direction: column; min-height: 0; }
+  .admin-sidebar { position: static; transform: none; width: 100%; height: auto; padding: var(--space-2) var(--space-3); box-shadow: none; border-right: none; border-bottom: var(--border-width) solid var(--border); overflow-x: auto; }
+  .admin-nav ul { display: flex; gap: var(--space-1); }
+  .admin-nav li { margin: 0; flex-shrink: 0; }
+  .admin-nav a { white-space: nowrap; min-height: 44px; }
+}
+
+/* ===== Dashboard stats (markup: .stats-grid > .stat-card > .stat-icon + .stat-info) ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
+.stats-grid .stat-card { display: flex; align-items: center; gap: var(--space-4); }
+.stat-icon { width: 40px; height: 40px; border-radius: var(--radius-control); display: flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); flex-shrink: 0; }
+.stat-icon svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; fill: none; }
+.stat-info { display: flex; flex-direction: column; }
+.stat-value { font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl); line-height: var(--lh-tight); color: var(--text); }
+.stat-label { font-size: var(--text-sm); color: var(--text-muted); }
+.admin-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.admin-action-btn { min-height: 36px; padding: 0 var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.admin-action-btn.danger { color: var(--danger); }
+
+/* ===== Badges and toolbar used by admin lists ===== */
+.status-badge, .role-badge { display: inline-block; padding: 2px var(--space-2); border-radius: var(--radius-control); font-size: var(--text-xs); font-weight: var(--fw-medium); background: var(--surface-2); color: var(--text-secondary); }
+.status-badge.success, .role-badge.accent { background: var(--accent-soft); color: var(--accent); }
+.status-badge.danger { background: var(--danger-soft, var(--surface-2)); color: var(--danger); }
+.status-badge.warning { color: var(--text); background: var(--surface-2); }
+.admin-main > .admin-actions:first-child, .admin-actions .search-wrapper { align-items: center; }
+.search-wrapper { display: flex; align-items: center; gap: var(--space-2); }
+.search-wrapper input { min-height: 36px; padding: 0 var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; }
+.admin-table-wrapper { overflow-x: auto; }
+.admin-table .btn-icon { min-width: 36px; min-height: 36px; }

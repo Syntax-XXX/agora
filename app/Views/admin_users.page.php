@@ -6,81 +6,7 @@ use Agora\Core\Auth\AuthManager;
 AuthManager::require_admin();
 $lang = require __DIR__ . '/../../app/Lang/en.php';
 ?>
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Users | Agora</title>
-    <link rel="stylesheet" href="/assets/css/forum.css">
-    <link rel="stylesheet" href="/assets/css/admin.css">
-</head>
-<body>
-    <div class="admin-layout">
-        <!-- Admin Sidebar -->
-        <aside class="admin-sidebar">
-            <div class="admin-sidebar-brand">
-                <a href="/" class="forum-logo" aria-label="Agora Forum">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3v8l6 4L12 15l-6-4 6-4z"/></svg>
-                    <span>Agora</span>
-                </a>
-            </div>
-            <nav class="admin-nav" aria-label="Main navigation">
-                <ul role="menu">
-                    <li>
-                        <a href="/admin/users" class="active"
-                           aria-current="page">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9l9 6 9-6v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2z"/><line x1="12" y1="3" x2="12" y2="21"/><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/></svg>
-                            Users
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/threads">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9l9 6 9-6v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2z"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
-                            Thread Management
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/categories">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9l9 6 9-6v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2z"/><line x1="12" y1="3" x2="12" y2="21"/><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/></svg>
-                            Categories
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/extensions">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9l9 6 9-6v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2z"/><line x1="12" y1="3" x2="12" y2="21"/><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/></svg>
-                            Extensions
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/settings">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9l9 6 9-6v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2z"/><line x1="12" y1="3" x2="12" y2="21"/><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/></svg>
-                            Settings
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/logs">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9l9 6 9-6v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2z"/><line x1="12" y1="3" x2="12" y2="21"/><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/></svg>
-                            Logs
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/admin/backups">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            Backups
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-        </aside>
-
-        <!-- Admin Content -->
-        <main class="admin-content">
-            <div class="admin-header">
-                <h1>Users</h1>
-                <p class="admin-header-help">Manage forum users and their roles</p>
-            </div>
-
+<?php $pageTitle='Users'; $adminActive='users'; $adminSubtitle='Manage forum users and their roles'; require __DIR__.'/_admin_top.php'; ?>
             <!-- Search and Actions -->
             <div class="admin-actions">
                 <div class="search-wrapper">
@@ -107,8 +33,8 @@ $lang = require __DIR__ . '/../../app/Lang/en.php';
                     <button class="btn btn-primary" onclick="showAddUserForm()">Add First User</button>
                 </div>
             <?php else: ?>
-                <div class="table-responsive">
-                    <table>
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -143,8 +69,9 @@ $lang = require __DIR__ . '/../../app/Lang/en.php';
                                     </span>
                                 </td>
                                 <td>
-                                    <span class="status-badge <?= $u->status === 'active' ? 'success' : ($u->status === 'banned' ? 'danger' : 'warning') ?>">
-                                        <?= ucfirst(e($u->status)) ?>
+                                    <?php $ust = !empty($u->is_suspended) ? 'banned' : 'active'; ?>
+                                    <span class="status-badge <?= $ust === 'active' ? 'success' : ($ust === 'banned' ? 'danger' : 'warning') ?>">
+                                        <?= ucfirst(e($ust)) ?>
                                     </span>
                                 </td>
                                 <td class="small-text"><?= e($u->posts_count ?? 0) ?></td>
@@ -274,8 +201,4 @@ $lang = require __DIR__ . '/../../app/Lang/en.php';
                 // Initialize search
                 document.getElementById('userSearch')?.focus();
             </script>
-        </main>
-    </div>
-</body>
-</lint>
-</html>
+<?php require __DIR__.'/_admin_bottom.php'; ?>

@@ -1,0 +1,37 @@
+<?php
+// Shared admin chrome. Set $adminActive ('dashboard','threads','users','categories','settings','extensions','logs','backups'),
+// $pageTitle, optional $adminSubtitle before including. Close with _admin_bottom.php.
+require_once __DIR__ . '/../../app/Core/helpers.php';
+require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
+\Agora\Core\Auth\AuthManager::require_admin();
+$viewSlots = $viewSlots ?? [];
+$viewSlots['head'] = ($viewSlots['head'] ?? '') . '<link rel="stylesheet" href="/assets/css/admin.css">';
+$adminActive = $adminActive ?? '';
+$adminNav = [
+  'dashboard'  => ['/admin', 'Dashboard', '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'],
+  'threads'    => ['/admin/threads', 'Threads', '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'],
+  'categories' => ['/admin/categories', 'Categories', '<path d="M3 3h7v7H3z"/><path d="M14 3h7v7h-7z"/><path d="M3 14h7v7H3z"/><path d="M14 14h7v7h-7z"/>'],
+  'users'      => ['/admin/users', 'Users', '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'],
+  'settings'   => ['/admin/settings', 'Settings', '<circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>'],
+  'extensions' => ['/admin/extensions', 'Extensions', '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'],
+  'logs'       => ['/admin/logs', 'Logs', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'],
+  'backups'    => ['/admin/backups', 'Backups', '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'],
+];
+require __DIR__ . '/_chrome_top.php';
+?>
+<div class="admin-layout">
+  <aside class="admin-sidebar" aria-label="Admin">
+    <nav class="admin-nav">
+      <ul>
+      <?php foreach ($adminNav as $key => [$href, $label, $icon]): ?>
+        <li><a href="<?= e($href) ?>" class="<?= $key === $adminActive ? 'active' : '' ?>"<?= $key === $adminActive ? ' aria-current="page"' : '' ?>>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><?= $icon ?></svg><span><?= e($label) ?></span></a></li>
+      <?php endforeach; ?>
+      </ul>
+    </nav>
+  </aside>
+  <main class="admin-main" id="main">
+    <div class="admin-page-header">
+      <h1><?= e(preg_replace('/ · .*$/', '', $pageTitle ?? 'Admin')) ?></h1>
+      <?php if (!empty($adminSubtitle)): ?><p><?= e($adminSubtitle) ?></p><?php endif; ?>
+    </div>

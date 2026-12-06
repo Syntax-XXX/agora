@@ -111,3 +111,24 @@ Good direction: warm paper background, agora green, Lucide icons, mobile bottom 
     viewport ("...nboard" at y=890), Logout is a browser-default button.
 Check every fix with `devteam-browser design URL`, `devteam-browser a11y URL`, `devteam-browser shots URL` and
 `devteam-browser look .devteam/shots/<file>.png`.
+
+## Supervisor check 16:00 - self-hosting, secrets, licenses (owner requirement: nothing from Google/CDNs, safe to publish)
+Runtime check of 9 pages: zero requests to other hosts - keep it that way (rule below).
+30. **Self-hosting rule (permanent):** every asset (fonts, icons, JS, CSS, images, avatars, emoji) is served by the
+    forum itself. No Google Fonts, no CDNs (jsdelivr/unpkg/cdnjs), no Gravatar, no external analytics, no embeds that
+    load before a click. Link previews/embeds are fetched server-side or click-to-load only (spec 4, link-previews).
+    Replace the placeholder links `https://github.com/your-org/agora-forum` in forum_post, install_admin and
+    install_welcome views with `https://github.com/Syntax-XXX/agora`.
+31. **Per-install secrets:** `bin/agora install` and the wizard must generate fresh secrets for every installation
+    (an app key in `storage/` with 0600 perms) and must not depend on the sample key material in
+    `gbdb_framework/.config/.runtime/` that every copy of the repo shares. The OIDC client secret is stored in plain
+    text (auth-oidc Extension.php ~l.270); spec 4.1 requires encrypting it with the install's secret key (sodium
+    secretbox).
+32. **Third-party licenses:** add `THIRD_PARTY_LICENSES.md` (+ the license texts) for everything shipped: GBDB/GreenQL
+    (zlib), IBM Plex Sans/Mono (SIL OFL 1.1), Fraunces (SIL OFL 1.1), Lucide icons (ISC), and anything else copied
+    in. Put `OFL.txt` next to the fonts. Every extension's extension.json has a `license` and the zip contains it.
+33. **Legal pages are templates, not legal advice:** imprint/privacy/rules ship as clearly marked templates
+    ("Vorlage - bitte vom Betreiber anpassen") with placeholders, editable in the admin (spec 10.1 A10). Remove
+    generic claims like "we use industry-standard encryption". The privacy template lists what Agora actually
+    stores and which cookies it sets (only the session/CSRF cookie - no consent banner needed for that).
+    Members can export and delete their data (C2/C4).

@@ -1,7 +1,7 @@
 # PLAN.md — Agora Forum Build Plan (spec v2)
 
 ## Status
-STATUS: IN PROGRESS - next: M10 (priority 3 extensions)
+STATUS: IN PROGRESS - next: M11 (priority 4 + themes + flavors)
 
 ## Overview
 Build a bare-bones core forum with installer, web setup wizard, extension manager and updater.
@@ -108,8 +108,30 @@ Work milestone-by-milestone (M1–M12 per FORUM_SPEC.md §8). Tests-first, worke
 ### M9: Official extensions priority 2 (private-messages, polls, solved, post-voting, tags, bookmarks, trust-levels, badges) ✅ COMPLETE
 - 8 extensions with full Extension.php, migration SQL, assets
 - 428 tests passing (0 failures)
-**M10 priority 3**: search-advanced, link-previews, drafts, wiki-posts, notifications-plus, seo-feeds, api-webhooks, statistics, announcements
-**M11 priority 4 + themes + flavors**: pwa, auth-ldap, themes, language packs, flavors
+### M10: Priority 3 Extensions — ✅ COMPLETE
+- 9 extensions with full Extension.php, migration SQL, assets
+- 608 tests passing (0 failures)
+
+### M11: Priority 4 + Themes + Flavors — NEXT
+**S: PWA extension** — service worker, manifest.json, install prompt
+- Spec: Create `agora/pwa` extension with offline caching, push notifications
+- Verify: `bash tests/run.sh` → PWA extension checks pass
+
+**S: LDAP auth extension** — integrate with LDAP directory
+- Spec: Create `agora/auth-ldap` extension with LDAP bind/search/sync
+- Verify: `bash tests/run.sh` → LDAP extension checks pass
+
+**S: Themes system** — CSS theme switching, theme registry
+- Spec: `app/Core/ThemeManager.php` — theme list, apply, switch, preview
+- Verify: browser test — switch theme, CSS updates
+
+**S: Language packs** — community language files, pack manager
+- Spec: `app/Core/LanguagePackManager.php` — download/enable community languages
+- Verify: `bash tests/run.sh` → language pack checks pass
+
+**S: Flavors** — forum customization presets (minimal, full, social)
+- Spec: `app/Core/FlavorManager.php` — install flavors, feature toggles
+- Verify: `bash tests/run.sh` → flavor system checks pass
 
 ### M12: Polish
 - Design review of every page (desktop + mobile)

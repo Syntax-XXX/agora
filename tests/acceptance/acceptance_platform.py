@@ -116,6 +116,10 @@ class MockOP:
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
 
     def claims_base(self):
+        if self.mode in ("takeover", "takeover_verified"):
+            # another IdP identity that claims the local admin's email address (REVIEW 34)
+            return {"sub": "attacker-sub-999", "preferred_username": "mallory", "name": "Mallory",
+                    "email": "boss@example.org", "email_verified": self.mode == "takeover_verified"}
         return {"sub": "oidc-sub-123", "preferred_username": "olivia", "name": "Olivia Oidc",
                 "email": "olivia@example.org", "email_verified": True}
 
@@ -147,6 +151,12 @@ def location(client, url):
 def logged_in_as(client, name):
     st, body, _, _ = client.req("/")
     return st == 200 and name in body and re.search(r"logout", body, re.I) is not None
+
+
+def is_admin(client):
+    """True when this session can open the admin dashboard (not redirected to a login form)."""
+    st, body, url, _ = client.req("/admin")
+    return st == 200 and "/login" not in url and not re.search(r'name=["\']password["\']', body)
 
 
 def oidc_attempt(base, op, mode, tamper_state=False):
@@ -271,7 +281,11 @@ def main():
         check("a forged callback (no flow started) does not log anyone in (while a valid login works)",
               ok_login and not logged_in_as(c, "olivia"))
         a = Client(base); (st, body, url, _), err = login(a, "boss", PW_ADMIN)
-        check("local admin login still works", logged_in_as(a, "boss"), err)
+        admin_ok = check("local admin login still works", logged_in_as(a, "boss") and is_admin(a), err)
+        for mode, label in (("takeover", "an unverified"), ("takeover_verified", "a verified")):
+            c, d = oidc_attempt(base, op, mode)
+            check(f"an OIDC login with {label} email equal to the admin's does not sign in as the admin "
+                  "(account takeover, REVIEW 34)", admin_ok and not logged_in_as(c, "boss") and not is_admin(c), d)
     finally:
         srv.terminate(); log.close()
     errs = [l for l in open(os.path.join(tmp, "server.log"), errors="replace") if re.search(r"PHP (Fatal|Warning|Parse|Notice)|Uncaught", l)]

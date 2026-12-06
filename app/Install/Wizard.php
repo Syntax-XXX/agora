@@ -378,6 +378,9 @@ class Wizard {
             return '';
         }
 
+        // Load all wizard data from session
+        $this->data = $_SESSION['wizard_data'] ?? [];
+
         // Pass state to the view
         $_WIZARD = [
             'step' => $step,

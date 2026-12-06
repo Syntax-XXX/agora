@@ -224,3 +224,4 @@ Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-
     and `url(  'HTTPS://...')` with unusual whitespace/case/comments in between (`url(/**/https:`). Simplest safe rule:
     reject any backslash, any `/*` comment, `image-set`, `@import`, `@font-face` with non-relative src, and allow
     url() only with a relative path starting with `/media/` or `/assets/`. Add tests for each bypass.
+49. **FIXED (Sonnet round, found while building invites)** - invite-only registration accepted ANY non-empty invite code. Codes are now real (admin page /admin/invites, single/multi use, expiry, revoke) and validated + consumed on registration. Test: tests/e2e/test_safety.py.

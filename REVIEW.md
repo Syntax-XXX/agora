@@ -140,7 +140,7 @@ Pages, branch gh-pages) and the documentation site (`mkdocs.yml`, `docs/handbook
 - **Docs are part of "done".** When you add or change a feature, CLI option, route or extension API, update the page in
   `docs/` in the same commit. Never describe planned things as working. `docs/GBDB_CHEATSHEET.md` stays internal.
 - Build check: `mkdocs build --strict` must pass (venv: `~/devteam/.mkdocs-venv/bin/mkdocs`).
-34. **CRITICAL security (auth-oidc, Extension.php ~l.566):** with `auto_create`, a first OIDC login is linked to ANY
+34. **FIXED 17:33 (agora-extensions 9bb5a38), verified by the supervisor on clean clones (28/28).** Was: **CRITICAL security (auth-oidc, Extension.php ~l.566):** with `auto_create`, a first OIDC login is linked to ANY
     existing local account with the same email - including the admin - without checking `email_verified`. An IdP user
     who sets their email to the admin's address takes over the admin account. Fix: never auto-link to an existing
     local account by email (or only when `email_verified === true` AND the account is not an admin/moderator AND the

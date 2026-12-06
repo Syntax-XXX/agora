@@ -4,11 +4,11 @@ The `agora/auth-oidc` extension lets members log in with an existing account fro
 speaks OpenID Connect: Keycloak, Authentik, Authelia, Zitadel, Microsoft Entra ID (Azure AD), Google Workspace,
 GitLab and many others. Local accounts keep working, so an administrator can always log in even if the IdP is down.
 
-!!! danger "Do not use `--auto-create` with an IdP where users can set their own email address"
-    In the current beta, a first login through OIDC is linked to an existing Agora account **with the same email
-    address**, without checking whether the IdP has verified that address. If users of your IdP can choose or
-    change their email freely, one of them could take over an Agora account, including the admin's. Only use
-    `--auto-create` with an IdP you control and where email addresses are verified. A fix is in progress.
+!!! note "Existing accounts are never taken over"
+    A login through the identity provider is never attached to an existing Agora account just because the email
+    address matches. If the address already belongs to a local account, or the IdP does not mark it as verified,
+    the new account is created without an email address. Linking an existing local account to SSO from the
+    member's profile is planned.
 
 ## How it works
 
@@ -53,7 +53,7 @@ php bin/agora oidc add --slug company \
 | `--slug` | Short name used in the URLs (`/auth/oidc/company`) |
 | `--issuer` | The issuer URL. Agora reads `<issuer>/.well-known/openid-configuration` |
 | `--client-id`, `--client-secret` | From the client you created in step 2 |
-| `--auto-create` | Create an Agora account on the first login (see the warning above) |
+| `--auto-create` | Create an Agora account on the first login |
 | `--sso-only` | Stored with the provider; meant to hide the password form for members. Not enforced yet in the beta |
 
 The login page now shows a **Log in with company** button.

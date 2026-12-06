@@ -118,6 +118,15 @@ The core alone is a complete, secure, modern-looking forum. Everything else is a
 
 ### C5 Extension manager, updater and setup wizard (sections 2-4)
 
+### C6 URL contract (the supervisor's acceptance tests rely on these paths)
+`/` home (categories + latest threads), `/c/<id>-<slug>` category, `/t/<id>-<slug>` thread (reply form at the
+bottom for members), `/new` new-thread form (category select; guests -> login), `/search?q=`, `/latest`, `/unread`,
+`/register`, `/login`, `POST /logout`, `/u/<username>` profile, `/settings`, `/notifications`, `/legal/imprint`,
+`/legal/privacy`, `/legal/rules`, `/admin`, `/admin/categories` (list + create form), `/admin/users`,
+`/admin/settings` (incl. registration mode), `/admin/extensions`, `/admin/logs`, `/admin/backups`, `/install/`.
+Registration mode after a fresh install: `open`. Every link the UI shows must lead to a working page.
+
+
 ---
 
 ## 2. Installation (like XWiki: a basic installer, then the web wizard)

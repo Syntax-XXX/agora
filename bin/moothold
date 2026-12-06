@@ -1,24 +1,24 @@
 #!/usr/bin/env php
 <?php
 /**
- * Agora CLI — Command-line helper for the forum.
+ * Moothold CLI — Command-line helper for the forum.
  * 
  * Usage:
- *   php bin/agora version
- *   php bin/agora serve
- *   php bin/agora config list
- *   php bin/agora config set site_name "My Forum"
- *   php bin/agora db check
- *   php bin/agora install --name "My Forum" --admin-user admin --admin-email admin@example.org --admin-password-stdin --flavor bare|community|support|intranet [--registry URL --registry-key FILE]
- *   php bin/agora ext list
- *   php bin/agora ext install <id> [--registry URL --registry-key FILE]
- *   php bin/agora ext enable <id>
- *   php bin/agora ext disable <id>
- *   php bin/agora ext update <id> <path>
- *   php bin/agora ext uninstall <id>
- *   php bin/agora ext safe-mode <on|off|>
- *   php bin/agora ext info <id>
- *   php bin/agora oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]
+ *   php bin/moothold version
+ *   php bin/moothold serve
+ *   php bin/moothold config list
+ *   php bin/moothold config set site_name "My Forum"
+ *   php bin/moothold db check
+ *   php bin/moothold install --name "My Forum" --admin-user admin --admin-email admin@example.org --admin-password-stdin --flavor bare|community|support|intranet [--registry URL --registry-key FILE]
+ *   php bin/moothold ext list
+ *   php bin/moothold ext install <id> [--registry URL --registry-key FILE]
+ *   php bin/moothold ext enable <id>
+ *   php bin/moothold ext disable <id>
+ *   php bin/moothold ext update <id> <path>
+ *   php bin/moothold ext uninstall <id>
+ *   php bin/moothold ext safe-mode <on|off|>
+ *   php bin/moothold ext info <id>
+ *   php bin/moothold oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]
  */
 
 $projectRoot = dirname(__DIR__);
@@ -101,7 +101,7 @@ function fetchRegistryIndex(string $registryUrl, string $publicKeyPath): ?array
     $context = stream_context_create([
         'http' => [
             'timeout' => 30,
-            'user_agent' => 'Agora/1.0',
+            'user_agent' => 'Moothold/1.0',
         ],
     ]);
     $indexUrl = rtrim($registryUrl, '/') . '/index.json';
@@ -243,7 +243,7 @@ $command = $argv[1] ?? '';
 
 switch ($command) {
     case 'version':
-        e('Agora Forum v1.0.0');
+        e('Moothold Forum v1.0.0');
         break;
 
     case 'serve':
@@ -282,21 +282,21 @@ switch ($command) {
             $key = $argv[3] ?? '';
             $value = $argv[4] ?? '';
             if (empty($key) || empty($value)) {
-                warn("Usage: php bin/agora config set <key> <value>");
+                warn("Usage: php bin/moothold config set <key> <value>");
                 exit(1);
             }
             $config[$key] = $value;
             saveConfig($config);
             e("✓ Configuration updated: $key = $value");
         } else {
-            warn("Usage: php bin/agora config list|set <key> <value>");
+            warn("Usage: php bin/moothold config list|set <key> <value>");
             exit(1);
         }
         break;
 
     case 'install':
         // ── Argument parsing ───────────────────────────────────────────
-        $name = 'Agora Forum';
+        $name = 'Moothold Forum';
         $adminUser = 'admin';
         $adminEmail = 'admin@localhost';
         $adminPassword = 'password123';
@@ -491,7 +491,7 @@ switch ($command) {
         // Create installed lock
         file_put_contents($lockFile, date('c'));
 
-        e("✓ Agora installed successfully.");
+        e("✓ Moothold installed successfully.");
         e("  Admin user: $adminUser / $adminPassword");
         e("  Visit http://localhost:8088 to access the forum.");
         break;
@@ -529,7 +529,7 @@ switch ($command) {
                 warn("mysqli extension not loaded.");
             }
         } else {
-            warn("Usage: php bin/agora db check");
+            warn("Usage: php bin/moothold db check");
             exit(1);
         }
         break;
@@ -581,7 +581,7 @@ switch ($command) {
                 }
 
                 if (empty($zipPath)) {
-                    warn("Usage: php bin/agora ext install <path-to-zip|dir|extension-id> [--registry URL --registry-key FILE]");
+                    warn("Usage: php bin/moothold ext install <path-to-zip|dir|extension-id> [--registry URL --registry-key FILE]");
                     exit(1);
                 }
 
@@ -625,7 +625,7 @@ switch ($command) {
             case 'enable':
                 $id = $argv[3] ?? '';
                 if (empty($id)) {
-                    warn("Usage: php bin/agora ext enable <extension-id>");
+                    warn("Usage: php bin/moothold ext enable <extension-id>");
                     exit(1);
                 }
                 $result = $manager->enableExtension($id);
@@ -640,7 +640,7 @@ switch ($command) {
             case 'disable':
                 $id = $argv[3] ?? '';
                 if (empty($id)) {
-                    warn("Usage: php bin/agora ext disable <extension-id>");
+                    warn("Usage: php bin/moothold ext disable <extension-id>");
                     exit(1);
                 }
                 $result = $manager->disableExtension($id);
@@ -656,7 +656,7 @@ switch ($command) {
                 $id = $argv[3] ?? '';
                 $newPath = $argv[4] ?? '';
                 if (empty($id) || empty($newPath)) {
-                    warn("Usage: php bin/agora ext update <extension-id> <path-to-new-version>");
+                    warn("Usage: php bin/moothold ext update <extension-id> <path-to-new-version>");
                     exit(1);
                 }
                 $result = $manager->updateExtension($id, $newPath);
@@ -671,7 +671,7 @@ switch ($command) {
             case 'uninstall':
                 $id = $argv[3] ?? '';
                 if (empty($id)) {
-                    warn("Usage: php bin/agora ext uninstall <extension-id>");
+                    warn("Usage: php bin/moothold ext uninstall <extension-id>");
                     exit(1);
                 }
                 $result = $manager->uninstallExtension($id);
@@ -700,7 +700,7 @@ switch ($command) {
             case 'info':
                 $id = $argv[3] ?? '';
                 if (empty($id)) {
-                    warn("Usage: php bin/agora ext info <extension-id>");
+                    warn("Usage: php bin/moothold ext info <extension-id>");
                     exit(1);
                 }
                 $ext = $manager->getInstalledExtension($id);
@@ -720,7 +720,7 @@ switch ($command) {
                 break;
 
             default:
-                warn("Usage: php bin/agora ext <list|install|enable|disable|update|uninstall|safe-mode|info>");
+                warn("Usage: php bin/moothold ext <list|install|enable|disable|update|uninstall|safe-mode|info>");
                 exit(1);
         }
         break;
@@ -762,7 +762,7 @@ switch ($command) {
             }
 
             if (empty($slug) || empty($issuer) || empty($clientId) || empty($clientSecret)) {
-                warn("Usage: php bin/agora oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]");
+                warn("Usage: php bin/moothold oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]");
                 exit(1);
             }
 
@@ -793,7 +793,7 @@ switch ($command) {
             e("  Login URL: /auth/oidc/$slug");
             e("  Callback URL: /auth/oidc/$slug/callback");
         } else {
-            warn("Usage: php bin/agora oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]");
+            warn("Usage: php bin/moothold oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]");
             exit(1);
         }
         break;
@@ -830,8 +830,8 @@ switch ($command) {
                 exit(1);
             }
         } else {
-            warn("Usage: php bin/agora worker run [<worker-id> [<queue]]");
-            warn("       php bin/agora worker once [<worker-id> [<queue]]");
+            warn("Usage: php bin/moothold worker run [<worker-id> [<queue]]");
+            warn("       php bin/moothold worker once [<worker-id> [<queue]]");
             exit(1);
         }
         break;
@@ -844,7 +844,7 @@ switch ($command) {
             $type = $argv[3] ?? '';
             $payloadJson = $argv[4] ?? '{}';
             if (empty($type)) {
-                warn("Usage: php bin/agora job add <type> <payload-json>");
+                warn("Usage: php bin/moothold job add <type> <payload-json>");
                 exit(1);
             }
             $payload = json_decode($payloadJson, true);
@@ -875,18 +875,18 @@ switch ($command) {
             e("  Completed:{$stats['completed']}");
             e("  Failed:   {$stats['failed']}");
         } else {
-            warn("Usage: php bin/agora job add <type> <payload-json>");
-            warn("       php bin/agora job list [status]");
-            warn("       php bin/agora job stats");
+            warn("Usage: php bin/moothold job add <type> <payload-json>");
+            warn("       php bin/moothold job list [status]");
+            warn("       php bin/moothold job stats");
             exit(1);
         }
         break;
 
     case 'help':
     default:
-        e('Agora CLI v1.0.0');
+        e('Moothold CLI v1.0.0');
         e('');
-        e('Usage: php bin/agora <command> [arguments]');
+        e('Usage: php bin/moothold <command> [arguments]');
         e('');
         e('Commands:');
         e('  version          Show version');
@@ -917,7 +917,7 @@ switch ($command) {
         e('  job stats                           Show queue statistics');
         e('');
         e('Run the installer to set up the forum:');
-        e('  php bin/agora install');
+        e('  php bin/moothold install');
         e('  Visit http://localhost:8088');
         break;
 }

@@ -36,3 +36,30 @@
 - **All 22 acceptance tests**: passing
 - **M1-M8**: complete
 - **M9-M12**: next
+
+## Supervisor check 11:10 of commit ded9037 ("M10 complete") - the core forum does not work yet
+
+Acceptance part 1 (`acceptance.py`): 22/22 - good work on installer/login/admin/logout.
+New **acceptance part 2: `python3 tests/acceptance/acceptance_forum.py`** (supervisor-owned, do not edit):
+**6/20 passed.** Until it passes 20/20: NO work on extensions, themes or later milestones.
+
+17. A person cannot use the forum. Found by clicking through a fresh install (`bin/agora install` + php -S):
+    - Header always shows "Login / Register", also when logged in (no user menu, no logout in the header).
+    - 404: `/register`, `/latest`, `/unread`, `/new`, `/u/<name>`, `/settings`, `/search`, `/notifications`,
+      `/legal/imprint|privacy|rules`, `/admin/categories|users|settings|logs|backups|threads`, `/api/notifications/count`.
+      The pages link to most of them.
+    - There is no way to create a category and no new-thread form (`/thread/new` shows an empty thread page),
+      so nobody can ever post. Admin dashboard says "0 users" although the admin exists.
+    - `/api/notifications/count` 404 and the page never reaches "network idle" (20 s in the browser): check the
+      polling JS.
+    Implement spec C2-C4 against the URL contract (new section C6 in FORUM_SPEC.md).
+18. **The extensions are stubs, and auth-oidc is dangerous.** Every extension is 70-160 lines; most handlers return
+    hard-coded values. `auth-oidc` `handleOidcCallback()` returns `['success' => true]` without exchanging the code
+    or verifying any token - shipped, that is a login bypass. Mark every extension as `"status": "stub"` in its
+    extension.json, make `tools/build.php` refuse to publish stubs, and later rebuild them one by one with real
+    tests (auth-oidc against `tests/mock_oidc.py`, spec 4.1).
+19. The core uses "SQL fallback via PDO" (`app/Core/Database.php`) and extensions ship MySQL/SQLite migrations.
+    The spec says GBDB only: one storage engine, extension tables through the GBDB migration API.
+20. 35 of the 608 tests in `tests/run.sh` fail, and ~280 of them are still file-exists/grep checks (item 10).
+    Remove the grep/file-exists checks; keep only tests that run code.
+21. PROGRESS.md must reflect reality: M3/M4/M6 are not complete while the items above are open.

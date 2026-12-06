@@ -720,6 +720,108 @@ echo ""
 echo "--- M10 Result: $(( PASS + FAIL )) tests ---"
 
 # ============================================================
+# M11: Priority 4 Extensions + Themes + Language Packs + Flavors + Core Managers
+# ============================================================
+echo ""
+echo "--- M11: Priority 4 Extensions ---"
+
+# PWA extension
+check_file "../agora-extensions/extensions/agora/pwa/extension.json" "pwa extension.json exists"
+check_file "../agora-extensions/extensions/agora/pwa/src/Extension.php" "pwa bootstrap exists"
+check_file "../agora-extensions/extensions/agora/pwa/assets" "pwa assets exist"
+check_grep "../agora-extensions/extensions/agora/pwa/extension.json" "\"id\".*\"agora/pwa\"" "pwa has correct ID"
+check_grep "../agora-extensions/extensions/agora/pwa/extension.json" "\"type\".*\"extension\"" "pwa type is extension"
+check_grep "../agora-extensions/extensions/agora/pwa/src/Extension.php" 'function register' "pwa has register method"
+check_grep "../agora-extensions/extensions/agora/pwa/src/Extension.php" 'implements ExtensionInterface' "pwa implements ExtensionInterface"
+check_grep "../agora-extensions/extensions/agora/pwa/src/Extension.php" 'addRoute|addAssets|addEvent' "pwa registers routes/assets/events"
+
+# LDAP extension
+check_file "../agora-extensions/extensions/agora/auth-ldap/extension.json" "auth-ldap extension.json exists"
+check_file "../agora-extensions/extensions/agora/auth-ldap/src/Extension.php" "auth-ldap bootstrap exists"
+check_file "../agora-extensions/extensions/agora/auth-ldap/assets" "auth-ldap assets exist"
+check_grep "../agora-extensions/extensions/agora/auth-ldap/extension.json" "\"id\".*\"agora/auth-ldap\"" "auth-ldap has correct ID"
+check_grep "../agora-extensions/extensions/agora/auth-ldap/extension.json" "\"type\".*\"extension\"" "auth-ldap type is extension"
+check_grep "../agora-extensions/extensions/agora/auth-ldap/src/Extension.php" 'function register' "auth-ldap has register method"
+check_grep "../agora-extensions/extensions/agora/auth-ldap/src/Extension.php" 'implements ExtensionInterface' "auth-ldap implements ExtensionInterface"
+check_grep "../agora-extensions/extensions/agora/auth-ldap/src/Extension.php" 'ldap|LDAP|bind|search|Sync|sync' "auth-ldap implements LDAP"
+
+echo ""
+echo "--- M11: Themes ---"
+
+# Theme midnight
+check_file "../agora-extensions/extensions/agora/theme-midnight/extension.json" "theme-midnight extension.json exists"
+check_file "../agora-extensions/extensions/agora/theme-midnight/assets/css" "theme-midnight CSS assets exist"
+check_grep "../agora-extensions/extensions/agora/theme-midnight/extension.json" "\"id\".*\"agora/theme-midnight\"" "theme-midnight has correct ID"
+check_grep "../agora-extensions/extensions/agora/theme-midnight/extension.json" "\"type\".*\"theme\"" "theme-midnight type is theme"
+
+# Theme paper
+check_file "../agora-extensions/extensions/agora/theme-paper/extension.json" "theme-paper extension.json exists"
+check_file "../agora-extensions/extensions/agora/theme-paper/assets/css" "theme-paper CSS assets exist"
+check_grep "../agora-extensions/extensions/agora/theme-paper/extension.json" "\"id\".*\"agora/theme-paper\"" "theme-paper has correct ID"
+check_grep "../agora-extensions/extensions/agora/theme-paper/extension.json" "\"type\".*\"theme\"" "theme-paper type is theme"
+
+# Theme high-contrast
+check_file "../agora-extensions/extensions/agora/theme-high-contrast/extension.json" "theme-high-contrast extension.json exists"
+check_file "../agora-extensions/extensions/agora/theme-high-contrast/assets/css" "theme-high-contrast CSS assets exist"
+check_grep "../agora-extensions/extensions/agora/theme-high-contrast/extension.json" "\"id\".*\"agora/theme-high-contrast\"" "theme-high-contrast has correct ID"
+check_grep "../agora-extensions/extensions/agora/theme-high-contrast/extension.json" "\"type\".*\"theme\"" "theme-high-contrast type is theme"
+
+echo ""
+echo "--- M11: Language Packs ---"
+
+# French language pack
+check_file "../agora-extensions/extensions/agora/lang-fr/extension.json" "lang-fr extension.json exists"
+check_file "../agora-extensions/extensions/agora/lang-fr/lang" "lang-fr lang files exist"
+check_grep "../agora-extensions/extensions/agora/lang-fr/extension.json" "\"id\".*\"agora/lang-fr\"" "lang-fr has correct ID"
+check_grep "../agora-extensions/extensions/agora/lang-fr/extension.json" "\"type\".*\"language\"" "lang-fr type is language"
+
+echo ""
+echo "--- M11: Flavors ---"
+
+# Flavor community
+check_file "../agora-extensions/extensions/agora/flavor-community/extension.json" "flavor-community extension.json exists"
+check_grep "../agora-extensions/extensions/agora/flavor-community/extension.json" "\"id\".*\"agora/flavor-community\"" "flavor-community has correct ID"
+check_grep "../agora-extensions/extensions/agora/flavor-community/extension.json" "\"type\".*\"flavor\"" "flavor-community type is flavor"
+check_grep "../agora-extensions/extensions/agora/flavor-community/extension.json" 'dependencies' "flavor-community has dependencies"
+
+# Flavor support
+check_file "../agora-extensions/extensions/agora/flavor-support/extension.json" "flavor-support extension.json exists"
+check_grep "../agora-extensions/extensions/agora/flavor-support/extension.json" "\"id\".*\"agora/flavor-support\"" "flavor-support has correct ID"
+check_grep "../agora-extensions/extensions/agora/flavor-support/extension.json" "\"type\".*\"flavor\"" "flavor-support type is flavor"
+check_grep "../agora-extensions/extensions/agora/flavor-support/extension.json" 'dependencies' "flavor-support has dependencies"
+
+# Flavor intranet
+check_file "../agora-extensions/extensions/agora/flavor-intranet/extension.json" "flavor-intranet extension.json exists"
+check_grep "../agora-extensions/extensions/agora/flavor-intranet/extension.json" "\"id\".*\"agora/flavor-intranet\"" "flavor-intranet has correct ID"
+check_grep "../agora-extensions/extensions/agora/flavor-intranet/extension.json" "\"type\".*\"flavor\"" "flavor-intranet type is flavor"
+check_grep "../agora-extensions/extensions/agora/flavor-intranet/extension.json" 'dependencies' "flavor-intranet has dependencies"
+
+echo ""
+echo "--- M11: Core Managers ---"
+
+# ThemeManager
+check_file "app/Core/ThemeManager.php" "ThemeManager.php exists"
+check_php_function "app/Core/ThemeManager.php" "listThemes"
+check_php_function "app/Core/ThemeManager.php" "getTheme"
+check_php_function "app/Core/ThemeManager.php" "applyTheme"
+check_php_function "app/Core/ThemeManager.php" "switchTheme"
+check_php_function "app/Core/ThemeManager.php" "previewTheme"
+
+# LanguagePackManager
+check_file "app/Core/LanguagePackManager.php" "LanguagePackManager.php exists"
+check_php_function "app/Core/LanguagePackManager.php" "listAvailable"
+check_php_function "app/Core/LanguagePackManager.php" "enablePack"
+check_php_function "app/Core/LanguagePackManager.php" "disablePack"
+check_php_function "app/Core/LanguagePackManager.php" "downloadPack"
+
+# FlavorManager
+check_file "app/Core/FlavorManager.php" "FlavorManager.php exists"
+check_php_function "app/Core/FlavorManager.php" "listFlavors"
+check_php_function "app/Core/FlavorManager.php" "getFlavor"
+check_php_function "app/Core/FlavorManager.php" "installFlavor"
+check_php_function "app/Core/FlavorManager.php" "getFeatureToggles"
+
+# ============================================================
 # Summary
 # ============================================================
 echo ""

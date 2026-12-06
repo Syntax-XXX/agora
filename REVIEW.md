@@ -91,3 +91,23 @@ PROGRESS.md says "STATUS: COMPLETE - all milestones M1-M11 done" - that is not t
     - /admin dashboard: sidebar stretches over the full width, no content area, unstyled Logout button.
     - Footer "Powered by · v1.0.0" has an empty product name.
     Fix these in M13 (after acceptance part 3 is green). Product roadmap: FORUM_SPEC.md section 10.
+
+## Supervisor visual review 15:45 of the M13 work in progress (screenshots desktop + mobile)
+Good direction: warm paper background, agora green, Lucide icons, mobile bottom tab bar, dots instead of pills.
+26. **The fonts are not fonts.** All 5 files in `public/assets/fonts/*.woff2` are HTML pages (~225 KB each, a GitHub
+    web page saved under a .woff2 name; check with `file public/assets/fonts/*`). The browser falls back to Times /
+    Arial, so nothing uses IBM Plex or Fraunces. Get real woff2 files, e.g. from the npm packages
+    `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`, `@fontsource-variable/fraunces`
+    (`npm pack <pkg>`, take `files/*-latin-*.woff2`, keep their OFL license file next to the fonts).
+    Also `--font-sans` is not defined anywhere (only `--font-mono`, `--font-display`), so body text has no family.
+27. Home: the thread list and the sidebar are not side by side - the list sits at the top over the full width and the
+    sidebar starts below it on the left. Use the DESIGN.md layout (list + 300 px sidebar, or list only on mobile).
+    Thread row repeats the title as excerpt; stats box shows 0 threads / 0 posts / 0 users although 1/2/2 exist;
+    category counts are 0; "Latest" box: "Just now" sits outside the card.
+28. Thread page: the first post has no author name, avatars show "U" instead of the user's initial, raw
+    "2026-12-06 14:38:36" under the title, title is 16 px (DESIGN.md: Fraunces 30 px), "#" links look like noise,
+    "Login to reply" should be a quiet text + button, not a full-width alert.
+29. /admin is broken: the sidebar links wrap inline as a paragraph, the dashboard content is pushed far below the
+    viewport ("...nboard" at y=890), Logout is a browser-default button.
+Check every fix with `devteam-browser design URL`, `devteam-browser a11y URL`, `devteam-browser shots URL` and
+`devteam-browser look .devteam/shots/<file>.png`.

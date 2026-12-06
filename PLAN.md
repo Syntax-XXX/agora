@@ -101,9 +101,11 @@ Work milestone-by-milestone (M1–M12 per FORUM_SPEC.md §8). Tests-first, worke
 - Spec: `bin/agora cron`, pseudo-cron fallback (once/hour on page requests)
 - Tests: cron runs scheduled tasks
 
-### M8-M11: Official Extensions (in ../agora-extensions)
-**M11 priority 1**: auth-oidc, auth-2fa, anti-spam, reactions, mentions
-**M9 priority 2**: private-messages, polls, solved, post-voting, tags, bookmarks, trust-levels, badges
+### M8: Official Extensions priority 1 (auth-oidc, auth-2fa, anti-spam, reactions, mentions) ✅ COMPLETE
+- 5 extensions + registry tools (keygen, sign, build) + GitHub Pages workflow
+- See PROGRESS.md for details
+
+### M9: Official extensions priority 2 (private-messages, polls, solved, post-voting, tags, bookmarks, trust-levels, badges)
 **M10 priority 3**: search-advanced, link-previews, drafts, wiki-posts, notifications-plus, seo-feeds, api-webhooks, statistics, announcements
 **M11 priority 4 + themes + flavors**: pwa, auth-ldap, themes, language packs, flavors
 

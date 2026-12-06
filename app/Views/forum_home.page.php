@@ -8,7 +8,6 @@
  * Template: Renders into the base layout with view slots.
  */
 
-namespace Agora\Controllers;
 
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
@@ -31,6 +30,8 @@ if ($theme === 'system') {
 // Get latest threads (simplified — real impl queries GBDB)
 $threads = [];
 $unreadCount = 0;
+$totalPages = 1;
+$currentPage = 1;
 
 ?>
 <!DOCTYPE html>

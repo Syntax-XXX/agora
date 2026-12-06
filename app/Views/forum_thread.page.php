@@ -5,7 +5,6 @@
  * Displays a single thread with its posts and reply form.
  */
 
-namespace Agora\Controllers;
 
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';

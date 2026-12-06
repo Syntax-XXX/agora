@@ -9,20 +9,20 @@
  * - Post validation
  */
 
-require_once __DIR__ . '/../app/Core/helpers.php';
-require_once __DIR__ . '/../app/Core/Auth/AuthManager.php';
-require_once __DIR__ . '/../app/Core/MarkdownRenderer.php';
-require_once __DIR__ . '/../app/Core/Database.php';
-require_once __DIR__ . '/../app/Core/RateLimiter.php';
+require_once __DIR__ . '/../../app/Core/helpers.php';
+require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
+require_once __DIR__ . '/../../app/Core/MarkdownRenderer.php';
+require_once __DIR__ . '/../../app/Core/Database.php';
+require_once __DIR__ . '/../../app/Security/RateLimiter.php';
 
-$lang = require __DIR__ . '/../app/Lang/en.php';
+$lang = require __DIR__ . '/../../app/Lang/en.php';
 $theme = $_COOKIE['agora_theme'] ?? 'light';
 
 // Require login to post
-AuthManager::require_login();
+\Agora\Core\Auth\AuthManager::require_login();
 
-$user = AuthManager::get_current_user();
-$currentUser = \Agora\Core\Auth\User::find($user['username']);
+$user = \Agora\Core\Auth\AuthManager::get_current_user();
+$currentUser = $user;
 
 $db = \Agora\Core\Database::getInstance();
 
@@ -172,7 +172,7 @@ if (file_exists($categoriesFile)) {
 </head>
 <body>
 
-    <?php include __DIR__ . '/../app/Core/helpers.php'; ?>
+    <?php /* helpers.php already included above */ ?>
 
     <!-- Navigation -->
     <nav class="forum-nav">
@@ -183,7 +183,7 @@ if (file_exists($categoriesFile)) {
                 <a href="/threads" class="nav-link"><?= e($lang['nav_threads'] ?? 'Threads') ?></a>
             </div>
             <div class="nav-user">
-                <span class="nav-username"><?= e($user['username'] ?? 'Unknown') ?></span>
+                <span class="nav-username"><?= e($user->username ?? 'Unknown') ?></span>
                 <a href="/logout" class="nav-logout"><?= e($lang['nav_logout'] ?? 'Logout') ?></a>
             </div>
         </div>

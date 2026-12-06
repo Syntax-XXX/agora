@@ -10,17 +10,16 @@
  * - Logs and backups
  */
 
-namespace Agora\Controllers;
 
-require_once __DIR__ . '/../app/Core/helpers.php';
-require_once __DIR__ . '/../app/Core/Auth/AuthManager.php';
+require_once __DIR__ . '/../../app/Core/helpers.php';
+require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 
 use Agora\Core\Auth\AuthManager;
 
 // Require admin access
 AuthManager::require_admin();
 
-$lang = require __DIR__ . '/../app/Lang/en.php';
+$lang = require __DIR__ . '/../../app/Lang/en.php';
 $theme = $_COOKIE['agora_theme'] ?? 'light';
 
 // Handle actions

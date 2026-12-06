@@ -13,13 +13,44 @@
  * - Array helpers (arr_get, arr_set)
  */
 
-namespace Agora\Core;
+// ─── Constants ────────────────────────────────────────────────────────
 
-use Agora\Core\Auth\AuthManager;
+if (!defined('FORUM_ROOT')) {
+    define('FORUM_ROOT', __DIR__ . '/..');
+}
+
+if (!defined('BASE_URL')) {
+    define('BASE_URL', '/');
+}
+
+/**
+ * Abort request with an HTTP status code and optional message.
+ */
+function abort(int $code, string $message = ''): never
+{
+    http_response_code($code);
+    http_response_code($code);
+    if ($message) {
+        $codeNames = [
+            400 => 'Bad Request', 401 => 'Unauthorized', 403 => 'Forbidden',
+            404 => 'Not Found', 405 => 'Method Not Allowed', 408 => 'Request Timeout',
+            409 => 'Conflict', 410 => 'Gone', 413 => 'Payload Too Large',
+            414 => 'URI Too Long', 415 => 'Unsupported Media Type',
+            429 => 'Too Many Requests', 500 => 'Internal Server Error',
+            502 => 'Bad Gateway', 503 => 'Service Unavailable',
+        ];
+        $title = $codeNames[$code] ?? 'Error';
+        echo "<!DOCTYPE html><html><head><title>{$code} - {$title}</title></head>";
+        echo "<body style='font-family:sans-serif;padding:40px'><h1>{$code} - {$title}</h1>";
+        echo "<p>" . htmlspecialchars($message) . "</p></body></html>";
+    }
+    exit(1);
+}
 
 // ─── Session ──────────────────────────────────────────────────────────
 if (session_status() === PHP_SESSION_NONE) {
     session_start([
+        'save_path'       => '/tmp',
         'cookie_lifetime' => 86400 * 30,
         'cookie_path'     => '/',
         'cookie_secure'   => isset($_SERVER['HTTPS']),

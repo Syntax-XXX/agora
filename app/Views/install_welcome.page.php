@@ -6,9 +6,9 @@
  * Shows welcome message and checks system requirements.
  */
 
-require_once __DIR__ . '/../app/Core/helpers.php';
+require_once __DIR__ . '/../../app/Core/helpers.php';
 
-$lang = require __DIR__ . '/../app/Lang/en.php';
+$lang = require __DIR__ . '/../../app/Lang/en.php';
 
 // Check if already installed
 $installed = file_exists(__DIR__ . '/../../storage/config/installed');

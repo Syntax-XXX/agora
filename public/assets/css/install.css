@@ -1,0 +1,317 @@
+/**
+ * install.css — Agora Forum v1.0
+ * 
+ * Installer wizard styles: centered card layout, step progress bar, form styling.
+ */
+
+/* ===== Installer Page ===== */
+.install-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6);
+    background: var(--bg);
+}
+
+.install-container {
+    width: 100%;
+    max-width: 560px;
+}
+
+/* ===== Installer Header ===== */
+.install-header {
+    text-align: center;
+    margin-bottom: var(--space-8);
+}
+
+.install-logo {
+    margin-bottom: var(--space-4);
+}
+
+.install-logo svg {
+    width: 64px;
+    height: 64px;
+}
+
+.install-header h1 {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: var(--space-2);
+}
+
+.install-header p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+/* ===== Step Progress Bar ===== */
+.step-progress {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+}
+
+.step-indicator {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.step-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    border: 2px solid var(--border);
+    color: var(--text-muted);
+    background: var(--bg-secondary);
+    transition: all 0.3s ease;
+}
+
+.step-dot.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--text-inverse);
+}
+
+.step-dot.completed {
+    border-color: var(--success);
+    background: var(--success);
+    color: var(--text-inverse);
+}
+
+.step-line {
+    width: 40px;
+    height: 2px;
+    background: var(--border);
+}
+
+.step-line.completed {
+    background: var(--success);
+}
+
+/* ===== Installer Card ===== */
+.install-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.install-card-header {
+    padding: var(--space-6) var(--space-6) var(--space-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.install-card-header h2 {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: var(--space-2);
+}
+
+.install-card-header p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.install-card-body {
+    padding: var(--space-6);
+}
+
+.install-card-footer {
+    padding: var(--space-4) var(--space-6);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-tertiary);
+}
+
+/* ===== Form Styling ===== */
+.install-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.install-form .form-group {
+    margin-bottom: 0;
+}
+
+.install-form label {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: var(--space-1);
+}
+
+.install-form .form-hint {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-top: var(--space-1);
+}
+
+.install-form input[type="text"],
+.install-form input[type="email"],
+.install-form input[type="password"],
+.install-form input[type="url"],
+.install-form select {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+}
+
+.install-form input:focus,
+.install-form select:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.2);
+}
+
+/* ===== DB Host/Port Row ===== */
+.db-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-3);
+    align-items: center;
+}
+
+.db-row select {
+    width: auto !important;
+    min-width: 160px;
+}
+
+.db-row input[type="number"] {
+    width: 80px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    text-align: center;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* ===== Validation ===== */
+.validation-step {
+    margin-top: var(--space-4);
+}
+
+.validation-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+}
+
+.validation-item.success {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.validation-item.error {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+.validation-icon {
+    font-size: var(--text-base);
+    flex-shrink: 0;
+}
+
+.validation-item.success .validation-icon::before {
+    content: "✓";
+    font-weight: 700;
+}
+
+.validation-item.error .validation-icon::before {
+    content: "✗";
+    font-weight: 700;
+}
+
+/* ===== Success Screen ===== */
+.install-success {
+    text-align: center;
+    padding: var(--space-6);
+}
+
+.install-success-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto var(--space-4);
+    background: var(--success);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-inverse);
+    font-size: var(--text-2xl);
+}
+
+.install-success h2 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: var(--space-2);
+}
+
+.install-success p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    margin-bottom: var(--space-6);
+}
+
+.install-success .btn {
+    min-width: 200px;
+}
+
+/* ===== Warning Box ===== */
+.install-warning {
+    background: var(--warning-light);
+    border: 1px solid var(--warning);
+    border-radius: var(--radius);
+    padding: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--warning);
+    margin-bottom: var(--space-4);
+}
+
+.install-warning strong {
+    display: block;
+    margin-bottom: var(--space-1);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 576px) {
+    .install-container {
+        max-width: 100%;
+    }
+
+    .install-card-footer {
+        flex-direction: column;
+        gap: var(--space-3);
+    }
+
+    .step-line {
+        width: 24px;
+    }
+}

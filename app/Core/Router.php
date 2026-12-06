@@ -123,7 +123,7 @@ class Router {
                 // Extract named parameters
                 $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
                 $_route_params = $params;
-                $route['handler']();
+                $route['handler']($params);
                 return;
             }
         }

@@ -1,0 +1,160 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Agora CLI — Command-line helper for the forum.
+ * 
+ * Usage:
+ *   php bin/agora version
+ *   php bin/agora serve
+ *   php bin/agora config list
+ *   php bin/agora config set site_name "My Forum"
+ *   php bin/agora config set db_host 127.0.0.1
+ *   php bin/agora db check
+ */
+
+$projectRoot = dirname(__DIR__);
+$configFile = $projectRoot . '/storage/app.config.json';
+
+// ─── Helpers ──────────────────────────────────────────────────────────
+
+function loadConfig(): array
+{
+    global $configFile;
+    if (!file_exists($configFile)) {
+        return [];
+    }
+    $json = file_get_contents($configFile);
+    if ($json === false) {
+        return [];
+    }
+    return json_decode($json, true) ?: [];
+}
+
+function saveConfig(array $config): void
+{
+    global $configFile;
+    $json = json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    file_put_contents($configFile, $json . "\n");
+}
+
+function e(string $msg): void
+{
+    echo $msg . "\n";
+}
+
+function warn(string $msg): void
+{
+    echo "⚠  $msg\n";
+}
+
+// ─── Commands ─────────────────────────────────────────────────────────
+
+$command = $argv[1] ?? '';
+
+switch ($command) {
+    case 'version':
+        e('Agora Forum v1.0.0');
+        break;
+
+    case 'serve':
+        $port = $argv[2] ?? '8088';
+        e("Starting dev server on http://127.0.0.1:$port");
+        e("Press Ctrl+C to stop.\n");
+        $cmd = sprintf(
+            'cd %s && php -S 127.0.0.1:%s public/serve.php',
+            escapeshellarg($projectRoot),
+            escapeshellarg($port)
+        );
+        proc_open($cmd, [], $pipes);
+        // Wait for Ctrl+C
+        $sig = null;
+        pcntl_signal(SIGINT, function () use ($sig) {
+            exit(0);
+        });
+        while (true) {
+            pcntl_signal_dispatch();
+            usleep(100000);
+        }
+        break;
+
+    case 'config':
+        $sub = $argv[2] ?? '';
+        $config = loadConfig();
+        if ($sub === 'list') {
+            if (empty($config)) {
+                e("No configuration found. Run the installer first.");
+            } else {
+                foreach ($config as $key => $val) {
+                    if ($key === 'db_password') {
+                        $val = str_repeat('*', strlen($val));
+                    }
+                    e("$key = $val");
+                }
+            }
+        } elseif ($sub === 'set' && isset($argv[3]) && isset($argv[4])) {
+            $key = $argv[3];
+            $val = $argv[4];
+            $config[$key] = $val;
+            saveConfig($config);
+            e("✓ Config $key updated.");
+        } else {
+            warn("Usage: php bin/agora config list|set <key> <value>");
+            exit(1);
+        }
+        break;
+
+    case 'db':
+        $sub = $argv[2] ?? '';
+        if ($sub === 'check') {
+            $config = loadConfig();
+            if (empty($config)) {
+                warn("No database configured. Run the installer first.");
+                exit(1);
+            }
+            $host = $config['db_host'] ?? '127.0.0.1';
+            $port = $config['db_port'] ?? '3306';
+            $db   = $config['db_name'] ?? '';
+            $user = $config['db_user'] ?? '';
+            $pass = $config['db_password'] ?? '';
+
+            e("Checking database connection...");
+            e("  Host: $host:$port");
+            e("  Database: $db");
+            e("  User: $user");
+
+            if (extension_loaded('mysqli')) {
+                $mysqli = @new mysqli($host, $user, $pass, $db, (int)$port);
+                if ($mysqli->connect_error) {
+                    warn("Connection failed: " . $mysqli->connect_error);
+                    exit(1);
+                }
+                e("✓ Database connection successful.");
+                $version = $mysqli->server_version;
+                e("  Server version: $version");
+                $mysqli->close();
+            } else {
+                warn("mysqli extension not loaded.");
+            }
+        } else {
+            warn("Usage: php bin/agora db check");
+            exit(1);
+        }
+        break;
+
+    case 'help':
+    default:
+        e('Agora CLI v1.0.0');
+        e('');
+        e('Usage: php bin/agora <command> [arguments]');
+        e('');
+        e('Commands:');
+        e('  version          Show version');
+        e('  serve [port]     Start development server');
+        e('  config list      Show current configuration');
+        e('  config set <k> <v> Set a configuration value');
+        e('  db check         Test database connection');
+        e('');
+        e('Run the installer to set up the forum:');
+        e('  Visit http://localhost:8088/install');
+        break;
+}

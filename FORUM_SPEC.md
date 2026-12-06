@@ -126,6 +126,22 @@ bottom for members), `/new` new-thread form (category select; guests -> login), 
 `/admin/settings` (incl. registration mode), `/admin/extensions`, `/admin/logs`, `/admin/backups`, `/install/`.
 Registration mode after a fresh install: `open`. Every link the UI shows must lead to a working page.
 
+### C7 CLI / tooling contract (the supervisor's acceptance test part 3 relies on it)
+Extensions repository (`../agora-extensions`), keys are Ed25519 via PHP `sodium`, files base64:
+- `php tools/keygen.php --output-dir DIR` -> `DIR/registry.pub`, `DIR/registry.key`
+- `php tools/build.php --all --base-url URL --output DIR` -> `DIR/index.json` + one zip per package; every package
+  entry has `id`, `type`, `version` (or `versions[]`), `sha256`, `size`, `download_url` (absolute, under URL)
+- `php tools/sign.php DIR/index.json --key-file KEYFILE` -> `DIR/index.json.sig` (detached signature of the bytes)
+Core (`bin/agora`, exit code 0 only on real success, non-zero on any error or unknown command):
+- `install ... --flavor bare|community|support|intranet [--extensions a,b] --registry URL --registry-key FILE`
+  resolves the flavor's dependencies from the registry, downloads, verifies (signature + sha256), unpacks to
+  `extensions/<vendor>/<name>/`, runs migrations and enables them
+- `ext list` (one line per extension: id, version, enabled|disabled), `ext install <id> [--registry URL
+  --registry-key FILE]` (a registry id, or a zip path), `ext enable|disable|uninstall <id>`
+- `oidc add --slug S --issuer URL --client-id ID --client-secret SECRET [--auto-create] [--sso-only]`
+- OIDC routes: `GET /auth/oidc/<slug>` (redirect to the provider) and `GET /auth/oidc/<slug>/callback`; the login
+  page shows one button per configured provider linking to `/auth/oidc/<slug>`.
+
 
 ---
 

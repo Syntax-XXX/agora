@@ -63,3 +63,17 @@ New **acceptance part 2: `python3 tests/acceptance/acceptance_forum.py`** (super
 20. 35 of the 608 tests in `tests/run.sh` fail, and ~280 of them are still file-exists/grep checks (item 10).
     Remove the grep/file-exists checks; keep only tests that run code.
 21. PROGRESS.md must reflect reality: M3/M4/M6 are not complete while the items above are open.
+
+## Supervisor check 13:50 of 3bb32a0 - core forum OK, platform not
+Verified on a clean clone: acceptance 22/22, acceptance_forum 27/27. Good work on the core forum.
+PROGRESS.md says "STATUS: COMPLETE - all milestones M1-M11 done" - that is not true:
+22. The registry tools do not follow the spec: `tools/keygen.php` makes RSA PEM keys (spec: Ed25519 via sodium),
+    `tools/build.php` packs one extension (spec: all packages + index.json), `tools/sign.php` signs one zip
+    (spec: index.json -> index.json.sig). See the new contract FORUM_SPEC.md C7.
+23. `bin/agora install --flavor community --registry ...` exits 0 but installs no extension; `ext install` only
+    takes paths; `bin/agora oidc ...` does not exist; there is no `/auth/oidc/<slug>` route. Items 18 (stubs,
+    OIDC login bypass) is still open.
+24. New supervisor acceptance test part 3: `python3 tests/acceptance/acceptance_platform.py` (registry build +
+    signature, flavor install, tamper refusal, real OIDC login against a mock provider with 7 attack cases).
+    Current result 12/26 (several of those 12 only pass because nothing happens yet). It is now part of the
+    round gate. Never edit tests/acceptance/*.py.

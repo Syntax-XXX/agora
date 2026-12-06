@@ -1117,12 +1117,12 @@
 <p>The <code>agora/auth-oidc</code> extension lets members log in with an existing account from an identity provider (IdP) that
 speaks OpenID Connect: Keycloak, Authentik, Authelia, Zitadel, Microsoft Entra ID (Azure AD), Google Workspace,
 GitLab and many others. Local accounts keep working, so an administrator can always log in even if the IdP is down.</p>
-<div class="admonition danger">
-<p class="admonition-title">Do not use <code>--auto-create</code> with an IdP where users can set their own email address</p>
-<p>In the current beta, a first login through OIDC is linked to an existing Agora account <strong>with the same email
-address</strong>, without checking whether the IdP has verified that address. If users of your IdP can choose or
-change their email freely, one of them could take over an Agora account, including the admin's. Only use
-<code>--auto-create</code> with an IdP you control and where email addresses are verified. A fix is in progress.</p>
+<div class="admonition note">
+<p class="admonition-title">Existing accounts are never taken over</p>
+<p>A login through the identity provider is never attached to an existing Agora account just because the email
+address matches. If the address already belongs to a local account, or the IdP does not mark it as verified,
+the new account is created without an email address. Linking an existing local account to SSO from the
+member's profile is planned.</p>
 </div>
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <p>Agora uses the Authorization Code flow with PKCE (S256), a random <code>state</code> and <code>nonce</code>, and checks the ID token's
@@ -1195,7 +1195,7 @@ signature against the IdP's published keys (RS256), as well as its issuer, audie
 </tr>
 <tr>
 <td><code>--auto-create</code></td>
-<td>Create an Agora account on the first login (see the warning above)</td>
+<td>Create an Agora account on the first login</td>
 </tr>
 <tr>
 <td><code>--sso-only</code></td>

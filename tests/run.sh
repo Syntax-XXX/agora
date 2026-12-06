@@ -414,6 +414,26 @@ done
 # GitHub Pages workflow
 check_file "../agora-extensions/.github/workflows/pages.yml" "GitHub Pages workflow exists"
 
+# ============================================================
+# Acceptance Tests — Real HTTP flow (spec v2, section 7)
+# ============================================================
+echo ""
+echo "--- Acceptance Tests (HTTP) ---"
+
+# Acceptance tests start the PHP dev server, run the full flow, then stop it.
+cd "$ROOT"
+ACCT_OUTPUT=$(python3 tests/acceptance/acceptance.py 2>&1)
+ACCT_EXIT=$?
+# Print acceptance test summary line
+echo "$ACCT_OUTPUT" | tail -1
+# Count PASS lines (format: '  PASS  ...')
+ACCEPTANCE_TESTS=$(echo "$ACCT_OUTPUT" | grep -cE '^\s*PASS\s' || echo "0")
+if [ "$ACCT_EXIT" -eq 0 ]; then
+    pass "Acceptance tests ($ACCEPTANCE_TESTS tests passed)"
+else
+    fail "Acceptance tests failed"
+fi
+
 # Summary
 echo ""
 echo "--- M8 Result: $(( PASS + FAIL )) tests ---"

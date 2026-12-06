@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 use Agora\Core\Auth\AuthManager;
 
 AuthManager::require_admin();
-$lang = require __DIR__ . '/../../app/Lang/en.php';
+$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 ?>
 <?php $pageTitle='Logs'; $adminActive='logs'; $adminSubtitle='System activity and events'; require __DIR__.'/_admin_top.php'; ?>
 

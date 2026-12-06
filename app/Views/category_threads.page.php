@@ -13,7 +13,7 @@ use Agora\Core\Auth\AuthManager;
 // Load language
 $langFile = __DIR__ . '/../../app/Lang/en.php';
 $lang = [];
-if (file_exists($langFile)) { $lang = require $langFile; }
+if (function_exists("agora_lang")) { $lang = agora_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
 
 // Load config for forum name
 $configFile = __DIR__ . '/../../storage/app.config.json';

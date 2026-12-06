@@ -8,28 +8,38 @@
 
 use Agora\Core\Router;
 
+/** UI strings: English default, overlaid with the language the admin picked in Settings (config 'language'). */
+function agora_lang(): array {
+    static $cache = null;
+    if ($cache !== null) { return $cache; }
+    $lang = require __DIR__ . '/app/Lang/en.php';
+    $cfg = @json_decode((string)@file_get_contents(__DIR__ . '/storage/app.config.json'), true) ?: [];
+    $code = preg_replace('/[^a-z_-]/', '', strtolower((string)($cfg['language'] ?? 'en')));
+    if ($code !== '' && $code !== 'en' && is_file(__DIR__ . '/app/Lang/' . $code . '.php')) {
+        $lang = array_merge($lang, require __DIR__ . '/app/Lang/' . $code . '.php');
+    }
+    return $cache = $lang;
+}
+
 // ─── Public Pages ─────────────────────────────────────────────────────
 
 // Home page
 Router::get('/', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/forum_home.page.php';
 });
 
 // Thread listing (all threads)
 Router::get('/threads', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/forum_home.page.php';
 });
 
 // Individual thread page
 Router::get('/t/{id}', function ($params) {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $threadId = (int)($params['id'] ?? 0);
     $viewSlots = [];
 
@@ -112,8 +122,7 @@ Router::post('/t/{id}/reply', function ($params) {
     }
 
     $threadId = (int)($params['id'] ?? 0);
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
 
     $db = \Agora\Core\Database::getInstance();
     $thread = $db->getThread($threadId);
@@ -177,8 +186,7 @@ Router::post('/t/{id}/reply', function ($params) {
 
 // Forum post (reply) page
 Router::get('/post/{id}', function ($params) {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $threadId = $params['id'] ?? '0';
     $viewSlots = [];
     include __DIR__ . '/app/Views/forum_post.page.php';
@@ -188,8 +196,7 @@ Router::get('/post/{id}', function ($params) {
 Router::get('/admin', function () {
     \Agora\Core\Auth\AuthManager::require_admin();
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     $db = \Agora\Core\Database::getInstance();
@@ -223,16 +230,14 @@ Router::get('/admin', function () {
 
 // Installer welcome page (handles GET + POST)
 Router::any('/install', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/install_welcome.page.php';
 });
 
 // Database setup redirect (POST from welcome page)
 Router::post('/setup/database', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
 
     // Validate CSRF token
     require_once __DIR__ . '/app/Core/helpers.php';
@@ -255,8 +260,7 @@ Router::post('/setup/database', function () {
 
 // Installer admin setup page (handles GET + POST)
 Router::any('/install/admin', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/install_admin.page.php';
 });
@@ -300,8 +304,7 @@ Router::any('/login', function () {
     // Generate CSRF token for the form
     csrf_token();
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     // Load OIDC providers for SSO buttons
@@ -478,8 +481,7 @@ Router::get('/admin/extensions', function () {
     require_once __DIR__ . '/app/Extension/Api.php';
     require_once __DIR__ . '/app/Extension/ExtensionManager.php';
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     $manager = new \Agora\Extension\ExtensionManager(__DIR__);
@@ -582,8 +584,7 @@ Router::any('/register', function () {
     // Generate CSRF token for the form
     csrf_token();
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     include __DIR__ . '/app/Views/forum_register.page.php';
@@ -596,8 +597,7 @@ Router::any('/new', function () {
         exit;
     }
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     $error = '';
     $success = false;
@@ -669,8 +669,7 @@ Router::any('/new', function () {
 
 // GET /latest - Latest threads
 Router::get('/latest', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     $db = \Agora\Core\Database::getInstance();
@@ -712,8 +711,7 @@ Router::get('/latest', function () {
 
 // GET /unread - Unread threads
 Router::get('/unread', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     $db = \Agora\Core\Database::getInstance();
@@ -770,8 +768,7 @@ Router::get('/profile', function () {
 
 // GET /u/{name} - User profile
 Router::get('/u/{name}', function ($params) {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     $username = $params['name'] ?? '';
@@ -810,8 +807,7 @@ Router::any('/settings', function () {
         exit;
     }
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     $success = '';
     $error = '';
@@ -844,8 +840,7 @@ Router::any('/settings', function () {
 
 // GET /search - Search
 Router::get('/search', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     $q = trim($_GET['q'] ?? '');
@@ -870,8 +865,7 @@ Router::get('/search', function () {
 
 // GET /notifications - Notifications page
 Router::get('/notifications', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     include __DIR__ . '/app/Views/notifications.page.php';
@@ -881,24 +875,21 @@ Router::get('/notifications', function () {
 
 // GET /legal/imprint
 Router::get('/legal/imprint', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/legal_imprint.page.php';
 });
 
 // GET /legal/privacy
 Router::get('/legal/privacy', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/legal_privacy.page.php';
 });
 
 // GET /legal/rules
 Router::get('/legal/rules', function () {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/legal_rules.page.php';
 });
@@ -909,8 +900,7 @@ Router::get('/legal/rules', function () {
 Router::any('/admin/categories', function () {
     \Agora\Core\Auth\AuthManager::require_admin();
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     $success = '';
 
@@ -1021,8 +1011,7 @@ Router::any('/admin/categories/edit/{id}', function ($params) {
 Router::get('/admin/users', function () {
     \Agora\Core\Auth\AuthManager::require_admin();
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     $users = \Agora\Core\Auth\User::all();
@@ -1081,8 +1070,7 @@ Router::get('/media/{file}', function ($params) {
 Router::any('/admin/settings', function () {
     \Agora\Core\Auth\AuthManager::require_admin();
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
     $success = '';
 
@@ -1102,6 +1090,8 @@ Router::any('/admin/settings', function () {
             $name = trim((string)($_POST['forum_name'] ?? ''));
             if ($name !== '') { $config['forum_name'] = $name; $config['site_name'] = $name; }
             $config['maintenance_mode'] = isset($_POST['maintenance_mode']);
+            $lc = $str('language', 'en');
+            $config['language'] = in_array($lc, ['en', 'de'], true) ? $lc : 'en';
             $config['max_threads_per_page'] = $int('max_threads_per_page', 20, 1);
             $mode = $str('registration_mode', 'public');
             $config['registration_mode'] = in_array($mode, ['public', 'invite', 'closed'], true) ? $mode : 'public';
@@ -1150,8 +1140,7 @@ Router::any('/admin/settings', function () {
 Router::get('/admin/threads', function () {
     \Agora\Core\Auth\AuthManager::require_admin();
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     $db = \Agora\Core\Database::getInstance();
@@ -1175,8 +1164,7 @@ Router::get('/admin/threads', function () {
 Router::get('/admin/logs', function () {
     \Agora\Core\Auth\AuthManager::require_admin();
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     $logs = [];
@@ -1195,8 +1183,7 @@ Router::get('/admin/logs', function () {
 Router::get('/admin/backups', function () {
     \Agora\Core\Auth\AuthManager::require_admin();
 
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     require_once __DIR__ . '/app/Services/BackupService.php';
@@ -1205,8 +1192,7 @@ Router::get('/admin/backups', function () {
 
 // GET /c/{id} - Category threads
 Router::get('/c/{id}', function ($params) {
-    $langFile = __DIR__ . '/app/Lang/en.php';
-    $lang = file_exists($langFile) ? require $langFile : [];
+    $lang = agora_lang();
     $viewSlots = [];
 
     $categoryId = (int)($params['id'] ?? 0);

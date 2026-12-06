@@ -214,3 +214,7 @@ Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-
     (and drop the session + remember token) when the user is suspended/banned; auth-oidc must refuse suspended/banned
     accounts; suspending must also invalidate the user's remember tokens. Add tests: ban while logged in -> next
     request is logged out; banned user via OIDC -> refused.
+
+## Status of items 47-48 (Sonnet round)
+47. **FIXED** - (a) one language function `agora_lang()` (English default, overlay of the language chosen in Settings -> "Forum language", en/de, de.php now complete) used by all pages; home empty states go through it. (b) sidebar category counts are computed from the threads. (c) thread page < 640 px: avatar + name + badge + number in one row above the text. (d) post number is a `#N` permalink (`#post-N` anchor, aria-label). (e) admin badge uses the accent colour. Also fixed a real bug found by the live test: posting a thread via /new crashed (`RateLimiter` unqualified + inverted check). Test: tests/e2e/test_i18n_home.py.
+48. **FIXED** - `AuthManager::get_current_user()` drops session + remember token of suspended/banned users; suspend/ban clears the remember token; auth-oidc refuses suspended/banned accounts (agora-extensions). Test: tests/e2e/test_admin_users.py ("ban ends existing session").

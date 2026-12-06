@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../app/Core/MarkdownRenderer.php';
 require_once __DIR__ . '/../../app/Core/Database.php';
 require_once __DIR__ . '/../../app/Security/RateLimiter.php';
 
-$lang = require __DIR__ . '/../../app/Lang/en.php';
+$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 $theme = $_COOKIE['agora_theme'] ?? 'light';
 
 // Require login to post
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = $lang['error_csrf'] ?? 'Invalid CSRF token.';
     }
     // Rate limiting
-    elseif (!RateLimiter::check('post_' . session_id(), 30, 60)) {
+    elseif (\Agora\Security\RateLimiter::check('post_' . session_id(), 30, 60) === true) {
         $error = $lang['error_rate_limit'] ?? 'Too many posts. Please wait.';
     } else {
         $action = $_POST['action'] ?? '';

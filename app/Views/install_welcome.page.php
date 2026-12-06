@@ -8,7 +8,7 @@
 
 require_once __DIR__ . '/../../app/Core/helpers.php';
 
-$lang = require __DIR__ . '/../../app/Lang/en.php';
+$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 
 // Handle POST requests on the welcome page
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

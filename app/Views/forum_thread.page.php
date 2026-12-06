@@ -14,7 +14,7 @@ use Agora\Core\Auth\AuthManager;
 // Load language
 $langFile = __DIR__ . '/../../app/Lang/en.php';
 $lang = [];
-if (file_exists($langFile)) { $lang = require $langFile; }
+if (function_exists("agora_lang")) { $lang = agora_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
 
 // Load config for forum name
 $configFile = __DIR__ . '/../../storage/app.config.json';
@@ -31,7 +31,9 @@ $thread = $thread ?? [];
 $posts = $thread['posts'] ?? [];
 
 // Compute relative times for posts
+$postNo = 0;
 foreach ($posts as &$post) {
+    $post['number'] = ++$postNo;
     $createdAt = $post['created_at'] ?? '';
     $timeDiff = strtotime($createdAt);
     if ($timeDiff) {
@@ -95,7 +97,7 @@ $unreadCount = 0; // TODO
         <!-- Posts -->
         <div class="thread-posts" role="feed" aria-label="Replies">
           <?php foreach ($posts as $post): ?>
-            <article class="post-row" data-post-id="<?= e($post['id'] ?? '') ?>">
+            <article class="post-row" id="post-<?= e($post['number'] ?? '') ?>" data-post-id="<?= e($post['id'] ?? '') ?>">
               <aside class="post-author-col" aria-label="Author">
                 <div class="post-avatar">
                   <?php if (!empty($post['avatar_url'])): ?>
@@ -111,7 +113,7 @@ $unreadCount = 0; // TODO
                 <span class="post-author-role <?= e(strtolower($post['role'] ?? 'member')) ?>">
                   <?= e(ucfirst($post['role'] ?? 'member')) ?>
                 </span>
-                <span class="post-post-number">#<?= e($post['number'] ?? '') ?></span>
+                <span class="post-post-number"><a href="#post-<?= e($post['number'] ?? '') ?>" aria-label="<?= e($lang['thread_permalink'] ?? 'Permalink to post') ?> <?= e($post['number'] ?? '') ?>">#<?= e($post['number'] ?? '') ?></a></span>
               </aside>
 
               <div class="post-content-col">

@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/User.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
 
-$lang = require __DIR__ . '/../../app/Lang/en.php';
+$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 
 // If already logged in, redirect to home
 if (\Agora\Core\Auth\AuthManager::is_authenticated()) {

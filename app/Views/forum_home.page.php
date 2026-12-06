@@ -13,7 +13,7 @@ use Agora\Core\Auth\AuthManager;
 // Load language
 $langFile = __DIR__ . '/../../app/Lang/en.php';
 $lang = [];
-if (file_exists($langFile)) { $lang = require $langFile; }
+if (function_exists("agora_lang")) { $lang = agora_lang(); } elseif (file_exists($langFile)) { $lang = require $langFile; }
 
 // Load config for forum name
 $configFile = __DIR__ . '/../../storage/app.config.json';
@@ -95,6 +95,11 @@ $currentPage = 1;
 // Load categories for sidebar
 $categories = [];
 try { $categories = $db->select('categories'); } catch (\Exception $e) { $categories = []; }
+try {
+    $catCounts = [];
+    foreach ($db->select('threads') as $rawT) { $cid = $rawT['category_id'] ?? null; if ($cid !== null) { $catCounts[$cid] = ($catCounts[$cid] ?? 0) + 1; } }
+    foreach ($categories as $ci => $cRow) { $categories[$ci]['thread_count'] = $catCounts[$cRow['id'] ?? null] ?? 0; }
+} catch (\Exception $e) {}
 
 // Compute stats from DB
 $statsThreads = 0; $statsPosts = 0; $statsUsers = 0;
@@ -119,17 +124,17 @@ $config['stats_users'] = $statsUsers;
               </svg>
               <?php $homeUser = AuthManager::is_authenticated() ? AuthManager::get_current_user() : null; $homeIsAdmin = $homeUser && (($homeUser->role ?? '') === 'admin' || !empty($homeUser->is_admin)); ?>
               <?php if ($homeIsAdmin && empty($categories)): ?>
-                <h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);margin:0 0 var(--space-2)">Lege zuerst eine Kategorie an.</h2>
-                <p style="font-size:var(--text-sm);color:var(--text-muted);margin:0 0 var(--space-4)">Kategorien ordnen die Diskussionen deines Forums.</p>
-                <a href="/admin/categories" class="btn btn-primary">Kategorie anlegen</a>
+                <h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);margin:0 0 var(--space-2)"><?= e($lang['home_empty_nocat_title'] ?? '') ?></h2>
+                <p style="font-size:var(--text-sm);color:var(--text-muted);margin:0 0 var(--space-4)"><?= e($lang['home_empty_nocat_text'] ?? '') ?></p>
+                <a href="/admin/categories" class="btn btn-primary"><?= e($lang['home_empty_nocat_btn'] ?? '') ?></a>
               <?php elseif ($homeUser): ?>
-                <h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);margin:0 0 var(--space-2)">Noch keine Threads.</h2>
-                <p style="font-size:var(--text-sm);color:var(--text-muted);margin:0 0 var(--space-4)">Starte die erste Diskussion.</p>
-                <a href="/new" class="btn btn-primary">Neuer Thread</a>
+                <h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);margin:0 0 var(--space-2)"><?= e($lang['home_empty_title'] ?? '') ?></h2>
+                <p style="font-size:var(--text-sm);color:var(--text-muted);margin:0 0 var(--space-4)"><?= e($lang['home_empty_member_text'] ?? '') ?></p>
+                <a href="/new" class="btn btn-primary"><?= e($lang['home_empty_member_btn'] ?? '') ?></a>
               <?php else: ?>
-                <h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);margin:0 0 var(--space-2)">Noch keine Threads.</h2>
-                <p style="font-size:var(--text-sm);color:var(--text-muted);margin:0 0 var(--space-4)">Melde dich an, um die erste Diskussion zu starten.</p>
-                <a href="/login" class="btn btn-primary">Anmelden</a>
+                <h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);margin:0 0 var(--space-2)"><?= e($lang['home_empty_title'] ?? '') ?></h2>
+                <p style="font-size:var(--text-sm);color:var(--text-muted);margin:0 0 var(--space-4)"><?= e($lang['home_empty_guest_text'] ?? '') ?></p>
+                <a href="/login" class="btn btn-primary"><?= e($lang['home_empty_guest_btn'] ?? '') ?></a>
               <?php endif; ?>
             </div>
           <?php else: ?>

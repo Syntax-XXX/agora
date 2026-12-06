@@ -19,7 +19,7 @@ use Agora\Extension\ExtensionManager;
 // Require admin access
 AuthManager::require_admin();
 
-$lang = require __DIR__ . '/../../app/Lang/en.php';
+$lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 $theme = $_COOKIE['agora_theme'] ?? 'light';
 $manager = new ExtensionManager(__DIR__ . '/..');
 $extensions = $manager->listExtensions();

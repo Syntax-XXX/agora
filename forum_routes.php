@@ -1040,7 +1040,7 @@ Router::post('/admin/users/action/{id}', function ($params) {
     $me = \Agora\Core\Auth\AuthManager::get_current_user();
     $msg = 'error=1';
     if ($u && $u->role !== 'admin' && (!$me || (int)$me->id !== $id)) {
-        if (in_array($action, ['suspend', 'ban'], true)) { $u->status = $action === 'ban' ? 'banned' : 'suspended'; $u->save(); $msg = 'ok=' . $action; }
+        if (in_array($action, ['suspend', 'ban'], true)) { $u->status = $action === 'ban' ? 'banned' : 'suspended'; $u->remember_token = null; $u->save(); $msg = 'ok=' . $action; }
         elseif (in_array($action, ['unsuspend', 'unban'], true)) { $u->status = 'active'; $u->save(); $msg = 'ok=' . $action; }
         elseif ($action === 'role' && in_array($_POST['role'] ?? '', ['member', 'moderator'], true)) { $u->role = $_POST['role']; $u->save(); $msg = 'ok=role'; }
         elseif ($action === 'delete') { $u->delete(); $msg = 'ok=delete'; }

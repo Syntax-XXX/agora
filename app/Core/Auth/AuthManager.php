@@ -27,10 +27,35 @@ class AuthManager
      * 
      * @return User|null
      */
+    /** End the session and forget remember tokens of a suspended/banned user (REVIEW 48). */
+    private static function dropSession(): void
+    {
+        if (self::$currentUser !== null && self::$currentUser->remember_token) {
+            self::$currentUser->remember_token = null;
+            self::$currentUser->save();
+        }
+        self::$currentUser = null;
+        self::$isAuthenticated = false;
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        $_SESSION = [];
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+        if (isset($_COOKIE[self::SESSION_PREFIX . 'remember']) && !headers_sent()) {
+            setcookie(self::SESSION_PREFIX . 'remember', '', ['expires' => time() - 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
+        }
+    }
+
     public static function get_current_user(): ?User
     {
         if (self::$isAuthenticated && self::$currentUser !== null) {
-            return self::$currentUser;
+            if (!self::$currentUser->isSuspended()) {
+                return self::$currentUser;
+            }
+            self::dropSession();
+            return null;
         }
 
         // Try to load from session
@@ -41,6 +66,10 @@ class AuthManager
         $userId = $_SESSION[self::SESSION_PREFIX . 'user_id'] ?? null;
         if ($userId !== null) {
             self::$currentUser = User::find($userId);
+            if (self::$currentUser !== null && self::$currentUser->isSuspended()) {
+                self::dropSession();
+                return null;
+            }
             if (self::$currentUser !== null) {
                 self::$isAuthenticated = true;
                 return self::$currentUser;
@@ -51,6 +80,10 @@ class AuthManager
         $rememberCookie = $_COOKIE[self::SESSION_PREFIX . 'remember'] ?? null;
         if ($rememberCookie) {
             self::$currentUser = User::findByRememberToken($rememberCookie);
+            if (self::$currentUser !== null && self::$currentUser->isSuspended()) {
+                self::dropSession();
+                return null;
+            }
             if (self::$currentUser !== null) {
                 self::$isAuthenticated = true;
                 return self::$currentUser;

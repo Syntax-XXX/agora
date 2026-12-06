@@ -314,3 +314,5 @@ it; on mobile 390 px it squeezes the card to ~180 px (title in 3 lines, stepper 
 row - put the footer inside/under the card. g) Dark mode is ignored (prefers-color-scheme dark still shows the light
 page). h) Show the FULL path of the token file (e.g. /var/www/moothold/storage/setup-token.txt) and a copyable
 command (`cat <path>`), not just "in your storage/ directory".
+
+(00:40 FIXED 52 f-h on staging: screenshots .devteam/shots/wiz4-{d,m}-{light,dark}.png - footer under card, dark mode, full token path + cat command.)

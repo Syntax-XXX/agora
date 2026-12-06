@@ -40,6 +40,8 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script src="/assets/js/theme.js"></script>
     <title>Setup — <?= e($stepLabels[$step] ?? 'Step') ?> | <?= e($data['site_name'] ?? 'Moothold Forum') ?></title>
     <link rel="stylesheet" href="/assets/css/moothold_design.css">
     <link rel="stylesheet" href="/assets/css/install.css">
@@ -75,13 +77,17 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                 <h2>Security Token</h2>
                 <p>
                     To begin the setup, enter the token found on the server at
-                    <code>storage/setup-token.txt</code>. This file is created automatically on the first visit.
+                    <code><?= e($_['setupTokenFile'] ?? '') ?></code>. This file is created automatically on the first visit.
                 </p>
+                <div class="token-path-copy">
+                    <pre><code id="token-path-code">cat <?= e($_['setupTokenFile'] ?? '') ?></code></pre>
+                    <button type="button" class="copy-btn" data-copy="token-path-code">Copy</button>
+                </div>
                 <form method="POST" action="/install/">
                     <div class="form-group">
                         <label for="setup_token">Setup Token</label>
                         <input type="text" id="setup_token" name="setup_token" required
-                               placeholder="Enter the setup token from storage/setup-token.txt">
+                               placeholder="Paste the token here">
                     </div>
                     <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="step" value="1">
@@ -153,10 +159,10 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                         <select id="timezone" name="timezone">
                             <option value="UTC" <?= ($data['timezone'] ?? 'UTC') === 'UTC' ? 'selected' : '' ?>>UTC</option>
                             <option value="Europe/Berlin" <?= ($data['timezone'] ?? '') === 'Europe/Berlin' ? 'selected' : '' ?>>Europe/Berlin</option>
-                            <option value="America/New_York" <?= ($data['timezone'] ?? '') === 'America/New_York' ? 'selected' : '' ?>>America/New_York</option>
+                            <option value="America/New_York" <?= ($data['timezone'] ?? '') === 'America/New_York' ? 'selected' : '' ?>>America/New York</option>
                             <option value="America/Chicago" <?= ($data['timezone'] ?? '') === 'America/Chicago' ? 'selected' : '' ?>>America/Chicago</option>
                             <option value="America/Denver" <?= ($data['timezone'] ?? '') === 'America/Denver' ? 'selected' : '' ?>>America/Denver</option>
-                            <option value="America/Los_Angeles" <?= ($data['timezone'] ?? '') === 'America/Los_Angeles' ? 'selected' : '' ?>>America/Los_Angeles</option>
+                            <option value="America/Los_Angeles" <?= ($data['timezone'] ?? '') === 'America/Los_Angeles' ? 'selected' : '' ?>>America/Los Angeles</option>
                             <option value="Asia/Tokyo" <?= ($data['timezone'] ?? '') === 'Asia/Tokyo' ? 'selected' : '' ?>>Asia/Tokyo</option>
                             <option value="Europe/London" <?= ($data['timezone'] ?? '') === 'Europe/London' ? 'selected' : '' ?>>Europe/London</option>
                         </select>
@@ -280,9 +286,43 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
     </div>
 
     <div class="install-footer">
-        <p>Moothold Forum</p>
+        <p>Powered by Moothold Forum</p>
     </div>
 </div>
+
+<script>
+(function() {
+    var btns = document.querySelectorAll('.copy-btn[data-copy]');
+    btns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var codeEl = document.getElementById(btn.getAttribute('data-copy'));
+            if (!codeEl) return;
+            var text = codeEl.textContent || codeEl.innerText;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function() {
+                    btn.textContent = 'Copied!';
+                    setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+                }, function() {
+                    fallbackCopy(text, btn);
+                });
+            } else {
+                fallbackCopy(text, btn);
+            }
+        });
+    });
+    function fallbackCopy(text, btn) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); btn.textContent = 'Copied!'; setTimeout(function() { btn.textContent = 'Copy'; }, 2000); }
+        catch(e) { btn.textContent = 'Failed'; }
+        document.body.removeChild(ta);
+    }
+})();
+</script>
 
 </body>
 </html>

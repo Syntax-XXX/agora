@@ -4,78 +4,288 @@
  */
 
 /* ===== Installer Page ===== */
-.install-page { min-height: calc(100vh - var(--header-height)); display: flex; align-items: center; justify-content: center; padding: var(--space-8) var(--space-4); }
+.install-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--space-8) var(--space-4);
+    background: var(--bg);
+    color: var(--text);
+}
 
-.install-container { width: 100%; max-width: 640px; }
+.install-container {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
 
 /* ===== Install Card ===== */
-.install-card { background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); box-shadow: var(--shadow-popover); overflow: hidden; }
+.install-card {
+    background: var(--surface);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-popover);
+    overflow: hidden;
+}
 
-.install-header { padding: var(--space-6) var(--space-8); border-bottom: var(--border-width) solid var(--border); text-align: center; }
-.install-logo { margin-bottom: var(--space-4); }
-.install-logo svg { width: 48px; height: 48px; stroke: var(--accent); stroke-width: 1.75; fill: none; }
-.install-header h1 { font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl); color: var(--text); margin-bottom: var(--space-2); }
-.install-header p { font-size: var(--text-sm); color: var(--text-muted); }
+/* ===== Install Header (step label h1) ===== */
+.install-header {
+    padding: var(--space-6) var(--space-8);
+    border-bottom: var(--border-width) solid var(--border);
+    text-align: center;
+}
+.install-header h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-2xl);
+    color: var(--text);
+    margin-bottom: var(--space-2);
+}
+.install-header p {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
 
 /* ===== Step Progress Bar ===== */
-.install-progress { display: flex; gap: var(--space-2); margin-top: var(--space-4); justify-content: center; }
-.install-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
-.install-step-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); border: var(--border-width) solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: var(--fw-semibold); font-size: var(--text-sm); color: var(--text-muted); transition: all var(--transition-base); }
-.install-step.active .install-step-circle { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.install-step.complete .install-step-circle { background: var(--success); border-color: var(--success); color: var(--on-accent); }
-.install-step.complete .install-step-circle::before { content: "✓"; }
-.install-step-label { font-size: var(--text-xs); color: var(--text-faint); text-align: center; }
-.install-step.active .install-step-label { color: var(--accent); font-weight: var(--fw-medium); }
+.progress-bar-container {
+    padding: var(--space-4) var(--space-8) var(--space-2);
+}
+.progress-bar {
+    height: 4px;
+    background: var(--surface-2);
+    border-radius: 2px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 300ms ease;
+}
+.progress-text {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+    margin-top: var(--space-2);
+    text-align: right;
+}
 
-.install-body { padding: var(--space-6) var(--space-8); }
+/* ===== Install Body ===== */
+.install-body {
+    padding: var(--space-6) var(--space-8);
+}
+.install-body h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-xl);
+    color: var(--text);
+    margin-bottom: var(--space-3);
+}
+.install-body p {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--lh-body);
+    margin-bottom: var(--space-3);
+}
+
+/* ===== Token path display & copy button ===== */
+.token-path-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+.token-path-copy pre {
+    margin: 0;
+    flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-all;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-control);
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--font-mono);
+    overflow-x: auto;
+}
+.copy-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: var(--fw-medium);
+    font-family: var(--font-ui);
+    color: var(--text-muted);
+    background: var(--surface);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+}
+.copy-btn:hover {
+    color: var(--text);
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+}
+.copy-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
 
 /* ===== Form ===== */
-.install-form { display: flex; flex-direction: column; gap: var(--space-4); }
-.install-form .form-group { margin-bottom: 0; }
-.install-form .form-label { display: block; font-size: var(--text-sm); font-weight: var(--fw-medium); color: var(--text); margin-bottom: var(--space-2); }
-.install-form .form-label .required { color: var(--danger); }
-.install-form .form-hint { font-size: var(--text-xs); color: var(--text-faint); margin-top: var(--space-1); }
-.install-form .form-input, .install-form .form-select {
-  width: 100%; padding: var(--space-2) var(--space-3); font-family: var(--font-ui); font-size: var(--text-sm); line-height: 1.5; color: var(--text); background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+.form-group {
+    margin-bottom: var(--space-4);
 }
-.install-form .form-input:focus, .install-form .form-select:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
-.install-form .form-input::placeholder { color: var(--text-faint); }
+.form-group label {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-medium);
+    color: var(--text);
+    margin-bottom: var(--space-2);
+}
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group input[type="url"],
+.form-group input[type="number"],
+.form-group select {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--surface);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-control);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.form-group input::placeholder {
+    color: var(--text-faint);
+}
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: var(--focus-ring);
+}
+.form-group small {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-top: var(--space-1);
+}
 
-/* DB Host/Port Row */
-.db-row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); align-items: center; }
-.db-row .form-select { width: auto !important; min-width: 160px; }
-.db-row .form-input[type="number"] { width: 80px; text-align: center; }
+/* ===== Form Actions (Back / Continue) ===== */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--space-6);
+    gap: var(--space-3);
+}
+.form-actions .btn {
+    flex: 1;
+    text-align: center;
+}
 
-/* ===== Validation Steps ===== */
-.validation-step { margin-top: var(--space-4); }
-.validation-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-control); margin-bottom: var(--space-2); font-size: var(--text-sm); }
-.validation-item.success { background: var(--success-soft); color: var(--success); }
-.validation-item.error { background: var(--danger-soft); color: var(--danger); }
-.validation-item.pending { background: var(--surface-2); color: var(--text-muted); }
-.validation-icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; fill: none; flex-shrink: 0; }
-.validation-item.success .validation-icon { color: var(--success); }
-.validation-item.error .validation-icon { color: var(--danger); }
-.validation-item.pending .validation-icon { color: var(--text-faint); animation: pulse 1.5s ease-in-out infinite; }
+/* ===== Install Footer (Powered by) ===== */
+.install-footer {
+    text-align: center;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+}
 
-/* ===== Success Screen ===== */
-.install-success { text-align: center; padding: var(--space-6); }
-.install-success-icon { width: 64px; height: 64px; margin: 0 auto var(--space-4); background: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-accent); }
-.install-success-icon svg { width: 32px; height: 32px; stroke: currentColor; stroke-width: 1.75; fill: none; }
-.install-success h2 { font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); color: var(--text); margin-bottom: var(--space-2); }
-.install-success p { font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-6); }
+/* ===== Alert error ===== */
+.alert.error {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: var(--border-width) solid var(--danger);
+    border-radius: var(--radius-panel);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-4);
+}
 
-/* ===== Warning Box ===== */
-.install-warning { background: var(--warning-soft); border: var(--border-width) solid var(--warning); border-radius: var(--radius-panel); padding: var(--space-4); font-size: var(--text-sm); color: var(--warning); margin-bottom: var(--space-4); }
-.install-warning strong { display: block; margin-bottom: var(--space-1); }
+/* ===== Requirements table ===== */
+.requirements-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+}
+.requirements-table th {
+    text-align: left;
+    font-weight: var(--fw-medium);
+    color: var(--text);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: var(--border-width) solid var(--border);
+    background: var(--surface-2);
+}
+.requirements-table td {
+    padding: var(--space-2) var(--space-3);
+    color: var(--text);
+    border-bottom: var(--border-width) solid var(--border);
+}
+.requirements-table tr:last-child td {
+    border-bottom: none;
+}
 
-/* ===== Footer ===== */
-.install-footer { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-8); border-top: var(--border-width) solid var(--border); background: var(--surface-2); }
-.install-footer .btn { min-width: 120px; }
+/* ===== Summary table ===== */
+.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+}
+.summary-table td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: var(--border-width) solid var(--border);
+    color: var(--text);
+}
+.summary-table td:first-child {
+    font-weight: var(--fw-medium);
+    color: var(--text-muted);
+    width: 40%;
+}
 
 /* ===== Responsive ===== */
 @media (max-width: 576px) {
-  .install-container { max-width: 100%; }
-  .install-header, .install-body, .install-footer { padding-left: var(--space-4); padding-right: var(--space-4); }
-  .install-footer { flex-direction: column; }
-  .install-footer .btn { width: 100%; }
+    .install-container {
+        max-width: 100%;
+        padding: 0;
+        gap: 0;
+    }
+    .install-card {
+        border-radius: 0;
+    }
+    .install-header,
+    .install-body,
+    .install-footer {
+        padding-left: var(--space-4);
+        padding-right: var(--space-4);
+    }
+    .progress-bar-container {
+        padding-left: var(--space-4);
+        padding-right: var(--space-4);
+    }
+    .form-actions {
+        flex-direction: column;
+    }
+    .form-actions .btn {
+        width: 100%;
+    }
+    .token-path-copy {
+        flex-direction: column;
+    }
+    .copy-btn {
+        width: 100%;
+        justify-content: center;
+    }
 }

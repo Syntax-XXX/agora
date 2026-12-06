@@ -20,7 +20,7 @@ class Wizard {
     public function __construct(string $basePath) {
         $this->basePath = $basePath;
         $this->lockFile = $basePath . '/storage/installed.lock';
-        $this->tokenFile = $basePath . '/storage/setup-token.txt';
+        $this->tokenFile = rtrim($basePath, '/') . '/storage/setup-token.txt';
         $this->currentStep = '';
         $this->data = [];
         $this->error = null;

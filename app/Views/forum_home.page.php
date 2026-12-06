@@ -305,7 +305,7 @@ try { $categories = $db->select('categories'); } catch (\Exception $e) { $catego
                       <?php endif; ?>
                     </div>
                   </div>
-                  <p class="thread-excerpt"><?= e(mb_strimwidth($thread['title'] ?? '', 0, 120, '…')) ?></p>
+                  <p class="thread-excerpt"><?= e(mb_strimwidth($thread['excerpt'] ?? ($thread['content'] ?? ''), 0, 120, '…')) ?></p>
                   <div class="thread-meta">
                     <span class="thread-author"><a href="/u/<?= e($thread['author'] ?? '') ?>"><?= e($thread['author'] ?? '') ?></a></span>
                     <span class="thread-meta-item">
@@ -358,7 +358,7 @@ try { $categories = $db->select('categories'); } catch (\Exception $e) { $catego
       <section class="sidebar-section" aria-labelledby="categories-heading">
         <h3 id="categories-heading"><?= e($lang['nav_categories'] ?? 'Categories') ?></h3>
         <?php if (!empty($categories)): ?>
-          <ul>
+          <ul style="list-style:none;padding:0;margin:0">
             <?php foreach ($categories as $cat): ?>
               <?php $color = $cat['color'] ?? ''; ?>
               <li>

@@ -451,7 +451,7 @@ Router::any('/register', function () {
             $existing = \Agora\Core\Auth\User::find($username);
             if ($existing) {
                 $regErrors['username'] = 'Username already taken.';
-            } elseif (User::findByEmail($email)) {
+            } elseif (\Agora\Core\Auth\User::findByEmail($email)) {
                 $regErrors['email'] = 'Email already registered.';
             } else {
                 // Get registration mode

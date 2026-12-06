@@ -616,6 +616,110 @@ echo ""
 echo "--- M9 Result: $(( PASS + FAIL )) tests ---"
 
 # ============================================================
+# M10: Official Extensions priority 3 — search-advanced, link-previews, drafts, wiki-posts, notifications-plus, seo-feeds, api-webhooks, statistics, announcements
+# ============================================================
+echo ""
+echo "--- M10: Official Extensions (Priority 3) ---"
+
+M10_EXT="search-advanced link-previews drafts wiki-posts notifications-plus seo-feeds api-webhooks statistics announcements"
+
+for ext in $M10_EXT; do
+    # extension.json exists
+    check_file "../agora-extensions/extensions/agora/$ext/extension.json" "$ext extension.json exists"
+
+    # Correct ID in manifest
+    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"id\".*\"agora/$ext\"" "$ext has correct ID"
+
+    # Type is extension
+    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"type\".*\"extension\"" "$ext type is extension"
+
+    # Has version
+    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "\"version\"" "$ext has version"
+
+    # Bootstrap file referenced
+    check_grep "../agora-extensions/extensions/agora/$ext/extension.json" "src/Extension.php" "$ext has bootstrap"
+
+    # src/Extension.php exists
+    check_file "../agora-extensions/extensions/agora/$ext/src/Extension.php" "$ext bootstrap exists"
+
+    # Correct namespace (hyphens -> underscores in namespace)
+    NS=$(echo "$ext" | tr '-' '_')
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" "namespace Agora\\\\${NS}\\\\Extension" "$ext has correct namespace"
+
+    # Implements ExtensionInterface
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'implements ExtensionInterface' "$ext implements ExtensionInterface"
+
+    # Has register method
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function register' "$ext has register method"
+
+    # Has onEnable method
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
+
+    # Has onDisable method
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
+
+    # Has onUninstall method
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onUninstall' "$ext has onUninstall"
+
+    # Registers routes (addRoute)
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
+
+    # Registers events (addEvent)
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addEvent' "$ext registers events"
+
+    # Registers permissions (addPermission)
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
+
+    # Registers assets (addAssets)
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'addAssets' "$ext registers assets"
+
+    # Has migrations directory
+    check_file "../agora-extensions/extensions/agora/$ext/migrations" "$ext migrations directory exists"
+
+    # Has migration SQL file with CREATE TABLE
+    if grep -rq "CREATE TABLE" "../agora-extensions/extensions/agora/$ext/migrations/"; then
+        echo "  PASS: $ext has migration SQL"
+    else
+        fail "$ext has migration SQL"
+    fi
+
+    # Has assets directories
+    check_file "../agora-extensions/extensions/agora/$ext/assets/css" "$ext CSS assets exist"
+    check_file "../agora-extensions/extensions/agora/$ext/assets/js" "$ext JS assets exist"
+done
+
+# search-advanced specific tests
+check_grep "../agora-extensions/extensions/agora/search-advanced/src/Extension.php" 'filter|Filter|sort|Sort|highlight|Highlight' "search-advanced has filters/sort/highlight"
+
+# link-previews specific tests
+check_grep "../agora-extensions/extensions/agora/link-previews/src/Extension.php" 'preview|Preview|opengraph|OpenGraph|og:|ssrf|SSRF' "link-previews has preview/og/ssrf"
+
+# drafts specific tests
+check_grep "../agora-extensions/extensions/agora/drafts/src/Extension.php" 'draft|Draft|autosave|AutoSave|localStorage' "drafts has draft/autosave"
+
+# wiki-posts specific tests
+check_grep "../agora-extensions/extensions/agora/wiki-posts/src/Extension.php" 'wiki|Wiki|edit.*history|history|revision|Revision' "wiki-posts has wiki/history"
+
+# notifications-plus specific tests
+check_grep "../agora-extensions/extensions/agora/notifications-plus/src/Extension.php" 'notify|Notify|digest|Digest|email|Email|unsubscribe|Unsubscribe' "notifications-plus has email/digest"
+
+# seo-feeds specific tests
+check_grep "../agora-extensions/extensions/agora/seo-feeds/src/Extension.php" 'rss|RSS|feed|Feed|sitemap|Sitemap|clean.?url|slug|Slug' "seo-feeds has RSS/sitemap/URLs"
+
+# api-webhooks specific tests
+check_grep "../agora-extensions/extensions/agora/api-webhooks/src/Extension.php" 'api|API|webhook|Webhook|HMAC|hmac|api.?key|ApiKey' "api-webhooks has API/webhooks/HMAC"
+
+# statistics specific tests
+check_grep "../agora-extensions/extensions/agora/statistics/src/Extension.php" 'statistic|Statistic|analytics|Analytics|export|Export|csv|CSV' "statistics has analytics/export"
+
+# announcements specific tests
+check_grep "../agora-extensions/extensions/agora/announcements/src/Extension.php" 'announcement|Announcement|banner|Banner|group|Group|dismissible' "announcements has banner/group/dismiss"
+
+# Summary
+echo ""
+echo "--- M10 Result: $(( PASS + FAIL )) tests ---"
+
+# ============================================================
 # Summary
 # ============================================================
 echo ""

@@ -24,6 +24,7 @@
   --accent: #1F6F5C;
   --accent-hover: #175848;
   --accent-soft: #E3F0EB;
+  --primary: var(--accent);
   --on-accent: #FFFFFF;
   --highlight: #C4552D;
   --highlight-hover: #A04324;
@@ -692,7 +693,8 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* ===== Post List (Thread View) — DESIGN.md §4 ===== */
 .thread-posts { display: flex; flex-direction: column; gap: 0; }
-.post-row {
+.post-row,
+.post-card {
   display: grid;
   grid-template-columns: 56px 1fr;
   gap: var(--space-4);

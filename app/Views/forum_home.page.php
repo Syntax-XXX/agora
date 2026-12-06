@@ -173,6 +173,7 @@ try { $categories = $db->select('categories'); } catch (\Exception $e) { $catego
               <?= strtoupper(mb_substr($currentUser->username ?? 'U', 0, 1)) ?>
             <?php endif; ?>
           </a>
+          <span class="forum-username" aria-hidden="true"><?= e($currentUser->username ?? '') ?></span>
           <div class="forum-user-menu">
             <div class="forum-dropdown">
               <a href="/profile">

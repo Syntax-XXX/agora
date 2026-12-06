@@ -28,7 +28,7 @@ everything local and self-contained. UI language German (all texts in a language
   app/                    Controllers, Repo (data access), Services, Views (PHP templates), Security, Lang
   storage/                uploads, mail, logs, cache (not web-accessible)
   tests/                  automated tests (see 3.)
-  bin/                    setup.php (creates instance/tables/admin), seed.php (demo data), serve.sh
+  bin/                    setup.php (CLI alternative to the web installer), serve.sh
   ```
 - Run locally: `bin/serve.sh` -> `php -S 127.0.0.1:8088 -t public public/index.php`.
 - Every milestone ends green: all tests pass, then commit (`git add -A && git commit -m "M<n>: ..."`).
@@ -37,14 +37,54 @@ everything local and self-contained. UI language German (all texts in a language
 
 ### M1 Foundation
 - Front controller + router (framework `Route` or a small own router), layout template, error pages 404/403/500.
-- Config file, language files (de, en), `e()` escaping, flash messages, CSRF middleware, setup script
-  (`php bin/setup.php` creates GBDB instance `agora`, base `forum`, all tables, first admin from CLI args).
+- Config file, language files (de, en), `e()` escaping, flash messages, CSRF middleware.
+- **No demo content, ever.** A fresh install is empty: no categories, users, threads or sample texts. Everything is
+  configured by the owner after installation.
+- **First-run installer** (`/install`, the only page reachable while the forum is not installed; every other URL
+  redirects there): step 1 environment check (PHP version, extensions, writable `storage/`), step 2 forum name,
+  base URL, language, timezone, step 3 first local administrator (username, email, password twice), step 4 done.
+  It creates the GBDB instance `agora`, base `forum`, all tables, fresh secrets, writes `storage/installed.lock`
+  and is then permanently disabled (returns 404). `php bin/setup.php --name ... --admin-user ... --admin-email ...
+  --admin-password-stdin` does the same from the CLI (used by the tests).
+- After installation the admin is sent to the admin area with an onboarding checklist: create first category,
+  set registration mode, configure login methods (local / OIDC), set logo/colours, write rules/terms page.
 
 ### M2 Accounts
+- **Login methods are configurable in the admin area:** local accounts (username/email + password) and/or one or
+  more **OpenID Connect providers** (see M2b). Local login can be restricted to admins only ("SSO only" mode), but
+  **local administrators always keep a local login** (break-glass access, `/login?local=1`) so a broken OIDC
+  configuration can never lock the owner out.
+- Registration mode (admin setting): open, invite-only (admin creates invite links), admin-approval, closed.
+  Admins can create accounts manually (with "must change password on first login").
 - Register (username, email, password + confirmation, honeypot field, min. form time 3 s), login with username
   or email, logout (POST + CSRF), "remember me", password change, password reset via token (mail to file).
 - Roles: admin, moderator, member; banned/suspended state with end date and reason.
 - Login rate limit: 5 failed attempts / 15 min per IP+account, then lock with clear message.
+- Optional TOTP two-factor authentication for local accounts (RFC 6238, own implementation, QR as inline SVG or
+  otpauth URI text, 10 one-time recovery codes); admins can require 2FA for staff roles.
+
+### M2b OpenID Connect (single sign-on)
+- Generic OIDC client (Authorization Code flow + PKCE S256, `state` and `nonce`), works with Keycloak, Authentik,
+  Authelia, Zitadel, Microsoft Entra ID, Google, GitLab and any standard provider. No Composer packages: own code
+  using PHP `openssl` + `curl`.
+- Admin UI per provider: display name, button label/icon colour, issuer URL (discovery via
+  `/.well-known/openid-configuration`), client ID, client secret (stored encrypted with the install's secret key),
+  scopes (default `openid profile email`), claim mapping (username, display name, email, groups claim),
+  "test connection" button that fetches the discovery document and JWKS and shows the result.
+- ID token validation: signature against the provider's JWKS (RS256 and ES256, key rotation via `kid`, JWKS cached
+  with refresh on unknown `kid`), `iss`, `aud`, `exp`/`iat` with small clock skew, `nonce`. Reject `alg=none` and
+  HS* with a public key. Optional userinfo endpoint call.
+- Account handling: user identities table (provider, `sub`, linked user id). First login: auto-create account
+  (setting on/off) with username from the mapped claim (made unique), or link to an existing local account only
+  after the user proves the local password (never auto-link by email unless the provider marks `email_verified`
+  AND the admin enabled "trust verified email"). Users can link/unlink providers in their settings.
+- Role mapping: admin maps provider groups/roles claim values to forum roles (admin/moderator/member) and
+  optionally to forum groups; mapping is applied on every login. "Allowed groups" setting can deny login.
+- Logout: local logout always; optional RP-initiated logout (`end_session_endpoint`) if the provider offers it.
+- Tests: `tests/mock_oidc.py` (Python stdlib) is a tiny OIDC provider for the test suite (discovery, JWKS with an
+  RSA key generated by `openssl`, authorize/token endpoints, configurable claims and errors). E2E tests: login via
+  OIDC creates the account, second login reuses it, role mapping, wrong `aud`/expired token/bad nonce/bad
+  signature/tampered state are all rejected, local admin login still works with SSO-only mode.
 
 ### M3 Profiles
 - Public profile: avatar (upload, re-encoded and resized to 256 px, default identicon), display name, bio
@@ -94,7 +134,8 @@ everything local and self-contained. UI language German (all texts in a language
 - Read-only JSON API: `/api/v1/categories`, `/threads?category=`, `/threads/{id}`, `/users/{name}` (public data only).
 - Responsive design (mobile first), dark mode, keyboard navigation, accessible forms (labels, aria),
   web app manifest + icons, print-friendly thread view.
-- Demo seed: `php bin/seed.php` creates 5 categories, 15 users, 60 threads, 400 posts, reactions, a poll.
+- No seed/demo script. Tests create their own data through the installer/CLI setup and the normal HTTP endpoints
+  (or a test-only fixture helper under `tests/`, never shipped in `public/` or `app/`).
 
 ## 1b. Design: it must look modern (2025/2026 standard, comparable to Discourse / Flarum / Linear)
 - Own design system in `public/assets/css/`: CSS custom properties (colour tokens, spacing scale 4/8/12/16/24/32,
@@ -113,7 +154,7 @@ everything local and self-contained. UI language German (all texts in a language
   target score >= 8/10, fix what the review lists.
 
 ## 2. Non-functional requirements
-- Page render < 300 ms with the seed data on this PC (measure in tests with the PHP built-in server).
+- Page render < 300 ms with test data of 60 threads / 400 posts (created by the tests) on this PC (measure in tests with the PHP built-in server).
 - No PHP warnings/notices (error_reporting E_ALL, display in dev, log in prod).
 - All forms: server-side validation with field-level error messages, old input preserved.
 
@@ -131,6 +172,6 @@ everything local and self-contained. UI language German (all texts in a language
 - `tests/run.sh` must exit 0 at the end of every milestone.
 
 ## 4. Build order
-M1 -> M2 -> M4 (basic) -> M3 -> M4 (complete) -> M5 -> M6 -> M7 -> M8 -> M9.
+M1 (incl. installer) -> M2 -> M2b (OIDC) -> M4 (basic) -> M3 -> M4 (complete) -> M5 -> M6 -> M7 -> M8 -> M9.
 After each milestone: run tests, commit, update `PROGRESS.md` (done / open / known issues).
 If time runs out: a smaller, fully working and tested forum beats a big broken one.

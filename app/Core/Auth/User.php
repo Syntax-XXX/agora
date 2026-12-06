@@ -30,6 +30,7 @@ class User {
     public ?int $last_login_at = null;
     public int $post_count = 0;
     public int $login_attempts = 0;
+    public ?string $remember_token = null;
 
     private array $data = [];
 
@@ -53,6 +54,7 @@ class User {
         $this->last_login_at = $data['last_login_at'] ?? null;
         $this->post_count    = $data['post_count'] ?? 0;
         $this->login_attempts = $data['login_attempts'] ?? 0;
+        $this->remember_token = $data['remember_token'] ?? null;
         $this->data          = $data;
     }
 
@@ -215,6 +217,7 @@ class User {
             'last_login_at'    => $this->last_login_at,
             'post_count'       => $this->post_count,
             'login_attempts'   => $this->login_attempts,
+            'remember_token'   => $this->remember_token,
         ];
     }
 
@@ -299,6 +302,38 @@ class User {
      */
     public function resetLoginAttempts(): self {
         $this->login_attempts = 0;
+        return $this;
+    }
+
+    /**
+     * Find a user by remember token.
+     * @param string $token
+     * @return User|null
+     */
+    public static function findByRememberToken(string $token): ?User
+    {
+        $storageDir = __DIR__ . '/../../../storage/data/';
+        $usersFile = $storageDir . 'users.json';
+        if (!file_exists($usersFile)) return null;
+
+        $users = json_decode(file_get_contents($usersFile), true) ?? [];
+        foreach ($users as $userData) {
+            if (($userData['remember_token'] ?? '') === $token) {
+                return new User($userData);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Set the remember token for this user.
+     * @param string $token
+     * @return $this
+     */
+    public function setRememberToken(string $token): self
+    {
+        $this->remember_token = $token;
         return $this;
     }
 }

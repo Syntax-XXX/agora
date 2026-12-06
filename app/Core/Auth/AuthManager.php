@@ -61,6 +61,17 @@ class AuthManager
     }
 
     /**
+     * Get the current user's ID, or null if not authenticated.
+     * 
+     * @return int|null
+     */
+    public static function get_current_user_id(): ?int
+    {
+        $user = self::get_current_user();
+        return $user?->id;
+    }
+
+    /**
      * Authenticate a user with username/email and password.
      * 
      * @param string $identifier username or email
@@ -148,12 +159,17 @@ class AuthManager
 
     /**
      * Check if the user is authenticated.
+     * This ensures the session is checked by calling get_current_user().
      * 
      * @return bool
      */
     public static function is_authenticated(): bool
     {
-        return self::$isAuthenticated;
+        if (self::$isAuthenticated && self::$currentUser !== null) {
+            return true;
+        }
+        // Force session check
+        return self::get_current_user() !== null;
     }
 
     /**
@@ -209,7 +225,7 @@ class AuthManager
         }
 
         // Check uniqueness
-        if (User::findByUsername($data['username']) !== null) {
+        if (User::find($data['username']) !== null) {
             throw new \InvalidArgumentException('Username taken');
         }
         if (User::findByEmail($data['email']) !== null) {
@@ -217,11 +233,12 @@ class AuthManager
         }
 
         // Create user
-        $user = new User();
-        $user->username = $data['username'];
-        $user->email = $data['email'];
-        $user->password_hash = password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]);
-        $user->role = 'member';
+        $user = new User([
+            'username' => $data['username'],
+            'email' => $data['email'],
+            'password_hash' => password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]),
+            'role' => 'member',
+        ]);
         $user->save();
 
         return $user;

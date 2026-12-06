@@ -20,7 +20,7 @@ namespace Agora\Core;
 class MarkdownRenderer
 {
     /**
-     * Sanitise a post body: strip HTML tags, then render markdown.
+     * Sanitise a post body: escape HTML tags, then render markdown.
      * This is the first line of defence against XSS.
      * 
      * @param string $body
@@ -28,9 +28,31 @@ class MarkdownRenderer
      */
     public static function sanitize_post(string $body): string
     {
-        // First, strip all HTML tags from user input
-        $clean = strip_tags($body, '<p><br><hr>');
+        // First, escape all HTML tags from user input (preserve markdown syntax)
+        $clean = self::escape_html_tags($body);
         return self::markdown_to_html(trim($clean));
+    }
+
+    /**
+     * Escape HTML tags but preserve markdown syntax characters.
+     * 
+     * @param string $text
+     * @return string
+     */
+    private static function escape_html_tags(string $text): string
+    {
+        // Escape < and > that form HTML tags, but not markdown syntax
+        // This regex matches HTML tags and escapes the brackets
+        return preg_replace_callback(
+            '/<([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/',
+            function ($matches) {
+                // $matches[0] is the full tag like "<script>", $matches[1] is the tag name "script"
+                // We need to escape the entire tag content
+                $tagContent = substr($matches[0], 1, -1); // Remove < and >
+                return '&lt;' . $tagContent . '&gt;';
+            },
+            $text
+        );
     }
 
     /**

@@ -30,9 +30,98 @@ Router::get('/threads', function () {
 Router::get('/t/{id}', function ($params) {
     $langFile = __DIR__ . '/app/Lang/en.php';
     $lang = file_exists($langFile) ? require $langFile : [];
-    $threadId = $params['id'] ?? '0';
+    $threadId = (int)($params['id'] ?? 0);
     $viewSlots = [];
+
+    $db = \Agora\Core\Database::getInstance();
+    $thread = $db->getThread($threadId);
+
+    if (!$thread) {
+        http_response_code(404);
+        echo '<!DOCTYPE html><html><head><title>Thread Not Found</title></head>';
+        echo '<body><h1>Thread not found</h1><a href="/">← Back to forum</a></body></html>';
+        exit;
+    }
+
+    // Load posts for this thread
+    $posts = $db->getPosts($threadId);
+    $thread['posts'] = $posts;
+
+    // Increment view count
+    $db->incrementViews($threadId);
+
     include __DIR__ . '/app/Views/forum_thread.page.php';
+});
+
+// POST /t/{id}/reply - Handle thread reply
+Router::post('/t/{id}/reply', function ($params) {
+    if (!\Agora\Core\Auth\AuthManager::is_authenticated()) {
+        header('Location: /login');
+        exit;
+    }
+
+    $threadId = (int)($params['id'] ?? 0);
+    $langFile = __DIR__ . '/app/Lang/en.php';
+    $lang = file_exists($langFile) ? require $langFile : [];
+
+    $db = \Agora\Core\Database::getInstance();
+    $thread = $db->getThread($threadId);
+
+    if (!$thread) {
+        http_response_code(404);
+        exit;
+    }
+
+    if ($thread['is_locked'] ?? false) {
+        http_response_code(403);
+        exit;
+    }
+
+    // Validate CSRF
+    if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+        http_response_code(419);
+        exit;
+    }
+
+    $content = trim($_POST['content'] ?? '');
+    if (strlen($content) < 1) {
+        http_response_code(400);
+        exit;
+    }
+
+    // Sanitize and render markdown
+    $sanitizedContent = \Agora\Core\MarkdownRenderer::sanitize_post($content);
+
+    $currentUser = \Agora\Core\Auth\AuthManager::get_current_user();
+    if (!$currentUser) {
+        header('Location: /login');
+        exit;
+    }
+
+    // Insert post
+    $db->insert('posts', [
+        'thread_id' => $threadId,
+        'user_id' => $currentUser->id,
+        'username' => $currentUser->username,
+        'content' => $content,
+        'body_html' => $sanitizedContent,
+        'is_op' => false,
+        'created_at' => date('Y-m-d H:i:s'),
+    ]);
+
+    // Update thread
+    $db->update('threads', [
+        'updated_at' => date('Y-m-d H:i:s'),
+        'reply_count' => (($thread['reply_count'] ?? 0) + 1),
+    ], ['id' => $threadId]);
+
+    // Increment user post count
+    $currentUser->incrementPosts();
+    $currentUser->save();
+
+    // Redirect back to thread
+    header('Location: /t/' . $threadId);
+    exit;
 });
 
 // Forum post (reply) page
@@ -375,6 +464,8 @@ Router::any('/new', function () {
     $error = '';
     $success = false;
 
+    $db = \Agora\Core\Database::getInstance();
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
             $error = 'Invalid CSRF token.';
@@ -387,7 +478,6 @@ Router::any('/new', function () {
                 $error = 'Title and content are required.';
             } else {
                 $currentUserId = \Agora\Core\Auth\AuthManager::get_current_user_id();
-                $db = \Agora\Core\Database::getInstance();
 
                 $thread = $db->insert('threads', [
                     'user_id' => $currentUserId,
@@ -403,11 +493,13 @@ Router::any('/new', function () {
 
                 $threadId = $thread['id'];
 
-                // Create the first post (the thread starter)
+                // Create the first post (the thread starter) - sanitize and render markdown
+                $sanitizedContent = \Agora\Core\MarkdownRenderer::sanitize_post($content);
                 $db->insert('posts', [
                     'thread_id' => $threadId,
                     'user_id' => $currentUserId,
                     'content' => $content,
+                    'body_html' => $sanitizedContent,
                     'is_op' => true,
                     'created_at' => date('Y-m-d H:i:s'),
                 ]);
@@ -521,6 +613,21 @@ Router::get('/unread', function () {
     }
 
     include __DIR__ . '/app/Views/unread.page.php';
+});
+
+// GET /profile - Current user's profile (redirect to /u/{username})
+Router::get('/profile', function () {
+    if (!\Agora\Core\Auth\AuthManager::is_authenticated()) {
+        header('Location: /login');
+        exit;
+    }
+    $user = \Agora\Core\Auth\AuthManager::get_current_user();
+    if ($user) {
+        header('Location: /u/' . urlencode($user->username));
+        exit;
+    }
+    header('Location: /');
+    exit;
 });
 
 // GET /u/{name} - User profile

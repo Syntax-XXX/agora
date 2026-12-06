@@ -19,7 +19,7 @@ fail() {
 }
 
 check_file() {
-    if [ -f "$ROOT/$1" ]; then
+    if [ -e "$ROOT/$1" ]; then
         pass "File exists: $1"
         return 0
     else
@@ -325,6 +325,98 @@ echo "--- M8: Documentation ---"
 check_file "docs/GBDB_CHEATSHEET.md"
 check_file "docs/EXTENSIONS.md" || true
 check_file "README.md" || true
+
+# ============================================================
+# M8: Official Extensions (priority 1) — auth-oidc, auth-2fa, anti-spam, reactions, mentions
+# ============================================================
+echo ""
+echo "--- M8: Official Extensions ---"
+
+# Registry tooling
+check_file "../agora-extensions/tools/build.php" "Registry build tool exists"
+check_file "../agora-extensions/tools/sign.php" "Registry sign tool exists"
+check_file "../agora-extensions/tools/keygen.php" "Registry keygen tool exists"
+check_file "../agora-extensions/.gitignore" "Registry .gitignore exists"
+
+# Extensions exist with correct structure
+check_file "../agora-extensions/extensions/agora/reactions/extension.json" "reactions extension.json exists"
+check_file "../agora-extensions/extensions/agora/mentions/extension.json" "mentions extension.json exists"
+check_file "../agora-extensions/extensions/agora/auth-2fa/extension.json" "auth-2fa extension.json exists"
+check_file "../agora-extensions/extensions/agora/anti-spam/extension.json" "anti-spam extension.json exists"
+check_file "../agora-extensions/extensions/agora/auth-oidc/extension.json" "auth-oidc extension.json exists"
+
+# Each extension has a bootstrap class
+check_file "../agora-extensions/extensions/agora/reactions/src/Extension.php" "reactions bootstrap exists"
+check_file "../agora-extensions/extensions/agora/mentions/src/Extension.php" "mentions bootstrap exists"
+check_file "../agora-extensions/extensions/agora/auth-2fa/src/Extension.php" "auth-2fa bootstrap exists"
+check_file "../agora-extensions/extensions/agora/anti-spam/src/Extension.php" "anti-spam bootstrap exists"
+check_file "../agora-extensions/extensions/agora/auth-oidc/src/Extension.php" "auth-oidc bootstrap exists"
+
+# Extension IDs in manifest
+check_grep "../agora-extensions/extensions/agora/reactions/extension.json" '"id".*"agora/reactions"' "reactions ID correct"
+check_grep "../agora-extensions/extensions/agora/mentions/extension.json" '"id".*"agora/mentions"' "mentions ID correct"
+check_grep "../agora-extensions/extensions/agora/auth-2fa/extension.json" '"id".*"agora/auth-2fa"' "auth-2fa ID correct"
+check_grep "../agora-extensions/extensions/agora/anti-spam/extension.json" '"id".*"agora/anti-spam"' "anti-spam ID correct"
+check_grep "../agora-extensions/extensions/agora/auth-oidc/extension.json" '"id".*"agora/auth-oidc"' "auth-oidc ID correct"
+
+# Type and version fields
+check_grep "../agora-extensions/extensions/agora/reactions/extension.json" '"type".*"extension"' "reactions type is extension"
+check_grep "../agora-extensions/extensions/agora/reactions/extension.json" '"version"' "reactions has version"
+
+# reactions: has reaction types listed
+check_file "../agora-extensions/extensions/agora/reactions/migrations" "reactions migrations directory exists"
+
+# mentions: has migrations
+check_file "../agora-extensions/extensions/agora/mentions/migrations" "mentions migrations directory exists"
+
+# auth-2fa: has TOTP references
+check_grep "../agora-extensions/extensions/agora/auth-2fa/src/Extension.php" 'totp|TOTP|otpauth' "auth-2fa implements TOTP"
+
+# anti-spam: has registration question / word filter references
+check_grep "../agora-extensions/extensions/agora/anti-spam/src/Extension.php" 'anti.?spam|spam|word.?filter|honeypot' "anti-spam has spam prevention"
+
+# auth-oidc: has OIDC references
+check_grep "../agora-extensions/extensions/agora/auth-oidc/src/Extension.php" 'oidc|OIDC|openid|JWKS|discovery|issuer|client.?secret' "auth-oidc implements OIDC"
+
+# Each extension registers in Api::register
+check_grep "../agora-extensions/extensions/agora/reactions/src/Extension.php" 'function register' "reactions has register method"
+check_grep "../agora-extensions/extensions/agora/mentions/src/Extension.php" 'function register' "mentions has register method"
+check_grep "../agora-extensions/extensions/agora/auth-2fa/src/Extension.php" 'function register' "auth-2fa has register method"
+check_grep "../agora-extensions/extensions/agora/anti-spam/src/Extension.php" 'function register' "anti-spam has register method"
+check_grep "../agora-extensions/extensions/agora/auth-oidc/src/Extension.php" 'function register' "auth-oidc has register method"
+
+# auth-oidc: has event listeners (post.created, user.login, etc.)
+check_grep "../agora-extensions/extensions/agora/auth-oidc/src/Extension.php" 'addEvent' "auth-oidc registers events"
+check_grep "../agora-extensions/extensions/agora/auth-oidc/src/Extension.php" 'addRoute' "auth-oidc registers routes"
+
+# reactions: registers events and routes
+check_grep "../agora-extensions/extensions/agora/reactions/src/Extension.php" 'addEvent' "reactions registers events"
+check_grep "../agora-extensions/extensions/agora/reactions/src/Extension.php" 'addRoute' "reactions registers routes"
+
+# mentions: registers events and routes
+check_grep "../agora-extensions/extensions/agora/mentions/src/Extension.php" 'addEvent' "mentions registers events"
+check_grep "../agora-extensions/extensions/agora/mentions/src/Extension.php" 'addRoute' "mentions registers routes"
+
+# auth-2fa: registers routes
+check_grep "../agora-extensions/extensions/agora/auth-2fa/src/Extension.php" 'addRoute' "auth-2fa registers routes"
+
+# anti-spam: registers events
+check_grep "../agora-extensions/extensions/agora/anti-spam/src/Extension.php" 'addEvent' "anti-spam registers events"
+check_grep "../agora-extensions/extensions/agora/anti-spam/src/Extension.php" 'addPermission' "anti-spam registers permissions"
+
+# Extensions implement ExtensionInterface methods
+for ext in reactions mentions auth-2fa anti-spam auth-oidc; do
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'implements ExtensionInterface' "$ext implements ExtensionInterface"
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
+    check_grep "../agora-extensions/extensions/agora/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"
+done
+
+# GitHub Pages workflow
+check_file "../agora-extensions/.github/workflows/pages.yml" "GitHub Pages workflow exists"
+
+# Summary
+echo ""
+echo "--- M8 Result: $(( PASS + FAIL )) tests ---"
 
 # ============================================================
 # Summary

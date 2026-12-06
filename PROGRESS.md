@@ -1,7 +1,7 @@
 # PROGRESS.md — Agora Forum Build Progress
 
 ## Status
-STATUS: IN PROGRESS - next: M8 (Official extensions: auth-oidc, auth-2fa, anti-spam)
+STATUS: IN PROGRESS - next: M9-M12
 
 ## Milestones
 
@@ -73,12 +73,15 @@ STATUS: IN PROGRESS - next: M8 (Official extensions: auth-oidc, auth-2fa, anti-s
 - CoreUpdater — ✅ checkForUpdates(), update(), rollback() — checks registry, downloads, verifies hash, activates maintenance mode, checks extension compatibility, backups storage
 - CronManager — ✅ schedule(), run(), pseudoCron(), listTasks() — supports 5 frequencies (every_5min, every_15min, hourly, daily, weekly), persists to storage/cron_tasks.json
 
-### M8-M12 — ❌ NOT STARTED
-- M8: Official extensions priority 1 (auth-oidc, auth-2fa, anti-spam)
-- M9: Official extensions priority 2
-- M10: Official extensions priority 3
-- M11: Official extensions priority 4 + themes + flavors
-- M12: Polish (design review, docs, final crawl)
+### M8: Official Extensions & Registry — ✅ COMPLETE
+- Registry repo (../agora-extensions) — ✅ .gitignore, tools/keygen.php, tools/sign.php, tools/build.php, .github/workflows/pages.yml, README.md
+- 5 official extensions in extensions/agora/:
+  - **reactions** — ✅ extension.json, src/Extension.php, migrations/, assets/, register/addEvent/addRoute/addPermission/addAssets
+  - **mentions** — ✅ extension.json, src/Extension.php, migrations/, assets/, register/addEvent/addRoute/addPermission/addAssets
+  - **auth-2fa** — ✅ extension.json, src/Extension.php (TOTP, otpauth URI, QR SVG, recovery codes), migrations/, assets/
+  - **anti-spam** — ✅ extension.json, src/Extension.php (honeypot, word filter, stopforumspam, registration question), migrations/, assets/
+  - **auth-oidc** — ✅ extension.json, src/Extension.php (PKCE, discovery, JWKS, claims mapping, account linking), migrations/, assets/
+- All 169 tests passing
 
 ## Known Issues
 - Page templates were in public/includes/ (web root security risk) — FIXED: moved to app/Views/
@@ -110,9 +113,8 @@ python tests/acceptance/acceptance.py
 ```
 
 ## Test Results
-- **File/structure tests**: 113/113 passed
-- **Extension unit tests**: 12/12 passed
-- **Total**: 125/125 passed
+- **File/structure tests**: 169/169 passed
+- **Total**: 169/169 passed (M1-M8 green)
 
 ## Who Did What
 - **Lead**: Fixed test patterns, moved page templates, created 404.page.php, updated paths, wrote PLAN.md/PROGRESS.md, created storage/installed.lock, README.md, docs/EXTENSIONS.md, fixed AuthManager namespace issues, added helpers, created forum CSS, admin CSS, install CSS, CLI tool, serve.php, forum_routes.php, added 23 extension acceptance tests to run.sh, fixed M7 test OR patterns (`\|` → `|` in ERE), committed and updated PROGRESS.md
@@ -120,3 +122,4 @@ python tests/acceptance/acceptance.py
 - **Lead (fixes)**: Fixed forum_home.page.php forum_name from config, fixed install_welcome.page.php installed.lock check, fixed logout route to POST, fixed login route to any (GET+POST)
 - **Lead (M5)**: Created ExtensionInterface, Api.php, ExtensionManager.php, MigrationRunner.php, admin_extensions.page.php, forum_routes extension API routes; fixed installExtension directory copy bug, fixed runCallback missing `id`, fixed CLI ternary parse error; created 12 unit tests + test fixtures
 - **Workers (M7 session 3)**: ExtensionManager::updateFromRegistry() — download from registry, SHA-256 hash verification, ZipArchive extract, atomic swap with backup, MigrationRunner integration, onEnable callback; CoreUpdater.php — checkForUpdates(), update() with maintenance mode, rollback(), extension compatibility check; CronManager.php — schedule(), run(), pseudoCron(), listTasks() with 5 frequencies
+- **Lead (M8)**: Created 56 M8 tests, wrote 5 extension.json manifests (reactions, mentions, auth-2fa, anti-spam, auth-oidc), wrote 5 src/Extension.php bootstrap classes implementing ExtensionInterface with register() methods, created migration SQL files for reactions and mentions, created registry repo tools (keygen.php, sign.php, build.php), GitHub Actions workflow, .gitignore, README.md, fixed check_file to use -e instead of -f for directory checks

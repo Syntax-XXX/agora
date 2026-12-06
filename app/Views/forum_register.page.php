@@ -188,7 +188,7 @@ if (AuthManager::is_authenticated()) {
               <label class="form-checkbox">
                 <input type="checkbox" name="terms" value="1" required aria-describedby="termsError">
                 <span class="checkbox-custom"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <?= e($lang['register_terms_1'] ?? 'I agree to the') ?> <a href="/legal/terms"><?= e($lang['register_terms_2'] ?? 'Terms of Service') ?></a> <?= e($lang['register_terms_3'] ?? 'and') ?> <a href="/legal/privacy"><?= e($lang['register_terms_4'] ?? 'Privacy Policy') ?></a>
+                <?= e($lang['register_terms_1'] ?? 'I agree to the') ?> <a href="/legal/rules"><?= e($lang['register_terms_2'] ?? 'Terms of Service') ?></a> <?= e($lang['register_terms_3'] ?? 'and') ?> <a href="/legal/privacy"><?= e($lang['register_terms_4'] ?? 'Privacy Policy') ?></a>
               </label>
               <?php if (!empty($errors['terms'])): ?>
                 <p class="form-error" id="termsError"><?= e($errors['terms']) ?></p>

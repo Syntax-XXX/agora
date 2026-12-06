@@ -1,30 +1,12 @@
-<?php
-require_once __DIR__ . '/../../app/Core/helpers.php';
-?>
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy - Forum</title>
-    <link rel="stylesheet" href="/assets/css/forum.css">
-</head>
-<body>
-    <div class="container">
-        <div class="card">
-            <h1>Privacy Policy</h1>
-            <h2>1. Data Collection</h2>
-            <p>We collect only the data necessary for forum operation: username, email address, and post content.</p>
-            <h2>2. Data Usage</h2>
-            <p>Your data is used solely for operating the forum and communicating with you.</p>
-            <h2>3. Data Protection</h2>
-            <p>We use industry-standard encryption and security practices to protect your data.</p>
-            <h2>4. Cookies</h2>
-            <p>We use session cookies to maintain your login state.</p>
-            <h2>5. Contact</h2>
-            <p>For privacy-related inquiries, contact: admin@example.com</p>
-        </div>
-        <a href="/" class="btn btn-secondary">Back to Forum</a>
-    </div>
-</body>
-</html>
+<?php $pageTitle = 'Privacy'; require __DIR__ . "/_chrome_top.php"; ?>
+<div class="forum-layout"><main class="forum-main page-narrow" id="main">
+<div class="page-header"><h1>Privacy</h1></div><div class="panel prose"><p class="template-note">Vorlage – bitte vom Betreiber anpassen. This is a template, not legal advice.</p>
+<h2>What this forum stores</h2>
+<p>Username, e-mail address, a password hash, your posts and threads, and basic account dates. Server logs may contain IP addresses.</p>
+<h2>Cookies</h2>
+<p>Only one session cookie (login and CSRF protection) and, if you choose a theme, a theme preference. No tracking and no third-party requests; all fonts and scripts are served by this forum.</p>
+<h2>Your rights</h2>
+<p>You can export and delete your data in your account settings. [Operator contact for privacy requests]</p>
+</div>
+</main></div>
+<?php require __DIR__ . "/_chrome_bottom.php"; ?>

@@ -1,27 +1,15 @@
-<?php
-require_once __DIR__ . '/../../app/Core/helpers.php';
-require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
-?>
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unread Threads - Forum</title>
-    <link rel="stylesheet" href="/assets/css/forum.css">
-</head>
-<body>
-    <div class="container">
-        <h1>Unread Threads</h1>
-        <ul class="thread-list">
-            <?php foreach ($threads as $t): ?>
-                <li class="thread-item">
-                    <a href="/t/<?= e($t['id'] ?? '') ?>"><?= e($t['title'] ?? '') ?></a>
-                    <span class="thread-meta">by <?= e($t['author'] ?? 'Unknown') ?> · <?= e($t['category'] ?? '') ?></span>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-        <a href="/" class="btn btn-secondary">Back to Forum</a>
-    </div>
-</body>
-</html>
+<?php $pageTitle = 'Unread'; require __DIR__ . "/_chrome_top.php"; ?>
+<div class="forum-layout"><main class="forum-main page-narrow" id="main">
+<div class="page-header"><h1>Unread threads</h1></div>
+<?php if (empty($threads)): ?>
+  <div class="empty-state"><h2>All caught up</h2><p>You have read everything new.</p></div>
+<?php else: ?>
+<ul class="row-list">
+<?php foreach ($threads as $t): ?>
+  <li><a href="/t/<?= e($t['id'] ?? '') ?>"><?= e($t['title'] ?? '') ?></a>
+  <span class="meta"><?= e($t['author'] ?? '') ?><?= !empty($t['category']) ? ' · ' . e($t['category']) : '' ?></span></li>
+<?php endforeach; ?>
+</ul>
+<?php endif; ?>
+</main></div>
+<?php require __DIR__ . "/_chrome_bottom.php"; ?>

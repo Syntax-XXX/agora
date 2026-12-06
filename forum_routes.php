@@ -45,6 +45,57 @@ Router::get('/t/{id}', function ($params) {
 
     // Load posts for this thread
     $posts = $db->getPosts($threadId);
+
+    // Enrich posts with user data
+    foreach ($posts as &$post) {
+        $post['author'] = '';
+        $post['author_id'] = null;
+        $post['role'] = 'member';
+        $post['avatar_url'] = '';
+        $postId = $post['user_id'] ?? null;
+        if ($postId) {
+            $u = \Agora\Core\Auth\User::findUserById((int)$postId);
+            if ($u) {
+                $post['author'] = $u->username;
+                $post['author_id'] = $u->id;
+                $post['role'] = $u->role;
+                $post['avatar_url'] = $u->avatar_url ?? '';
+            }
+        }
+        // Fallback: use author_name from post data if available
+        if (!$post['author']) {
+            $post['author'] = $post['author_name'] ?? $post['author'] ?? 'Unknown';
+        }
+    }
+    unset($post);
+
+    // Enrich thread with author data
+    $thread['author'] = '';
+    $thread['author_id'] = null;
+    if ($thread['user_id'] ?? null) {
+        $u = \Agora\Core\Auth\User::findUserById((int)$thread['user_id']);
+        if ($u) {
+            $thread['author'] = $u->username;
+            $thread['author_id'] = $u->id;
+        }
+    }
+    if (!$thread['author']) {
+        $thread['author'] = $thread['author_name'] ?? $thread['author'] ?? 'Unknown';
+    }
+
+    // Compute relative time for thread
+    $createdAt = $thread['created_at'] ?? '';
+    $timeDiff = strtotime($createdAt);
+    if ($timeDiff) {
+        $diff = time() - $timeDiff;
+        if ($diff < 60) $thread['relative_time'] = 'Just now';
+        elseif ($diff < 3600) $thread['relative_time'] = floor($diff / 60) . 'm ago';
+        elseif ($diff < 86400) $thread['relative_time'] = floor($diff / 3600) . 'h ago';
+        else $thread['relative_time'] = floor($diff / 86400) . 'd ago';
+    } else {
+        $thread['relative_time'] = '';
+    }
+
     $thread['posts'] = $posts;
 
     // Increment view count

@@ -1,24 +1,10 @@
-<?php
-require_once __DIR__ . '/../../app/Core/helpers.php';
-?>
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Imprint - Forum</title>
-    <link rel="stylesheet" href="/assets/css/forum.css">
-</head>
-<body>
-    <div class="container">
-        <div class="card">
-            <h1>Imprint</h1>
-            <p><strong>Forum Name:</strong> <?= e($lang['forum_name'] ?? 'Agora Forum') ?></p>
-            <p><strong>Operator:</strong> Forum Administrator</p>
-            <p><strong>Contact:</strong> admin@example.com</p>
-            <p>According to § 5 TMG (German Telemedia Act).</p>
-        </div>
-        <a href="/" class="btn btn-secondary">Back to Forum</a>
-    </div>
-</body>
-</html>
+<?php $pageTitle = 'Imprint'; require __DIR__ . "/_chrome_top.php"; ?>
+<div class="forum-layout"><main class="forum-main page-narrow" id="main">
+<div class="page-header"><h1>Imprint</h1></div><div class="panel prose"><p class="template-note">Vorlage – bitte vom Betreiber anpassen. This is a template, not legal advice.</p>
+<p><strong>Operator:</strong> [Name of the operator]</p>
+<p><strong>Address:</strong> [Street, ZIP, City, Country]</p>
+<p><strong>Contact:</strong> [E-mail address]</p>
+<p>Responsible for content: [Name, address]</p>
+</div>
+</main></div>
+<?php require __DIR__ . "/_chrome_bottom.php"; ?>

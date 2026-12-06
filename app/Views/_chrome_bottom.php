@@ -50,7 +50,7 @@
     <!-- Theme toggle script -->
     <script>
       (function() {
-        var theme = localStorage.getItem('agora_theme') || 'light';
+        var theme = localStorage.getItem('agora_theme') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>

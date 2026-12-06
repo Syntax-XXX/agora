@@ -1,41 +1,18 @@
-<?php
-require_once __DIR__ . '/../../app/Core/helpers.php';
-require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
-?>
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Profile - Forum</title>
-    <link rel="stylesheet" href="/assets/css/forum.css">
-</head>
-<body>
-    <div class="container">
-        <div class="card">
-            <h1>Profile: <?= e($user->username) ?></h1>
-            <div class="profile-info">
-                <p><strong>Email:</strong> <?= e($user->email) ?></p>
-                <p><strong>Role:</strong> <?= e($user->role) ?></p>
-                <p><strong>Status:</strong> <?= e($user->status) ?></p>
-                <p><strong>Joined:</strong> <?= e($user->created_at) ?></p>
-                <p><strong>Posts:</strong> <?= e($user->post_count) ?></p>
-                <?php if (!empty($user->bio)): ?>
-                    <p><strong>Bio:</strong> <?= e($user->bio) ?></p>
-                <?php endif; ?>
-            </div>
-            <h2>Threads by <?= e($user->username) ?></h2>
-            <?php if (empty($threads)): ?>
-                <p>No threads yet.</p>
-            <?php else: ?>
-                <ul class="thread-list">
-                    <?php foreach ($threads as $t): ?>
-                        <li><a href="/t/<?= e($t['id'] ?? '') ?>"><?= e($t['title'] ?? '') ?></a></li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-            <a href="/" class="btn btn-secondary">Back to Forum</a>
-        </div>
-    </div>
-</body>
-</html>
+<?php $pageTitle = $user->username; require __DIR__ . "/_chrome_top.php"; ?>
+<div class="forum-layout"><main class="forum-main page-narrow" id="main">
+<div class="profile-head"><div class="profile-avatar" aria-hidden="true"><?= e(strtoupper(mb_substr($user->username, 0, 1))) ?></div><h1><?= e($user->username) ?></h1></div>
+<div class="panel">
+<dl class="profile-facts">
+<dt>Role</dt><dd><?= e($user->role) ?></dd>
+<dt>Joined</dt><dd><?= e(substr((string)$user->created_at, 0, 10)) ?></dd>
+<dt>Posts</dt><dd><?= e($user->post_count) ?></dd>
+<?php if (!empty($user->bio)): ?><dt>Bio</dt><dd><?= e($user->bio) ?></dd><?php endif; ?>
+</dl>
+<h2>Threads by <?= e($user->username) ?></h2>
+<?php if (empty($threads)): ?><p class="form-hint">No threads yet.</p><?php else: ?>
+<ul class="row-list">
+<?php foreach ($threads as $t): ?><li><a href="/t/<?= e($t['id'] ?? '') ?>"><?= e($t['title'] ?? '') ?></a></li><?php endforeach; ?>
+</ul><?php endif; ?>
+</div>
+</main></div>
+<?php require __DIR__ . "/_chrome_bottom.php"; ?>

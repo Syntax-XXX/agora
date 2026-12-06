@@ -1,29 +1,14 @@
-<?php
-require_once __DIR__ . '/../../app/Core/helpers.php';
-?>
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Forum Rules - Forum</title>
-    <link rel="stylesheet" href="/assets/css/forum.css">
-</head>
-<body>
-    <div class="container">
-        <div class="card">
-            <h1>Forum Rules</h1>
-            <ol>
-                <li>Be respectful to other members.</li>
-                <li>No spam or self-promotion.</li>
-                <li>No hate speech or discrimination.</li>
-                <li>No illegal content.</li>
-                <li>Report violations to moderators.</li>
-                <li>Respect administrative decisions.</li>
-            </ol>
-            <p>Violations may result in warnings, suspensions, or bans.</p>
-        </div>
-        <a href="/" class="btn btn-secondary">Back to Forum</a>
-    </div>
-</body>
-</html>
+<?php $pageTitle = 'Forum rules'; require __DIR__ . "/_chrome_top.php"; ?>
+<div class="forum-layout"><main class="forum-main page-narrow" id="main">
+<div class="page-header"><h1>Forum rules</h1></div><div class="panel prose"><p class="template-note">Vorlage – bitte vom Betreiber anpassen. This is a template, not legal advice.</p>
+<ol>
+<li>Be respectful to other members.</li>
+<li>No spam or self-promotion.</li>
+<li>No hate speech or discrimination.</li>
+<li>No illegal content.</li>
+<li>Report violations to the moderators.</li>
+</ol>
+<p>Violations may lead to warnings, suspension or a ban. [Operator: adapt these rules.]</p>
+</div>
+</main></div>
+<?php require __DIR__ . "/_chrome_bottom.php"; ?>

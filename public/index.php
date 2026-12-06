@@ -19,26 +19,18 @@ define('INCLUDES_DIR', FORUM_ROOT . '/app/Views');
 require_once APP_ROOT . '/Core/helpers.php';
 
 // Check if already installed
-$installed = file_exists(STORAGE_ROOT . '/config/installed') 
-             || file_exists(STORAGE_ROOT . '/installed.lock');
+$installed = file_exists(STORAGE_ROOT . '/installed.lock') 
+             || (file_exists(STORAGE_ROOT . '/config/installed') && !file_exists(STORAGE_ROOT . '/setup-token.txt'));
 
 // Whitelist routes that are accessible before installation
 $preInstallWhitelist = [
     '/install',
     '/setup',
-    '/login',
-    '/logout',
-    '/admin',
-    '/thread',
-    '/post',
-    '/profile',
-    '/api',
     '/assets',
-    '/includes',
 ];
 
-$isWhitelisted = false;
 $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$isWhitelisted = false;
 foreach ($preInstallWhitelist as $path) {
     // Exact match or proper prefix (path + /)
     if ($requestUri === $path || strpos($requestUri, $path . '/') === 0) {

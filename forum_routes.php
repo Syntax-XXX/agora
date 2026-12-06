@@ -248,41 +248,30 @@ Router::get('/admin', function () {
 
 // ─── Installer Pages ──────────────────────────────────────────────────
 
-// Installer welcome page (handles GET + POST)
+// Installation wizard (multi-step: token → basics → database → admin → finish → complete)
 Router::any('/install', function () {
-    $lang = moothold_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/install_welcome.page.php';
 });
-
-// Database setup redirect (POST from welcome page)
-Router::post('/setup/database', function () {
-    $lang = moothold_lang();
-
-    // Validate CSRF token
-    require_once __DIR__ . '/app/Core/helpers.php';
-    if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
-        http_response_code(419);
-        echo json_encode(['error' => 'CSRF token missing or invalid']);
-        return;
-    }
-
-    // Set setup token for step tracking
-    $token = bin2hex(random_bytes(32));
-    $configDir = __DIR__ . '/storage/config/';
-    mkdir($configDir, 0755, true);
-    file_put_contents($configDir . 'setup_token.txt', $token);
-
-    // Redirect to admin step
-    header('Location: /install/admin');
-    exit;
-});
-
-// Installer admin setup page (handles GET + POST)
-Router::any('/install/admin', function () {
-    $lang = moothold_lang();
+Router::any('/install/basics', function () {
     $viewSlots = [];
-    include __DIR__ . '/app/Views/install_admin.page.php';
+    include __DIR__ . '/app/Views/install_welcome.page.php';
+});
+Router::any('/setup/database', function () {
+    $viewSlots = [];
+    include __DIR__ . '/app/Views/install_welcome.page.php';
+});
+Router::any('/install/admin', function () {
+    $viewSlots = [];
+    include __DIR__ . '/app/Views/install_welcome.page.php';
+});
+Router::any('/install/finish', function () {
+    $viewSlots = [];
+    include __DIR__ . '/app/Views/install_welcome.page.php';
+});
+Router::any('/install/complete', function () {
+    $viewSlots = [];
+    include __DIR__ . '/app/Views/install_welcome.page.php';
 });
 
 // ─── Auth Pages ───────────────────────────────────────────────────────
@@ -1596,4 +1585,64 @@ Router::get('/api/notifications/count', function () {
     }
     // Simple stub - no notification table yet
     echo json_encode(['count' => 0]);
+});
+
+// ─── Install Wizard Routes ────────────────────────────────────────
+
+// /install/ — single endpoint for all wizard steps
+Router::any('/install/', function () {
+    require_once __DIR__ . '/app/Core/helpers.php';
+
+    // Start session if not started
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $basePath = __DIR__ . '/';
+    $lockFile = $basePath . '/storage/installed.lock';
+
+    // If already installed, return 404 for install routes
+    if (file_exists($lockFile)) {
+        http_response_code(404);
+        $views = __DIR__ . '/app/Views/404.page.php';
+        if (file_exists($views)) {
+            include $views;
+        } else {
+            echo '<!DOCTYPE html><html><head><title>404</title></head><body><h1>404 Not Found</h1><p>Installation is complete.</p></body></html>';
+        }
+        exit;
+    }
+
+    // Include and run the wizard
+    require_once __DIR__ . '/app/Install/Wizard.php';
+    $wizard = new \Moothold\Install\Wizard($basePath);
+    $result = $wizard->handle();
+
+    // If wizard returned 'done', redirect to home
+    if ($result === 'done') {
+        header('Location: /');
+        exit;
+    }
+});
+
+// /setup/database — legacy route, redirects to wizard
+Router::any('/setup/database', function () {
+    require_once __DIR__ . '/app/Core/helpers.php';
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $basePath = __DIR__ . '/';
+    $lockFile = $basePath . '/storage/installed.lock';
+
+    // If already installed, return 404
+    if (file_exists($lockFile)) {
+        http_response_code(404);
+        echo '<!DOCTYPE html><html><head><title>404</title></head><body><h1>404 Not Found</h1></body></html>';
+        exit;
+    }
+
+    // Redirect to wizard
+    header('Location: /install/');
+    exit;
 });

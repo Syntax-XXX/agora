@@ -83,6 +83,19 @@ $theme = $_COOKIE['agora_theme'] ?? 'light';
                 </div>
             </form>
 
+            <?php if (!empty($oidcProviders)): ?>
+                <div class="sso-divider">
+                    <span><?= e($lang['auth_or'] ?? 'or') ?></span>
+                </div>
+                <div class="sso-buttons">
+                    <?php foreach ($oidcProviders as $slug => $provider): ?>
+                        <a href="/auth/oidc/<?= e($slug) ?>" class="btn btn-secondary btn-block sso-btn">
+                            <?= e($provider['name'] ?? $slug) ?>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
             <p style="text-align:center; margin-top:1rem;">
                 <a href="/"><?= e($lang['nav_home'] ?? '← Back to Forum') ?></a>
             </p>

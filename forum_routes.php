@@ -190,6 +190,14 @@ Router::any('/login', function () {
     $langFile = __DIR__ . '/app/Lang/en.php';
     $lang = file_exists($langFile) ? require $langFile : [];
     $viewSlots = [];
+
+    // Load OIDC providers for SSO buttons
+    $oidcProviders = [];
+    $oidcConfigFile = __DIR__ . '/storage/config/oidc_providers.json';
+    if (file_exists($oidcConfigFile)) {
+        $oidcProviders = json_decode(file_get_contents($oidcConfigFile), true) ?: [];
+    }
+
     include __DIR__ . '/app/Views/login.page.php';
 });
 

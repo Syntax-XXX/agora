@@ -29,10 +29,30 @@ class ExtensionManager
     /** @var array Cache of extension data */
     private $cache = [];
 
+    /** @var array Cache of extension Api instances for route registration */
+    private $apiInstances = [];
+
     public function __construct(string $basePath)
     {
         $this->basePath = rtrim($basePath, '/');
         $this->safeModeFile = $this->basePath . '/storage/safe_mode.lock';
+    }
+
+    // ─── Helpers ──────────────────────────────────────────────────
+
+    /**
+     * Extract a zip file to a target directory using system unzip command.
+     * @param string $zipPath
+     * @param string $targetDir
+     * @return bool
+     */
+    private function extractZip(string $zipPath, string $targetDir): bool
+    {
+        $cmd = sprintf('unzip -q -o %s -d %s', escapeshellarg($zipPath), escapeshellarg($targetDir));
+        $output = [];
+        $returnCode = 0;
+        exec($cmd, $output, $returnCode);
+        return $returnCode === 0 && is_dir($targetDir);
     }
 
     // ─── Listing ──────────────────────────────────────────────────
@@ -163,6 +183,9 @@ class ExtensionManager
         // Try onEnable callback if bootstrap exists
         $this->runCallback($ext, 'onEnable');
 
+        // Register extension routes
+        $this->registerExtensionRoutes($ext);
+
         return ['ok' => true, 'message' => "Extension '$id' enabled."];
     }
 
@@ -200,6 +223,10 @@ class ExtensionManager
         $bootstrap = $ext['path'] . '/' . ($ext['bootstrap'] ?? 'src/Extension.php');
         if (!file_exists($bootstrap)) return;
 
+        // Ensure ExtensionInterface is loaded
+        require_once $this->basePath . '/app/Extension/ExtensionInterface.php';
+        require_once $this->basePath . '/app/Extension/Api.php';
+
         require_once $bootstrap;
         
         $className = 'Agora\\' . str_replace('/', '\\', $ext['id']);
@@ -208,6 +235,102 @@ class ExtensionManager
             if (method_exists($instance, $callback)) {
                 $instance->$callback();
             }
+        }
+    }
+
+    // ─── Route Registration ────────────────────────────────────────
+
+    /**
+     * Register routes for an enabled extension by calling its register() method.
+     * @param array $ext Extension data
+     * @return void
+     */
+    private function registerExtensionRoutes(array $ext): void
+    {
+        $bootstrap = $ext['path'] . '/' . ($ext['bootstrap'] ?? 'src/Extension.php');
+        if (!file_exists($bootstrap)) return;
+
+        // Ensure ExtensionInterface is loaded
+        require_once $this->basePath . '/app/Extension/ExtensionInterface.php';
+        require_once $this->basePath . '/app/Extension/Api.php';
+        require_once $this->basePath . '/app/Core/Router.php';
+
+        require_once $bootstrap;
+        
+        // Resolve class name from extension ID
+        // ID format: vendor/name (e.g., agora/auth-oidc, agora/reactions)
+        // Namespace: Vendor\\Name\\Extension (e.g., Agora\\auth_oidc\\Extension)
+        // Class: Extension
+        $parts = explode('/', $ext['id']);
+        if (count($parts) !== 2) return;
+        $vendor = $parts[0];
+        $name = str_replace('-', '_', $parts[1]);
+        $className = "Agora\\{$name}\\Extension\\Extension";
+
+        if (!class_exists($className)) return;
+
+        $instance = new $className();
+        if (method_exists($instance, 'setBasePath')) {
+            $instance->setBasePath($this->basePath);
+        }
+        if (!method_exists($instance, 'register')) return;
+
+        $api = new Api($ext['id']);
+        $instance->register($api);
+
+        // Store API instance for later route registration
+        $this->apiInstances[$ext['id']] = $api;
+
+        // Register routes with main Router
+        $this->registerApiRoutes($api);
+    }
+
+    /**
+     * Register all routes from an Api instance with the main Router.
+     * @param Api $api
+     * @return void
+     */
+    private function registerApiRoutes(Api $api): void
+    {
+        $routes = $api->getRoutes();
+        foreach ($routes as $route) {
+            $method = $route['method'];
+            $pattern = $route['pattern'];
+            $callback = $route['callback'];
+            
+            // Convert pattern to Router format
+            $routerPattern = $pattern;
+            if (strpos($pattern, '{') !== false) {
+                // Pattern already uses {param} format, which Router understands
+            }
+            
+            // Wrap callback to handle response format
+            $wrappedCallback = function ($params = []) use ($callback) {
+                $result = $callback($params);
+                if (is_array($result)) {
+                    header('Content-Type: application/json');
+                    echo json_encode($result);
+                }
+            };
+            
+            // Register with Router
+            \Agora\Core\Router::add($method, $routerPattern, $wrappedCallback);
+        }
+    }
+
+    /**
+     * Register routes for all enabled extensions.
+     * Should be called during Router::boot() or application bootstrap.
+     * @return void
+     */
+    public function registerAllEnabledExtensionRoutes(): void
+    {
+        if ($this->isSafeMode()) return;
+        
+        $extensions = $this->listExtensions();
+        foreach ($extensions as $ext) {
+            if (!$ext['enabled']) continue;
+            $this->registerExtensionRoutes($ext);
         }
     }
 
@@ -318,12 +441,9 @@ class ExtensionManager
 
         // Unpack zip or copy directory
         if (is_file($zipPath) && pathinfo($zipPath, PATHINFO_EXTENSION) === 'zip') {
-            $zip = new \ZipArchive();
-            if ($zip->open($zipPath) !== true) {
+            if (!$this->extractZip($zipPath, $tempDir)) {
                 return ['ok' => false, 'message' => 'Invalid ZIP file.'];
             }
-            $zip->extractTo($tempDir);
-            $zip->close();
         } elseif (is_dir($zipPath)) {
             foreach (scandir($zipPath) as $item) {
                 if ($item === '.' || $item === '..') continue;
@@ -639,24 +759,21 @@ class ExtensionManager
         $hashUrl = rtrim($registryUrl, '/') . '/extensions/' . urlencode($extensionId) . '/sha256';
         $expectedHash = @file_get_contents($hashUrl, false, $context);
         if ($expectedHash !== false) {
-            $actualHash = sha1_file($zipPath);
+            $actualHash = hash_file('sha256', $zipPath);
             if ($actualHash !== trim($expectedHash)) {
                 @unlink($zipPath);
-                return ['ok' => false, 'message' => "Downloaded extension '$extensionId' hash verification failed."];
+                return ['ok' => false, 'message' => "SHA-256 verification failed for $extensionId"];
             }
         }
 
         // 3. Extract to temp directory
         $tempDir = $this->basePath . '/storage/tmp/extension_update';
         @mkdir($tempDir, 0755, true);
-        $zip = new \ZipArchive();
-        if ($zip->open($zipPath) !== true) {
+        if (!$this->extractZip($zipPath, $tempDir)) {
             @unlink($zipPath);
             self::rrmdir($tempDir);
             return ['ok' => false, 'message' => 'Failed to open downloaded extension zip.'];
         }
-        $zip->extractTo($tempDir);
-        $zip->close();
         @unlink($zipPath);
 
         // Find the extracted directory (might be nested)

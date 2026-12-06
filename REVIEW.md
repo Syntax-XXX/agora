@@ -40,3 +40,20 @@
     returns 404; `e('<script>')` returns `&lt;script&gt;`.
 11. Run the real app in the browser before calling anything done: `devteam-browser check http://127.0.0.1:8099/install`
     must report 0 problems, and `devteam-browser look` on the screenshot must be >= 8/10.
+
+## Supervisor check of commit 5182614 "M4: Forum pages + CLI ..." (04:1x) - still broken
+
+12. **Redirect loop: the installer can never be reached.** `php -S 127.0.0.1:8188 public/serve.php`, then
+    `curl -i http://127.0.0.1:8188/install/` -> `303 Location: /install/` (redirects to itself forever; browsers show
+    "too many redirects"). Every URL ends there, so nothing of the forum is usable. The "not installed -> redirect to
+    /install/" check must exclude the `/install` routes themselves (and `/assets/`). Add an HTTP test:
+    `GET /install/` before install returns 200 and contains the wizard form.
+13. **Items 9-11 are still open.** `tests/run.sh` is unchanged: the same 42 file-exists/grep checks (41 pass, 1 fails),
+    zero HTTP requests. `tests/e2e/` and `tests/unit/` are EMPTY directories and are not in git. Write the real tests
+    first (spec section 7, REVIEW item 10) and make `tests/run.sh` run them.
+14. Do not label commits with later milestones ("M4") while M1/M2 do not work: finish M1 and M2 so that a person can
+    open `/install/`, complete the wizard and log in as admin, proven by an HTTP test and `devteam-browser run`.
+15. **Supervisor acceptance test added: `python3 tests/acceptance/acceptance.py`** (do NOT edit it; its hash is
+    checked). It copies the repo to a temp dir, starts php -S, and tests the real app over HTTP. Current result on
+    commit 5182614: **3/15 passed** (redirect loop everywhere). Make it pass 15/15, call it from `tests/run.sh`, and
+    only then continue with new milestones. Run it after every change.

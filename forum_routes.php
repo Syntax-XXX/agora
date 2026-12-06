@@ -600,7 +600,31 @@ Router::any('/register', function () {
                     $users[] = $newUser;
                     file_put_contents($usersFile, json_encode($users, JSON_PRETTY_PRINT));
 
-                    $_SESSION['flash'] = ['success' => $regMode === 'approval' ? 'Registration received. An administrator has to approve your account before you can log in.' : 'Registration successful! Please log in.'];
+                    // Send verification email if user has email (non-blocking, don't break registration if mail fails)
+                    if ($email !== '') {
+                        try {
+                            require_once __DIR__ . '/app/Core/JobQueue.php';
+                            require_once __DIR__ . '/app/Core/Worker.php';
+                            require_once __DIR__ . '/app/Core/Mailer.php';
+                            require_once __DIR__ . '/app/Core/MailTokens.php';
+                            require_once __DIR__ . '/app/Core/MailTemplates.php';
+                            $token = \Agora\Core\MailTokens::create($maxId + 1, 'verify');
+                            $baseUrl = \Agora\Core\Mailer::baseUrl();
+                            $link = $baseUrl . '/verify/' . $token;
+                            $rendered = \Agora\Core\MailTemplates::render('verify', [
+                                'site' => $lang['site_name'] ?? 'Agora',
+                                'user' => $username,
+                                'link' => $link,
+                            ]);
+                            \Agora\Core\Mailer::queue($email, $rendered['subject'], $rendered['body']);
+                            \Agora\Core\Mailer::drain(5);
+                        } catch (\Throwable $e) {
+                            // Silently fail - don't break registration
+                            error_log('Verification email failed: ' . $e->getMessage());
+                        }
+                    }
+
+                    $_SESSION['flash'] = ['success' => $regMode === 'approval' ? 'Registration received. An administrator has to approve your account before you can log in.' : 'Registration successful! Please check your email for a verification link.'];
                     header('Location: /login?registered=1');
                     exit;
                 }
@@ -621,6 +645,156 @@ Router::any('/register', function () {
     $regQuestion = trim((string)($regCfg['signup_question'] ?? ''));
 
     include __DIR__ . '/app/Views/forum_register.page.php';
+});
+
+// GET|POST /forgot - Forgot password form
+Router::any('/forgot', function () {
+    require_once __DIR__ . '/app/Core/helpers.php';
+    require_once __DIR__ . '/app/Core/Auth/AuthManager.php';
+    require_once __DIR__ . '/app/Core/Auth/User.php';
+    require_once __DIR__ . '/app/Core/JobQueue.php';
+    require_once __DIR__ . '/app/Core/Worker.php';
+    require_once __DIR__ . '/app/Core/Mailer.php';
+    require_once __DIR__ . '/app/Core/MailTokens.php';
+    require_once __DIR__ . '/app/Core/MailTemplates.php';
+
+    $lang = agora_lang();
+    $error = '';
+    $success = '';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = $lang['error_csrf'] ?? 'Invalid CSRF token. Please try again.';
+        } else {
+            $email = trim($_POST['email'] ?? '');
+            
+            // Always show the same message (no user enumeration)
+            $success = $lang['auth_reset_sent'] ?? 'If that email address exists, we have sent a password reset link.';
+            
+            // Find user by email (case-insensitive)
+            if ($email !== '') {
+                $users = \Agora\Core\Auth\User::all();
+                $user = null;
+                foreach ($users as $u) {
+                    if (strcasecmp($u->email ?? '', $email) === 0) {
+                        $user = $u;
+                        break;
+                    }
+                }
+                
+                if ($user) {
+                    try {
+                        $token = \Agora\Core\MailTokens::create($user->id, 'reset');
+                        $baseUrl = \Agora\Core\Mailer::baseUrl();
+                        $link = $baseUrl . '/reset/' . $token;
+                        $rendered = \Agora\Core\MailTemplates::render('reset', [
+                            'site' => $lang['site_name'] ?? 'Agora',
+                            'user' => $user->username,
+                            'link' => $link,
+                        ]);
+                        \Agora\Core\Mailer::queue($user->email, $rendered['subject'], $rendered['body']);
+                        \Agora\Core\Mailer::drain(5);
+                    } catch (\Throwable $e) {
+                        // Silently fail - don't reveal whether email exists
+                        error_log('Password reset email failed: ' . $e->getMessage());
+                    }
+                }
+            }
+        }
+    }
+
+    // Generate CSRF token for the form
+    csrf_token();
+
+    $viewSlots = [];
+    include __DIR__ . '/app/Views/forgot.page.php';
+});
+
+// GET|POST /reset/{token} - Reset password with token
+Router::any('/reset/{token}', function ($params) {
+    require_once __DIR__ . '/app/Core/helpers.php';
+    require_once __DIR__ . '/app/Core/Auth/AuthManager.php';
+    require_once __DIR__ . '/app/Core/Auth/User.php';
+    require_once __DIR__ . '/app/Core/MailTokens.php';
+
+    $lang = agora_lang();
+    $token = $params['token'] ?? '';
+    $error = '';
+    $success = '';
+
+    // Validate token first
+    $userId = \Agora\Core\MailTokens::check($token, 'reset');
+    if (!$userId) {
+        $error = $lang['auth_reset_invalid'] ?? 'This reset link is invalid or has expired.';
+    }
+
+    $user = $userId ? \Agora\Core\Auth\User::findUserById($userId) : null;
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user) {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = $lang['error_csrf'] ?? 'Invalid CSRF token. Please try again.';
+        } else {
+            $password = $_POST['password'] ?? '';
+            $password2 = $_POST['password_confirm'] ?? '';
+
+            if (strlen($password) < 8) {
+                $error = sprintf($lang['error_min_length'] ?? 'Must be at least %d characters.', 8);
+            } elseif ($password !== $password2) {
+                $error = $lang['auth_password_mismatch'] ?? 'Passwords do not match.';
+            } else {
+                // Consume the token (single-use)
+                $consumed = \Agora\Core\MailTokens::consume($token, 'reset');
+                if ($consumed === $userId) {
+                    // Update password using the same code path as /settings
+                    $user->password_hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+                    $user->save();
+                    $success = $lang['auth_password_reset'] ?? 'Your password has been reset. You can now log in.';
+                } else {
+                    $error = $lang['auth_reset_invalid'] ?? 'This reset link is invalid or has already been used.';
+                }
+            }
+        }
+    }
+
+    // Generate CSRF token for the form
+    csrf_token();
+
+    $viewSlots = [];
+    include __DIR__ . '/app/Views/reset.page.php';
+});
+
+// GET /verify/{token} - Email verification
+Router::get('/verify/{token}', function ($params) {
+    require_once __DIR__ . '/app/Core/helpers.php';
+    require_once __DIR__ . '/app/Core/Auth/AuthManager.php';
+    require_once __DIR__ . '/app/Core/Auth/User.php';
+    require_once __DIR__ . '/app/Core/MailTokens.php';
+
+    $lang = agora_lang();
+    $token = $params['token'] ?? '';
+    $error = '';
+    $success = '';
+
+    $userId = \Agora\Core\MailTokens::consume($token, 'verify');
+    if ($userId) {
+        $user = \Agora\Core\Auth\User::findUserById($userId);
+        if ($user) {
+            $user->email_verified_at = date('Y-m-d H:i:s');
+            $user->status = 'active';
+            $user->save();
+            $success = $lang['auth_email_verified'] ?? 'Your email has been verified. You can now log in.';
+        } else {
+            $error = $lang['auth_verify_invalid'] ?? 'This verification link is invalid.';
+        }
+    } else {
+        $error = $lang['auth_verify_invalid'] ?? 'This verification link is invalid or has expired.';
+    }
+
+    $viewSlots = [];
+    // Reuse the login page with a message
+    $_SESSION['flash'] = $success ? ['success' => $success] : ['error' => $error];
+    header('Location: /login');
+    exit;
 });
 
 // GET /new - New thread form (requires login); guests get redirect
@@ -1028,6 +1202,34 @@ Router::any('/admin/invites', function () {
     include __DIR__ . '/app/Views/admin_invites.page.php';
 });
 
+// GET|POST /admin/email - Admin email templates page
+Router::any('/admin/email', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+    require_once __DIR__ . '/app/Core/MailTemplates.php';
+    $lang = agora_lang(); $viewSlots = []; $success = ''; $error = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+            $error = 'Invalid CSRF token.';
+        } else {
+            foreach (['reset', 'verify', 'notification'] as $name) {
+                if (isset($_POST['save_' . $name])) {
+                    $subj = trim((string)($_POST['subject_' . $name] ?? ''));
+                    $body = trim((string)($_POST['body_' . $name] ?? ''));
+                    if ($subj && $body) {
+                        \Agora\Core\MailTemplates::set($name, $subj, $body);
+                        $success = 'Email templates saved.';
+                    }
+                } elseif (isset($_POST['reset_' . $name])) {
+                    \Agora\Core\MailTemplates::reset($name);
+                    $success = 'Template reset to default.';
+                }
+            }
+        }
+    }
+    $templates = \Agora\Core\MailTemplates::all();
+    include __DIR__ . '/app/Views/admin_email.page.php';
+});
+
 // GET|POST /admin/jobs - background job queue (email etc.)
 Router::any('/admin/jobs', function () {
     \Agora\Core\Auth\AuthManager::require_admin();
@@ -1214,6 +1416,8 @@ Router::any('/admin/settings', function () {
             $config['min_time_between_posts'] = $int('min_time_between_posts', 0);
             $config['enable_post_editing'] = isset($_POST['enable_post_editing']);
             $config['edit_time_limit'] = $int('edit_time_limit', 60);
+            $su = rtrim($str('site_url'), '/');
+            $config['site_url'] = preg_match('#^https?://[A-Za-z0-9.\-:\[\]]+(/[^\s]*)?$#', $su) ? $su : '';
             $config['smtp_host'] = $str('smtp_host');
             $config['smtp_port'] = $int('smtp_port', 587);
             $config['smtp_username'] = $str('smtp_username');

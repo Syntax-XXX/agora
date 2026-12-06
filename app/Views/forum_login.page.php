@@ -162,7 +162,7 @@ if (AuthManager::is_authenticated()) {
                 <span class="checkbox-custom"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
                 <?= e($lang['login_remember'] ?? 'Remember me') ?>
               </label>
-              <a href="/forgot-password" class="form-link"><?= e($lang['login_forgot'] ?? 'Forgot password?') ?></a>
+              <a href="/forgot" class="form-link"><?= e($lang['login_forgot'] ?? 'Forgot password?') ?></a>
             </div>
 
             <button type="submit" class="btn btn-primary btn-block btn-lg">

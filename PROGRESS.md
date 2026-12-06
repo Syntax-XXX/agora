@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: M14 admin in the browser (done: A1 appearance page, A2, A3 suspend/ban/delete/CSV + invites, A4 approval/invite/question/honeypot/word filter/link limit, A10; open: A1 nav-menu editor + theme import/export, A3 groups + permission matrix + profile edit, A4 email verification + first-post approval queue, A5 email, A6 moderation, A7-A9, A11), then M15-M18
+STATUS: IN PROGRESS - next: M14 admin in the browser (done: A1 appearance page, A2, A3 suspend/ban/delete/CSV + invites, A4 approval/invite/question/honeypot/word filter/link limit + email verification, A5 email (JobQueue wired, password reset, verify mail, editable templates /admin/email, SMTP fixed), A10; open: A1 nav-menu editor + theme import/export, A3 groups + permission matrix + profile edit, A4 first-post approval queue, A6 moderation, A7-A9, A11), then M15-M18
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

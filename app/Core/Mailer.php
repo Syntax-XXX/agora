@@ -8,6 +8,17 @@ class Mailer
 
     private static function clean(string $s): string { return trim(preg_replace('/[\r\n]+/', ' ', $s)); }
 
+    /** Base URL for links in mails: configured site_url, else the request host (set site_url in production: Host headers can be forged). */
+    public static function baseUrl(): string
+    {
+        $f = self::root() . '/storage/app.config.json';
+        $cfg = is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : [];
+        if (!empty($cfg['site_url'])) { return rtrim((string)$cfg['site_url'], '/'); }
+        $h = preg_replace('/[^A-Za-z0-9.:\\-\\[\\]]/', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
+        if ($h === '') { return ''; }
+        return ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://') . $h;
+    }
+
     /** Queue a mail. Returns the job id, or '' when the address is invalid. */
     public static function queue(string $to, string $subject, string $body): string
     {
@@ -37,8 +48,10 @@ class Mailer
     public static function deliver(string $to, string $subject, string $body): array
     {
         $cfg = [];
-        $f = self::root() . '/storage/config/forum_config.json';
-        if (is_file($f)) { $cfg = json_decode((string)file_get_contents($f), true) ?: []; }
+        foreach (['/storage/config/forum_config.json', '/storage/app.config.json'] as $rel) {
+            $f = self::root() . $rel;
+            if (is_file($f)) { $cfg = array_merge($cfg, json_decode((string)file_get_contents($f), true) ?: []); }
+        }
         $to = self::clean($to); $subject = self::clean($subject);
         $from = self::clean((string)($cfg['from_email'] ?? ''));
         if (!filter_var($from, FILTER_VALIDATE_EMAIL)) { $from = 'noreply@localhost'; }
@@ -48,7 +61,7 @@ class Mailer
         if ($host !== '') {
             self::smtp($cfg, $host, $from, $to, $subject, $body);
             $log['transport'] = 'smtp';
-        } elseif (getenv('AGORA_MAIL_LOG_ONLY') !== '1' && function_exists('mail') && ini_get('sendmail_path')) {
+        } elseif (getenv('AGORA_MAIL_LOG_ONLY') !== '1' && function_exists('mail') && ($sp = (string)ini_get('sendmail_path')) !== '' && is_executable(strtok($sp, ' '))) {
             if (!@mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body,
                 "From: $from\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0")) {
                 throw new \RuntimeException('mail() failed');

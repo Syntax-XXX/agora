@@ -389,3 +389,8 @@ textarea.form-control { min-height: 220px; resize: vertical; line-height: var(--
   .forum-sidebar { order: 2 !important; }
 }
 @media (max-width: 640px) { .forum-header-actions > .btn { display: none; } }
+.forum-logo-img { height: 28px; width: auto; max-width: 160px; display: block; }
+.forum-logo-img.only-light { display: block; }
+.forum-logo-img.logo-dark { display: none; }
+[data-theme="dark"] .forum-logo-img.logo-dark { display: block; }
+[data-theme="dark"] .forum-logo-img.logo-light.has-dark { display: none; }

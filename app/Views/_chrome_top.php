@@ -8,6 +8,7 @@ if (!isset($forumName)) { $cf = __DIR__.'/../../storage/app.config.json'; $cfg =
 if (!isset($theme)) { $theme = $_COOKIE['agora_theme'] ?? 'light'; if ($theme === 'system') $theme = 'light'; }
 if (!isset($unreadCount)) $unreadCount = 0;
 $pageTitle = isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' · ' . $forumName : $forumName;
+$__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_decode(file_get_contents($__cf), true) ?: []) : []; $__ll = $__c['logo_light'] ?? ''; $__ld = $__c['logo_dark'] ?? ''; if ($__ll === '' && $__ld !== '') { $__ll = $__ld; $__ld = ''; }
 ?>
 <!DOCTYPE html>
 <html lang="de" data-theme="<?= e($theme) ?>">
@@ -18,6 +19,7 @@ $pageTitle = isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' · ' . $for
     <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/agora_design.css">
     <link rel="stylesheet" href="/assets/css/forum.css">
+    <?php if (!empty($__c["favicon"] ?? "")): ?><link rel="icon" href="/media/<?= e($__c["favicon"]) ?>"><?php endif; ?>
     <script src="/assets/js/forum_interactions.js" defer></script>
     <meta name="color-scheme" content="light dark">
     <!-- View slot: head -->
@@ -29,9 +31,14 @@ $pageTitle = isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' · ' . $for
     <header class="forum-header">
       <!-- Logo -->
       <a href="/" class="forum-logo" aria-label="<?= e($forumName) ?>">
+        <?php if ($__ll !== ''): ?>
+          <img class="forum-logo-img logo-light<?= $__ld !== '' ? ' has-dark' : '' ?>" src="/media/<?= e($__ll) ?>" alt="">
+          <?php if ($__ld !== ''): ?><img class="forum-logo-img logo-dark" src="/media/<?= e($__ld) ?>" alt=""><?php endif; ?>
+        <?php else: ?>
         <svg class="forum-logo-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
         </svg>
+        <?php endif; ?>
         <span class="forum-logo-text"><?= e($forumName) ?></span>
       </a>
 

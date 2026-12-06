@@ -7,13 +7,18 @@ AuthManager::require_admin();
 $lang = require __DIR__ . '/../../app/Lang/en.php';
 ?>
 <?php $pageTitle='Categories'; $adminActive='categories'; $adminSubtitle='Organize your forum content into groups'; require __DIR__.'/_admin_top.php'; ?>
-            <!-- Add Category Button -->
-            <div class="admin-action-row">
-                <button class="btn btn-primary" id="addCategoryBtn" aria-label="Add new category">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                    Add Category
-                </button>
-            </div>
+            <?php if (!empty($success)): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>
+            <?php if (!empty($error)): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
+            <section class="dash-card cat-create">
+                <h3>New category</h3>
+                <form method="POST" action="/admin/categories" class="cat-form">
+                    <?= csrf_field() ?>
+                    <div class="form-group"><label for="name">Name</label><input type="text" id="name" name="name" class="form-input" required placeholder="e.g. General"></div>
+                    <div class="form-group"><label for="description">Description</label><input type="text" id="description" name="description" class="form-input" placeholder="Optional"></div>
+                    <div class="form-group"><label for="color">Colour</label><input type="color" id="color" name="color" value="#1F6F5C" class="color-input"></div>
+                    <button type="submit" class="btn btn-primary">Create category</button>
+                </form>
+            </section>
 
             <!-- Category Table -->
             <div class="admin-table-wrapper">
@@ -23,10 +28,6 @@ $lang = require __DIR__ . '/../../app/Lang/en.php';
                         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
                         <h3>No categories yet</h3>
                         <p>Organize your forum content into groups. Categories help members find relevant topics.</p>
-                        <button class="btn btn-primary" id="addCategoryEmptyBtn" aria-label="Add first category">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                            Add First Category
-                        </button>
                     </div>
                 <?php else: ?>
                     <table class="admin-table">
@@ -75,80 +76,4 @@ $lang = require __DIR__ . '/../../app/Lang/en.php';
                 <?php endif; ?>
             </div>
 
-            <!-- Category Form (Add/Edit) -->
-            <div id="categoryForm" class="card" style="display: none;">
-                <h2 id="formTitle">Create Category</h2>
-                <form method="POST" action="/admin/categories">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="add">
-                    <input type="hidden" name="category_id" id="categoryId">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="name">Name <span class="required">*</span></label>
-                            <input type="text" id="name" name="name" required
-                                   placeholder="Category name"
-                                   value="<?= isset($cat['name']) ? e($cat['name']) : '' ?>">
-                        </div>
-                        <div class="form-group">
-                            <label for="slug">Slug <span class="required">*</span></label>
-                            <input type="text" id="slug" name="slug" required
-                                   placeholder="category-slug"
-                                   value="<?= isset($cat['slug']) ? e($cat['slug']) : '' ?>">
-                            <small class="text-muted">Used in URL. Lowercase, hyphens only.</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="color">Color</label>
-                            <input type="color" id="color" name="color"
-                                   value="#1F6F5C">
-                        </div>
-                        <div class="form-group">
-                            <label for="description">Description</label>
-                            <input type="text" id="description" name="description"
-                                   placeholder="Category description">
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">Save Category</button>
-                        <button type="button" class="btn btn-outline" onclick="hideCategoryForm()"
-                                aria-label="Cancel">
-                            Cancel
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-    <script>
-        // Category form toggle
-        function showCategoryForm(category = null) {
-            document.getElementById('categoryForm').style.display = 'block';
-            document.getElementById('formTitle').textContent = category ? 'Edit Category' : 'Create Category';
-            if (category) {
-                document.getElementById('categoryId').value = category.id;
-                document.getElementById('name').value = category.name || '';
-                document.getElementById('slug').value = category.slug || '';
-                document.getElementById('color').value = category.color || '#1F6F5C';
-                document.getElementById('description').value = category.description || '';
-            } else {
-                document.getElementById('categoryId').value = '';
-                document.getElementById('name').value = '';
-                document.getElementById('slug').value = '';
-                document.getElementById('color').value = '#1F6F5C';
-                document.getElementById('description').value = '';
-            }
-        }
-
-        function hideCategoryForm() {
-            document.getElementById('categoryForm').style.display = 'none';
-        }
-
-        // Initialize: show form on Add button click
-        document.getElementById('addCategoryBtn')?.addEventListener('click', function() {
-            showCategoryForm();
-        });
-
-        // Show form on empty state button click
-        document.getElementById('addCategoryEmptyBtn')?.addEventListener('click', function() {
-            showCategoryForm();
-        });
-    </script>
 <?php require __DIR__.'/_admin_bottom.php'; ?>

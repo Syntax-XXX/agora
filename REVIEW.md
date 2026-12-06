@@ -189,3 +189,11 @@ Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-
     visitor must never see an admin message). The left column promises "Real-time discussions" - the forum has no
     live updates, so do not claim it; take the feature list from what is installed or drop it. Guests should not see
     "New thread" in the header (or it must lead to /login?next=/new with a short explanation).
+
+## Status of items 40-45 (Sonnet round, verified with screenshots desktop/mobile x light/dark)
+40. **FIXED** - login/register: auth layout CSS added (the giant black SVG had no size); form visible, two-column on desktop, single card on mobile.
+41. **FIXED** - dark mode: `/assets/js/theme.js` in `<head>` (stored choice, else `prefers-color-scheme`), toggle button in the header on every page; the old late script that forced light is gone.
+42. **FIXED** - admin on shared admin chrome (sidebar, title, styled actions).
+43. **FIXED** - home: centred 1200 px container, content before sidebar on mobile, real empty states (member / guest / admin without category), markdown stripped from excerpts.
+44. **FIXED** - /admin/categories: the create form is always visible (name, description, colour, one button); slug generated server-side; /c/{slug} resolves.
+45. **FIXED** - settings: one form, label-left/control-right (max 480 px), single "Forum name", sticky "Save changes" bar that appears after a change, logo (light/dark) + favicon upload stored in storage/uploads and served from /media/ (png/jpg/gif/webp/ico verified with getimagesize, no SVG), all sections actually saved; dashboard has onboarding checklist + recent activity.

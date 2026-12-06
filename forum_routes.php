@@ -928,12 +928,17 @@ Router::any('/admin/categories', function () {
         } else {
             $name = trim($_POST['name'] ?? '');
             $description = trim($_POST['description'] ?? '');
-            $color = trim($_POST['color'] ?? '#4361ee');
+            $color = trim($_POST['color'] ?? '#1F6F5C');
 
+            if (!$name) { $error = 'Please enter a category name.'; }
             if ($name) {
                 try {
+                    $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) ?: $name)), '-');
+                    if ($slug === '') $slug = 'category-' . substr(bin2hex(random_bytes(3)), 0, 6);
+                    if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) $color = '#1F6F5C';
                     $db->insert('categories', [
                         'name' => $name,
+                        'slug' => $slug,
                         'description' => $description,
                         'color' => $color,
                     ]);
@@ -963,6 +968,20 @@ Router::get('/admin/users', function () {
     include __DIR__ . '/app/Views/admin_users.page.php';
 });
 
+// GET /media/{file} - serve uploaded branding images (whitelisted names only)
+Router::get('/media/{file}', function ($params) {
+    $fn = basename((string)($params['file'] ?? ''));
+    $path = __DIR__ . '/storage/uploads/' . $fn;
+    $types = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'gif' => 'image/gif', 'webp' => 'image/webp', 'ico' => 'image/x-icon'];
+    $ext = strtolower(pathinfo($fn, PATHINFO_EXTENSION));
+    if (!preg_match('/^[a-z_]+-[0-9a-f]{8}\.[a-z]+$/', $fn) || !isset($types[$ext]) || !is_file($path)) { http_response_code(404); echo 'Not found'; exit; }
+    header('Content-Type: ' . $types[$ext]);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: public, max-age=86400');
+    readfile($path);
+    exit;
+});
+
 // GET /admin/settings - Admin settings page
 Router::any('/admin/settings', function () {
     \Agora\Core\Auth\AuthManager::require_admin();
@@ -983,15 +1002,49 @@ Router::any('/admin/settings', function () {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
             $error = 'Invalid CSRF token.';
         } else {
-            // Save settings
-            $config['forum_name'] = trim($_POST['forum_name'] ?? $config['forum_name'] ?? '');
-            $config['site_name'] = trim($_POST['site_name'] ?? $config['site_name'] ?? '');
-            $config['registration_mode'] = $_POST['registration_mode'] ?? $config['registration_mode'] ?? 'public';
-            $config['maintenance_mode'] = isset($_POST['maintenance_mode']) ? true : false;
-            $config['max_threads_per_page'] = (int)($_POST['max_threads_per_page'] ?? 20);
-            $json = json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-            file_put_contents($configFile, $json . "\n");
-            $success = 'Settings saved successfully.';
+            $str = function ($k, $def = '') use (&$config) { return trim((string)($_POST[$k] ?? $config[$k] ?? $def)); };
+            $int = function ($k, $def, $min = 0) use (&$config) { return max($min, (int)($_POST[$k] ?? $config[$k] ?? $def)); };
+            $name = trim((string)($_POST['forum_name'] ?? ''));
+            if ($name !== '') { $config['forum_name'] = $name; $config['site_name'] = $name; }
+            $config['maintenance_mode'] = isset($_POST['maintenance_mode']);
+            $config['max_threads_per_page'] = $int('max_threads_per_page', 20, 1);
+            $mode = $str('registration_mode', 'public');
+            $config['registration_mode'] = in_array($mode, ['public', 'invite', 'closed'], true) ? $mode : 'public';
+            $config['require_activation'] = isset($_POST['require_activation']);
+            $config['captcha_enabled'] = (($_POST['captcha_enabled'] ?? 'no') === 'yes') ? 'yes' : 'no';
+            $th = $str('theme', 'system');
+            $config['theme'] = in_array($th, ['light', 'dark', 'system'], true) ? $th : 'system';
+            $config['max_posts_per_day'] = $int('max_posts_per_day', 0);
+            $config['min_time_between_posts'] = $int('min_time_between_posts', 0);
+            $config['enable_post_editing'] = isset($_POST['enable_post_editing']);
+            $config['edit_time_limit'] = $int('edit_time_limit', 60);
+            $config['smtp_host'] = $str('smtp_host');
+            $config['smtp_port'] = $int('smtp_port', 587);
+            $config['smtp_username'] = $str('smtp_username');
+            if (($_POST['smtp_password'] ?? '') !== '') { $config['smtp_password'] = (string)$_POST['smtp_password']; }
+            $fe = $str('from_email');
+            $config['from_email'] = ($fe === '' || filter_var($fe, FILTER_VALIDATE_EMAIL)) ? $fe : ($config['from_email'] ?? '');
+            $config['session_lifetime'] = $int('session_lifetime', 43200, 1);
+            $config['debug_mode'] = isset($_POST['debug_mode']);
+            $config['cache_ttl'] = $int('cache_ttl', 300);
+
+            // Image uploads (logo light/dark, favicon): png/jpg/gif/webp/ico only, verified, stored outside the web root
+            $uploadDir = __DIR__ . '/storage/uploads';
+            foreach (['logo_light', 'logo_dark', 'favicon'] as $field) {
+                if (!empty($_POST['remove_' . $field])) { $config[$field] = ''; }
+                $f = $_FILES[$field] ?? null;
+                if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) continue;
+                if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > 2 * 1024 * 1024) { $error = 'Upload failed (max 2 MB): ' . $field; continue; }
+                $info = @getimagesize($f['tmp_name']);
+                $ext = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/x-icon' => 'ico', 'image/vnd.microsoft.icon' => 'ico'][$info['mime'] ?? ''] ?? null;
+                if (!$ext) { $error = 'Unsupported image type for ' . $field . ' (png, jpg, gif, webp, ico).'; continue; }
+                if (!is_dir($uploadDir)) @mkdir($uploadDir, 0775, true);
+                $fn = $field . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
+                if (move_uploaded_file($f['tmp_name'], $uploadDir . '/' . $fn)) { $config[$field] = $fn; }
+                else { $error = 'Could not store ' . $field; }
+            }
+            file_put_contents($configFile, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+            if (empty($error)) $success = 'Settings saved successfully.';
         }
     }
 
@@ -1068,7 +1121,10 @@ Router::get('/c/{id}', function ($params) {
     $category = null;
     try {
         $cats = $db->select('categories', [], ['id' => $categoryId]);
-        if (!empty($cats)) $category = $cats[0];
+        if (empty($cats)) {
+            foreach ($db->select('categories') as $__c) { if (($__c['slug'] ?? null) === (string)($params['id'] ?? '')) { $cats = [$__c]; break; } }
+        }
+        if (!empty($cats)) { $category = $cats[0]; $categoryId = (int)$category['id']; }
     } catch (\Exception $e) {}
 
     if (!$category) {

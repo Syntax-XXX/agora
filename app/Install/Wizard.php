@@ -20,7 +20,7 @@ class Wizard {
     public function __construct(string $basePath) {
         $this->basePath = $basePath;
         $this->lockFile = $basePath . '/storage/installed.lock';
-        $this->tokenFile = $basePath . '/storage/config/setup_token.txt';
+        $this->tokenFile = $basePath . '/storage/setup-token.txt';
         $this->currentStep = '';
         $this->data = [];
         $this->error = null;
@@ -245,8 +245,8 @@ class Wizard {
 
     private function processStep6(): string {
         // "Install" button: proceed to step 7
-        $this->setStep('7');
-        return $this->render('7');
+        $this->performInstall();
+        return 'done';
     }
 
     // ─── Step 7: Finish (Install) ─────────────────────────────────────
@@ -295,6 +295,7 @@ class Wizard {
             'flavor' => $this->getData('flavor'),
         ];
         file_put_contents($configDir . '/forum_config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+        file_put_contents($this->basePath . '/storage/app.config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 
         // Create installed lock
         file_put_contents($this->lockFile, date('c'));
@@ -370,11 +371,11 @@ class Wizard {
 
     // ─── Rendering ────────────────────────────────────────────────────
 
-    private function render(string $step): ?string {
+    private function render(string $step): string {
         // Determine template path
         $viewPath = __DIR__ . '/../Views/install_wizard.page.php';
         if (!file_exists($viewPath)) {
-            return null;
+            return '';
         }
 
         // Pass state to the view
@@ -389,6 +390,6 @@ class Wizard {
         ];
 
         include $viewPath;
-        return null;
+        return 'continue';
     }
 }

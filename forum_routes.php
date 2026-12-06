@@ -246,34 +246,6 @@ Router::get('/admin', function () {
     include __DIR__ . '/app/Views/forum_admin.page.php';
 });
 
-// ─── Installer Pages ──────────────────────────────────────────────────
-
-// Installation wizard (multi-step: token → basics → database → admin → finish → complete)
-Router::any('/install', function () {
-    $viewSlots = [];
-    include __DIR__ . '/app/Views/install_welcome.page.php';
-});
-Router::any('/install/basics', function () {
-    $viewSlots = [];
-    include __DIR__ . '/app/Views/install_welcome.page.php';
-});
-Router::any('/setup/database', function () {
-    $viewSlots = [];
-    include __DIR__ . '/app/Views/install_welcome.page.php';
-});
-Router::any('/install/admin', function () {
-    $viewSlots = [];
-    include __DIR__ . '/app/Views/install_welcome.page.php';
-});
-Router::any('/install/finish', function () {
-    $viewSlots = [];
-    include __DIR__ . '/app/Views/install_welcome.page.php';
-});
-Router::any('/install/complete', function () {
-    $viewSlots = [];
-    include __DIR__ . '/app/Views/install_welcome.page.php';
-});
-
 // ─── Auth Pages ───────────────────────────────────────────────────────
 
 // Login page
@@ -1589,8 +1561,8 @@ Router::get('/api/notifications/count', function () {
 
 // ─── Install Wizard Routes ────────────────────────────────────────
 
-// /install/ — single endpoint for all wizard steps
-Router::any('/install/', function () {
+// Unified wizard handler — serves /install and /setup paths, returns 404 after install
+$wizardHandler = function () {
     require_once __DIR__ . '/app/Core/helpers.php';
 
     // Start session if not started
@@ -1623,26 +1595,10 @@ Router::any('/install/', function () {
         header('Location: /');
         exit;
     }
-});
+};
 
-// /setup/database — legacy route, redirects to wizard
-Router::any('/setup/database', function () {
-    require_once __DIR__ . '/app/Core/helpers.php';
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
-
-    $basePath = __DIR__ . '/';
-    $lockFile = $basePath . '/storage/installed.lock';
-
-    // If already installed, return 404
-    if (file_exists($lockFile)) {
-        http_response_code(404);
-        echo '<!DOCTYPE html><html><head><title>404</title></head><body><h1>404 Not Found</h1></body></html>';
-        exit;
-    }
-
-    // Redirect to wizard
-    header('Location: /install/');
-    exit;
-});
+// Register for all install and setup paths
+Router::any('/install/', $wizardHandler);
+Router::any('/install', $wizardHandler);
+Router::any('/install/{any}', $wizardHandler);
+Router::any('/setup/{any}', $wizardHandler);

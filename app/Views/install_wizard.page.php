@@ -83,7 +83,7 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                         <input type="text" id="setup_token" name="setup_token" required
                                placeholder="Enter the setup token from storage/setup-token.txt">
                     </div>
-                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
+                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="step" value="1">
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary">Continue →</button>
@@ -116,8 +116,9 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                 </div>
                 <?php else: ?>
                 <form method="POST" action="/install/">
-                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
+                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="step" value="2">
+                    <input type="hidden" name="_env_checked" value="1">
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary">Continue →</button>
                     </div>
@@ -168,7 +169,7 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                             <option value="mail" <?= ($data['mail_transport'] ?? '') === 'mail' ? 'selected' : '' ?>>Mail</option>
                         </select>
                     </div>
-                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
+                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="step" value="3">
                     <div class="form-actions">
                         <button type="submit" class="btn btn-secondary">← Back</button>
@@ -205,7 +206,7 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                         <input type="password" id="password_confirm" name="password_confirm"
                                minlength="10" required>
                     </div>
-                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
+                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="step" value="4">
                     <div class="form-actions">
                         <button type="submit" class="btn btn-secondary">← Back</button>
@@ -234,7 +235,7 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                         <?= e($error) ?>
                     </div>
                     <?php endif; ?>
-                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
+                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="step" value="5">
                     <div class="form-actions">
                         <button type="submit" class="btn btn-secondary">← Back</button>
@@ -248,17 +249,17 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
             <div class="install-body">
                 <h2>Review & Install</h2>
                 <table class="summary-table">
-                    <tr><td>Site Name</td><td><?= e($data['site_name']) ?></td></tr>
-                    <tr><td>Base URL</td><td><?= e($data['base_url']) ?></td></tr>
-                    <tr><td>Language</td><td><?= e($data['language']) ?></td></tr>
-                    <tr><td>Timezone</td><td><?= e($data['timezone']) ?></td></tr>
-                    <tr><td>Mail Transport</td><td><?= e($data['mail_transport']) ?></td></tr>
-                    <tr><td>Username</td><td><?= e($data['username']) ?></td></tr>
-                    <tr><td>Email</td><td><?= e($data['email']) ?></td></tr>
-                    <tr><td>Flavor</td><td><?= e($data['flavor']) ?></td></tr>
+                    <tr><td>Site Name</td><td><?= e($data['site_name'] ?? '—') ?></td></tr>
+                    <tr><td>Base URL</td><td><?= e($data['base_url'] ?? '—') ?></td></tr>
+                    <tr><td>Language</td><td><?= e($data['language'] ?? '—') ?></td></tr>
+                    <tr><td>Timezone</td><td><?= e($data['timezone'] ?? '—') ?></td></tr>
+                    <tr><td>Mail Transport</td><td><?= e($data['mail_transport'] ?? '—') ?></td></tr>
+                    <tr><td>Username</td><td><?= e($data['username'] ?? '—') ?></td></tr>
+                    <tr><td>Email</td><td><?= e($data['email'] ?? '—') ?></td></tr>
+                    <tr><td>Flavor</td><td><?= e($data['flavor'] ?? '—') ?></td></tr>
                 </table>
                 <form method="POST" action="/install/">
-                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
+                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="step" value="6">
                     <div class="form-actions">
                         <button type="submit" class="btn btn-secondary">← Back</button>

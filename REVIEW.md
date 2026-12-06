@@ -238,3 +238,23 @@ Checked in the code: 35 extensions/agora/{pwa,reactions,themes} still in the cor
 "Admin user: $adminUser / $adminPassword"; 37 no default registry URL in bin/agora; 38 nothing reads `sso_only`;
 39 dispatchEvent has 1 call site; 46 the "No external providers configured" block is still rendered. Item 49 is FIXED
 (verified: php tests/acceptance/css_bypass_check.php . -> 9x PASS). These six items block the first public beta.
+
+51. **RENAME "Agora" -> "Moothold" (owner decision 21:30, trademark risk with Agora.io). TOP PRIORITY: do it FIRST in
+    the round, before any other work, as ONE mechanical step, in BOTH repositories.** The GitHub repos are already
+    renamed and public: github.com/Syntax-XXX/moothold and github.com/Syntax-XXX/moothold-extensions, registry/Pages at
+    https://syntax-xxx.github.io/moothold-extensions/ (docs: https://syntax-xxx.github.io/moothold/).
+    Mapping (case-preserving, everywhere: code, file and directory names, JS, CSS, tests, docs, mkdocs.yml, README,
+    LICENSE/NOTICE, spec, DESIGN.md, lang files, extension manifests and ids, themes, installer output, cookies):
+      Agora -> Moothold   agora -> moothold   AGORA -> MOOTHOLD
+      e.g. bin/agora -> bin/moothold, agora_lang() -> moothold_lang(), agora_design.css -> moothold_design.css,
+      extension ids agora/reactions -> moothold/reactions, AGORA_EXTENSIONS_ROOT -> MOOTHOLD_EXTENSIONS_ROOT,
+      JS global Agora.* -> Moothold.*, syntax-xxx.github.io/agora-extensions -> syntax-xxx.github.io/moothold-extensions,
+      github.com/Syntax-XXX/agora -> github.com/Syntax-XXX/moothold.
+    The sibling directory ../agora-extensions becomes ../moothold-extensions (mv it; it is its own git repo).
+    Registry signing key: ~/.config/moothold/registry.key (the supervisor already copied it there).
+    Method: write tools/rename_brand.py (git mv for paths, then text replacement in tracked text files; skip .git,
+    binary files and vendor/gbdb_framework), run it once per repo, then `grep -ri agora` must only show REVIEW.md/PROGRESS
+    history. EXCEPTION to the usual rule: tests/acceptance/*.py and fixtures may be changed by THIS mechanical rename only
+    (no other edits; the supervisor diffs them). Done when: all three acceptance tests, tests/run.sh and the e2e tests
+    pass, the installer and the web wizard show "Moothold", and the registry tools build + sign with the new ids.
+    Commit as "rename: Agora -> Moothold" in each repo.

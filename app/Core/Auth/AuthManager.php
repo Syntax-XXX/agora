@@ -118,7 +118,7 @@ class AuthManager
             return null;
         }
 
-        if ($user->isSuspended()) {
+        if ($user->isSuspended() || $user->status === 'pending') {
             return null;
         }
 

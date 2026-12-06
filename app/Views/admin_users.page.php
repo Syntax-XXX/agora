@@ -84,6 +84,8 @@ $lang = function_exists('agora_lang') ? agora_lang() : (require __DIR__ . '/../.
                                             <?php if ($u->status === 'active'): ?>
                                                 <button class="btn btn-outline" name="action" value="suspend" type="submit">Suspend</button>
                                                 <button class="btn btn-outline danger" name="action" value="ban" type="submit" onclick="return confirm('Ban this user?')">Ban</button>
+                                            <?php elseif ($u->status === 'pending'): ?>
+                                                <button class="btn btn-primary" name="action" value="approve" type="submit">Approve</button>
                                             <?php else: ?>
                                                 <button class="btn btn-outline" name="action" value="unsuspend" type="submit">Reactivate</button>
                                             <?php endif; ?>

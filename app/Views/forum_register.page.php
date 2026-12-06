@@ -129,6 +129,18 @@ if (AuthManager::is_authenticated()) {
           <form method="POST" action="/register" class="auth-form" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['agora_csrf_token'] ?? '') ?>">
             <input type="hidden" name="redirect" value="<?= e($_GET['redirect'] ?? '/') ?>">
+            <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+            <?php foreach (['required','csrf','system','code','question'] as $__k): if (!empty($errors[$__k])): ?>
+              <div class="alert alert-error" role="alert"><span><?= e($errors[$__k]) ?></span></div>
+            <?php endif; endforeach; ?>
+            <?php if (($regMode ?? 'public') === 'invite'): ?>
+            <div class="form-group"><label for="invite_code">Invite code</label>
+              <input type="text" id="invite_code" name="invite_code" class="form-input" value="<?= e($_GET['invite'] ?? ($old['invite_code'] ?? '')) ?>" autocomplete="off" required></div>
+            <?php endif; ?>
+            <?php if (!empty($regQuestion)): ?>
+            <div class="form-group"><label for="signup_reply"><?= e($regQuestion) ?></label>
+              <input type="text" id="signup_reply" name="signup_reply" class="form-input" autocomplete="off" required></div>
+            <?php endif; ?>
 
             <div class="form-group">
               <label for="username"><?= e($lang['register_username'] ?? 'Username') ?></label>

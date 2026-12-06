@@ -26,7 +26,7 @@ $currentUser = $user;
 
 $db = \Agora\Core\Database::getInstance();
 
-$error = '';
+$error = $error ?? '';
 $success = '';
 $isReply = false;
 $threadId = (int)($_GET['thread_id'] ?? $_POST['thread_id'] ?? 0);
@@ -35,7 +35,7 @@ $threadTitle = '';
 $postContent = '';
 
 // Handle POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($routeHandledPost)) {
     // CSRF check
     if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
         $error = $lang['error_csrf'] ?? 'Invalid CSRF token.';

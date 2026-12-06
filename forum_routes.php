@@ -8,6 +8,21 @@
 
 use Agora\Core\Router;
 
+/** Word filter + link limit for new members (admin settings). Returns an error message or ''. */
+function agora_post_safety_error(string $text, $user): string {
+    require_once __DIR__ . '/app/Core/Safety.php';
+    $cfg = @json_decode((string)@file_get_contents(__DIR__ . '/storage/app.config.json'), true) ?: [];
+    if (\Agora\Core\Safety::bannedWord($text, (string)($cfg['word_filter'] ?? '')) !== null) {
+        return 'Your post contains a word that is not allowed on this forum.';
+    }
+    $limit = (int)($cfg['new_user_link_limit'] ?? 0);
+    $isStaff = in_array($user->role ?? '', ['admin', 'moderator'], true);
+    if ($limit > 0 && !$isStaff && (int)($user->post_count ?? 0) < 3 && \Agora\Core\Safety::linkCount($text) > $limit) {
+        return 'New members can include at most ' . $limit . ' link(s) per post.';
+    }
+    return '';
+}
+
 /** UI strings: English default, overlaid with the language the admin picked in Settings (config 'language'). */
 function agora_lang(): array {
     static $cache = null;
@@ -146,6 +161,11 @@ Router::post('/t/{id}/reply', function ($params) {
     $content = trim($_POST['content'] ?? '');
     if (strlen($content) < 1) {
         http_response_code(400);
+        exit;
+    }
+    if (agora_post_safety_error($content, \Agora\Core\Auth\AuthManager::get_current_user()) !== '') {
+        http_response_code(422);
+        echo 'Your reply was rejected by the forum rules (word filter / link limit).';
         exit;
     }
 
@@ -498,6 +518,7 @@ Router::any('/register', function () {
     require_once __DIR__ . '/app/Core/helpers.php';
     require_once __DIR__ . '/app/Core/Auth/AuthManager.php';
     require_once __DIR__ . '/app/Core/Auth/User.php';
+    require_once __DIR__ . '/app/Core/Safety.php';
 
     // Handle POST registration
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -512,6 +533,12 @@ Router::any('/register', function () {
         $password2 = $_POST['password_confirm'] ?? '';
 
         $regErrors = [];
+        // Honeypot: bots fill the hidden "website" field. Pretend success, create nothing.
+        if (trim((string)($_POST['website'] ?? '')) !== '') {
+            $_SESSION['flash'] = ['success' => 'Registration successful! Please log in.'];
+            header('Location: /login?registered=1');
+            exit;
+        }
         if (!$username || !$email || !$password) {
             $regErrors['required'] = 'All fields are required.';
         }
@@ -544,9 +571,12 @@ Router::any('/register', function () {
 
                 if ($regMode === 'closed') {
                     $regErrors['system'] = 'Registration is currently closed.';
-                } elseif ($regMode === 'invite' && empty($_POST['invite_code'])) {
-                    $regErrors['code'] = 'An invite code is required.';
+                } elseif ($regMode === 'invite' && !\Agora\Core\Safety::inviteValid(trim((string)($_POST['invite_code'] ?? '')))) {
+                    $regErrors['code'] = 'A valid invite code is required.';
+                } elseif (trim((string)($config['signup_question'] ?? '')) !== '' && mb_strtolower(trim((string)($_POST['signup_reply'] ?? ''))) !== mb_strtolower(trim((string)($config['signup_answer'] ?? '')))) {
+                    $regErrors['question'] = 'The answer to the security question is wrong.';
                 } else {
+                    if ($regMode === 'invite') { \Agora\Core\Safety::consumeInvite(trim((string)$_POST['invite_code'])); }
                     // Create user
                     $storageDir = __DIR__ . '/storage/data/';
                     $usersFile = $storageDir . 'users.json';
@@ -563,14 +593,14 @@ Router::any('/register', function () {
                         'email' => $email,
                         'password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
                         'role' => 'member',
-                        'status' => 'active',
+                        'status' => $regMode === 'approval' ? 'pending' : 'active',
                         'created_at' => date('Y-m-d H:i:s'),
                         'is_suspended' => false,
                     ];
                     $users[] = $newUser;
                     file_put_contents($usersFile, json_encode($users, JSON_PRETTY_PRINT));
 
-                    $_SESSION['flash'] = ['success' => 'Registration successful! Please log in.'];
+                    $_SESSION['flash'] = ['success' => $regMode === 'approval' ? 'Registration received. An administrator has to approve your account before you can log in.' : 'Registration successful! Please log in.'];
                     header('Location: /login?registered=1');
                     exit;
                 }
@@ -586,6 +616,9 @@ Router::any('/register', function () {
 
     $lang = agora_lang();
     $viewSlots = [];
+    $regCfg = @json_decode((string)@file_get_contents(__DIR__ . '/storage/app.config.json'), true) ?: [];
+    $regMode = $regCfg['registration_mode'] ?? 'public';
+    $regQuestion = trim((string)($regCfg['signup_question'] ?? ''));
 
     include __DIR__ . '/app/Views/forum_register.page.php';
 });
@@ -603,6 +636,7 @@ Router::any('/new', function () {
     $success = false;
 
     $db = \Agora\Core\Database::getInstance();
+    $routeHandledPost = true; // the view must not process the POST a second time
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
@@ -614,6 +648,8 @@ Router::any('/new', function () {
 
             if (!$title || !$content) {
                 $error = 'Title and content are required.';
+            } elseif (($safety = agora_post_safety_error($title . "\n" . $content, \Agora\Core\Auth\AuthManager::get_current_user())) !== '') {
+                $error = $safety;
             } else {
                 $currentUserId = \Agora\Core\Auth\AuthManager::get_current_user_id();
 
@@ -973,6 +1009,25 @@ Router::any('/admin/appearance', function () {
     include __DIR__ . '/app/Views/admin_appearance.page.php';
 });
 
+// GET|POST /admin/invites - invite links (single/multi use, expiry)
+Router::any('/admin/invites', function () {
+    \Agora\Core\Auth\AuthManager::require_admin();
+    require_once __DIR__ . '/app/Core/Safety.php';
+    $lang = agora_lang(); $viewSlots = []; $success = ''; $error = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) { http_response_code(403); $error = 'Invalid CSRF token.'; }
+        elseif (($_POST['do'] ?? '') === 'revoke') { \Agora\Core\Safety::revokeInvite((string)($_POST['code'] ?? '')); $success = 'Invite revoked.'; }
+        else {
+            $uses = max(0, min(10000, (int)($_POST['max_uses'] ?? 1)));
+            $days = max(0, min(365, (int)($_POST['days'] ?? 0)));
+            \Agora\Core\Safety::createInvite($uses, $days, (string)($_POST['note'] ?? ''));
+            $success = 'Invite created.';
+        }
+    }
+    $invites = array_reverse(\Agora\Core\Safety::invites());
+    include __DIR__ . '/app/Views/admin_invites.page.php';
+});
+
 // GET|POST /admin/legal - edit imprint / privacy / rules
 Router::any('/admin/legal', function () {
     \Agora\Core\Auth\AuthManager::require_admin();
@@ -1058,7 +1113,7 @@ Router::post('/admin/users/action/{id}', function ($params) {
     $msg = 'error=1';
     if ($u && $u->role !== 'admin' && (!$me || (int)$me->id !== $id)) {
         if (in_array($action, ['suspend', 'ban'], true)) { $u->status = $action === 'ban' ? 'banned' : 'suspended'; $u->remember_token = null; $u->save(); $msg = 'ok=' . $action; }
-        elseif (in_array($action, ['unsuspend', 'unban'], true)) { $u->status = 'active'; $u->save(); $msg = 'ok=' . $action; }
+        elseif (in_array($action, ['unsuspend', 'unban', 'approve'], true)) { $u->status = 'active'; $u->save(); $msg = 'ok=' . $action; }
         elseif ($action === 'role' && in_array($_POST['role'] ?? '', ['member', 'moderator'], true)) { $u->role = $_POST['role']; $u->save(); $msg = 'ok=role'; }
         elseif ($action === 'delete') { $u->delete(); $msg = 'ok=delete'; }
     }
@@ -1122,8 +1177,12 @@ Router::any('/admin/settings', function () {
             $config['language'] = in_array($lc, ['en', 'de'], true) ? $lc : 'en';
             $config['max_threads_per_page'] = $int('max_threads_per_page', 20, 1);
             $mode = $str('registration_mode', 'public');
-            $config['registration_mode'] = in_array($mode, ['public', 'invite', 'closed'], true) ? $mode : 'public';
+            $config['registration_mode'] = in_array($mode, ['public', 'approval', 'invite', 'closed'], true) ? $mode : 'public';
             $config['require_activation'] = isset($_POST['require_activation']);
+            $config['signup_question'] = mb_substr($str('signup_question'), 0, 200);
+            $config['signup_answer'] = mb_substr($str('signup_answer'), 0, 100);
+            $config['word_filter'] = mb_substr(trim((string)($_POST['word_filter'] ?? $config['word_filter'] ?? '')), 0, 5000);
+            $config['new_user_link_limit'] = $int('new_user_link_limit', 0);
             $config['captcha_enabled'] = (($_POST['captcha_enabled'] ?? 'no') === 'yes') ? 'yes' : 'no';
             $th = $str('theme', 'system');
             $config['theme'] = in_array($th, ['light', 'dark', 'system'], true) ? $th : 'system';

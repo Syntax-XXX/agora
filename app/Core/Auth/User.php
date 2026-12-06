@@ -44,7 +44,7 @@ class User {
         $this->email         = $data['email'] ?? '';
         $this->password_hash = $data['password_hash'] ?? '';
         $this->role          = $data['role'] ?? 'member';
-        $this->status        = $data['status'] ?? 'pending';
+        $this->status        = $data['status'] ?? 'active';
         $this->email_verified_at = $data['email_verified_at'] ?? null;
         $this->two_fa_secret = $data['two_fa_secret'] ?? null;
         $this->avatar_url    = $data['avatar_url'] ?? null;

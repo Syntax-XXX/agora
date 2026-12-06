@@ -177,3 +177,11 @@ mobile, no external requests. Still wrong:
 44. The "Create category" form on /admin/categories was not usable for a browser script (fields not visible until
     something is clicked?). Admins must be able to create a category with visible fields and one button.
 Check with: `devteam-browser shots URL`, `devteam-browser design URL`, `devteam-browser a11y URL`.
+45. (18:20) Admin area looks right now (sidebar, title + help text, cards). Still to fix on /admin/settings: inputs
+    stretch over the whole 1100 px (max ~480 px, labels left/controls right per DESIGN.md), the maintenance checkbox
+    floats in the middle without its label, "Forum Name" and "Site Name" are duplicates (keep one), the save buttons
+    per section should become one sticky "Save changes" bar that appears only after a change. **"Logo URL" breaks the
+    self-hosting rule (REVIEW 30)**: replace it with an image upload (stored under storage/uploads, served by the
+    forum), light + dark logo and favicon (spec 10.1 A1). Dashboard: empty space; add the onboarding checklist
+    (spec 10.1 A11: name set, category created, legal pages filled, first thread) and recent activity.
+    /login (REVIEW 40) is still the giant black shape.

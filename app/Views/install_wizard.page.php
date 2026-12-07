@@ -19,6 +19,12 @@ $envCheck = $_['envCheck'] ?? [];
 $hasBlocking = (bool)$_['hasBlocking'] ?? false;
 $basePath = $_['basePath'] ?? '';
 
+// Theme: server-side read of cookie to avoid flash on wizard pages
+$wizardTheme = $_COOKIE['moothold_theme'] ?? 'system';
+if ($wizardTheme === 'system') {
+    $wizardTheme = 'light';
+}
+
 $totalSteps = 7;
 $currentStep = (int)$step;
 $progress = round(($currentStep / $totalSteps) * 100);
@@ -36,7 +42,7 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
 
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="<?= e($wizardTheme) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

@@ -131,33 +131,36 @@ class Registry
             return ['error' => $this->lastError];
         }
 
-        // Verify signature
+        // Verify signature — fail CLOSED: no public key = refuse
         $pubKeyPath = $this->publicKeyPath();
-        if ($pubKeyPath && file_exists($pubKeyPath)) {
-            $sigUrl = $indexUrl . '.sig';
-            $signature = @file_get_contents($sigUrl, false, $context);
-            if ($signature === false) {
-                $this->lastError = "Could not fetch signature from {$sigUrl}";
-                return ['error' => $this->lastError];
-            }
+        if (!$pubKeyPath || !file_exists($pubKeyPath)) {
+            $this->lastError = "registry key missing";
+            return ['error' => $this->lastError];
+        }
 
-            $publicKeyPem = @file_get_contents($pubKeyPath);
-            if ($publicKeyPem === false) {
-                $this->lastError = "Could not read public key from {$pubKeyPath}";
-                return ['error' => $this->lastError];
-            }
+        $sigUrl = $indexUrl . '.sig';
+        $signature = @file_get_contents($sigUrl, false, $context);
+        if ($signature === false) {
+            $this->lastError = "Could not fetch signature from {$sigUrl}";
+            return ['error' => $this->lastError];
+        }
 
-            $publicKey = openssl_pkey_get_public($publicKeyPem);
-            if ($publicKey === false) {
-                $this->lastError = "Could not load public key from {$pubKeyPath}";
-                return ['error' => $this->lastError];
-            }
+        $publicKeyPem = @file_get_contents($pubKeyPath);
+        if ($publicKeyPem === false) {
+            $this->lastError = "Could not read public key from {$pubKeyPath}";
+            return ['error' => $this->lastError];
+        }
 
-            $ok = openssl_verify($content, $signature, $publicKey, OPENSSL_ALGO_SHA256);
-            if ($ok !== 1) {
-                $this->lastError = "Index signature verification failed";
-                return ['error' => $this->lastError];
-            }
+        $publicKey = openssl_pkey_get_public($publicKeyPem);
+        if ($publicKey === false) {
+            $this->lastError = "Could not load public key from {$pubKeyPath}";
+            return ['error' => $this->lastError];
+        }
+
+        $ok = openssl_verify($content, $signature, $publicKey, OPENSSL_ALGO_SHA256);
+        if ($ok !== 1) {
+            $this->lastError = "Index signature verification failed";
+            return ['error' => $this->lastError];
         }
 
         // Cache the index

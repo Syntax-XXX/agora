@@ -260,7 +260,8 @@
     .install-container {
         max-width: 100%;
         padding: 0;
-        gap: 0;
+        gap: var(--space-4);
+        flex-direction: column;
     }
     .install-card {
         border-radius: 0;
@@ -287,6 +288,10 @@
     .copy-btn {
         width: 100%;
         justify-content: center;
+    }
+    .install-footer {
+        order: 999; /* Ensure footer is always last */
+        margin-top: var(--space-4);
     }
 }
 

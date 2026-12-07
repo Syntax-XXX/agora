@@ -39,6 +39,23 @@ $installedIds = array_column($extensions, 'id');
 $registryUrl = $registry ?? null;
 $registryError = $registryError ?? null;
 $available = $available ?? [];
+
+// Filter available extensions by stability
+$showPlaceholders = isset($_GET['show_placeholders']) && $_GET['show_placeholders'] === '1';
+if (!$showPlaceholders) {
+    $available = array_filter($available, function($pkg) {
+        return ($pkg['stability'] ?? 'placeholder') !== 'placeholder';
+    });
+}
+
+// Sort by stability: stable > beta > preview > placeholder
+$stabilityOrder = ['stable' => 0, 'beta' => 1, 'preview' => 2, 'placeholder' => 3];
+usort($available, function($a, $b) use ($stabilityOrder) {
+    $sa = $stabilityOrder[$a['stability'] ?? 'placeholder'] ?? 3;
+    $sb = $stabilityOrder[$b['stability'] ?? 'placeholder'] ?? 3;
+    if ($sa !== $sb) return $sa - $sb;
+    return strcmp($a['name'] ?? '', $b['name'] ?? '');
+});
 ?>
 <?php $pageTitle='Extensions'; $adminActive='extensions'; $adminSubtitle='Install, enable and update extensions.'; require __DIR__.'/_admin_top.php'; ?>
 
@@ -140,6 +157,11 @@ $available = $available ?? [];
     <p class="registry-notice-text">No extensions available in the registry right now.</p>
   </div>
   <?php else: ?>
+  <div class="admin-registry-toolbar">
+    <a href="<?= $showPlaceholders ? '?' : '?show_placeholders=1' ?>" class="btn btn-sm btn-outline">
+      <?= $showPlaceholders ? (e($lang['extensions_hide_placeholders'] ?? 'Hide placeholders')) : (e($lang['extensions_show_placeholders'] ?? 'Show placeholders')) ?>
+    </a>
+  </div>
   <div class="registry-grid">
     <?php foreach ($available as $pkg): ?>
     <div class="card admin-extension-card">
@@ -149,6 +171,11 @@ $available = $available ?? [];
         </span>
         <?php if (!empty($pkg['category'])): ?>
         <span class="badge badge-info"><?= e($pkg['category']) ?></span>
+        <?php endif; ?>
+        <?php if (!empty($pkg['stability']) && $pkg['stability'] !== 'stable'): ?>
+        <span class="badge badge-stability badge-stability-<?= e($pkg['stability']) ?>">
+          <?= e(ucfirst($pkg['stability'])) ?>
+        </span>
         <?php endif; ?>
       </div>
       <?php if (!empty($pkg['version'])): ?>
@@ -276,6 +303,47 @@ $available = $available ?? [];
   margin: 0;
   font-size: 0.85rem;
   color: var(--text-muted);
+}
+
+/* Registry toolbar */
+.admin-registry-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}
+
+/* Stability badges */
+.badge-stability {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full);
+}
+
+.badge-stability-stable {
+  background: var(--success);
+  color: white;
+}
+
+.badge-stability-beta {
+  background: var(--accent);
+  color: white;
+}
+
+.badge-stability-preview {
+  background: var(--warning);
+  color: var(--text-on-warning, #000);
+}
+
+.badge-stability-placeholder {
+  background: var(--text-muted);
+  color: var(--text-on-muted, #fff);
+}
+
+[dir="rtl"] .admin-card-header {
+  flex-direction: row-reverse;
 }
 
 /* Dark mode tweaks */

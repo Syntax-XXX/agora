@@ -360,7 +360,8 @@ textarea.form-control { min-height: 220px; resize: vertical; line-height: var(--
 .form-input-toggle.on .eye-open { display: none; }
 .form-input-toggle.on .eye-closed { display: block; }
 .auth-form .form-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; font-size: var(--text-sm); }
-.form-checkbox { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); cursor: pointer; }
+.form-checkbox { display: inline-flex; align-items: flex-start; gap: var(--space-2); color: var(--text-muted); cursor: pointer; flex-wrap: wrap; }
+.form-checkbox input[type="checkbox"] { flex-shrink: 0; margin-top: 2px; }
 .checkbox-custom { display: none; }
 .auth-divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4) 0; color: var(--text-faint); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .06em; }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; border-top: var(--border-width) solid var(--border); }

@@ -11,7 +11,14 @@
     return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
   }
 
-  var dark = pref === 'dark' || (pref === 'system' && getOSDark());
+  // Respect server-set theme if it's explicitly 'light' or 'dark' (not 'system')
+  var serverTheme = document.documentElement.getAttribute('data-theme');
+  var dark;
+  if (serverTheme === 'light' || serverTheme === 'dark') {
+    dark = serverTheme === 'dark';
+  } else {
+    dark = pref === 'dark' || (pref === 'system' && getOSDark());
+  }
   applyTheme(dark);
 
   // When pref is 'system' (or unknown/none), listen for OS color-scheme changes.

@@ -1314,7 +1314,7 @@ img { max-width: 100%; height: auto; display: block; }
 .stat-label, .form-hint { color: var(--text-muted); }
 @media (max-width: 720px) {
   .btn, .btn-sm, .forum-header .btn, .forum-footer a, .form-link { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
-  .forum-footer a { padding: 0 var(--space-2); }
+  .footer-links a { padding: 0 var(--space-2); }
 }
 .form-input-toggle { background: transparent; border: 0; color: var(--text-muted); font: inherit; cursor: pointer; min-width: 40px; min-height: 40px; }
 .stat-item .stat-label, .thread-stats .stat-label { color: var(--text-muted); }

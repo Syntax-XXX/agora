@@ -197,3 +197,10 @@ Open for Beta 1:
 - Priority-1 extensions auth-2fa, anti-spam, reactions: need core extension points first (pre-post veto event, login step hook, post footer slot, extension assets are never loaded - nothing calls Api::getAssets)
 - Hardening: docs/handbook pages for new admin pages, OWASP walk (authz sweep of every admin route, upload rate limits done), fresh-clone install walk-through
 Who did what: workers wrote first drafts of ~12 files; the lead rewrote the security-critical ones (BackupService, ImageUpload, upload/notification routes, Notifier, MarkdownRenderer fix) after the first drafts failed review.
+
+## Round (23:59, Sonnet 5.5 lead) - REVIEW 58 + priority-1 extensions
+- REVIEW 58 a-e done and tested on staging (grouped admin sidebar + mobile disclosure, nav editor, permissions defaults column, cron warning via CronStatus). Shots .devteam/shots/s58-*.
+- Extensions (../moothold-extensions): auth-2fa working (tests/test_ext_2fa.py), auth-oidc working against a mock IdP (tests/test_ext_oidc.py), reactions/anti-spam/mentions tests pass.
+- Handbook: admin.md and extensions.md updated.
+- Open: A8 one-click core update (needs signed release design), A3 suspend with duration + reason, fresh-clone install walk-through, publishing the registry (owner).
+- Who: workers wrote first drafts (nav view, permissions view, docs, migration); lead rewrote auth-2fa Extension.php, the OIDC mock IdP and the OIDC test after workers left parse errors / leaked "[N chars cut]" text.

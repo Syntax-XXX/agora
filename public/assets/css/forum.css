@@ -431,3 +431,14 @@ textarea.form-control { min-height: 220px; resize: vertical; line-height: var(--
 
 /* 54d: Latest list bottom padding */
 .forum-sidebar .sidebar-section ul{padding-bottom:var(--space-4)}
+
+/* Post report */
+.post-report summary {list-style:none; cursor:pointer}
+.post-report summary::-webkit-details-marker{display:none}
+.post-report-form {display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap}
+.post-report-form input {flex:1 1 12rem; min-width:0}
+.sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* flash banners on thread page */
+.alert-success { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.alert-error { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }

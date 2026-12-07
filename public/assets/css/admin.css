@@ -298,3 +298,21 @@
 @media (max-width: 640px) { .forum-username { display: none; } }
 .admin-table .btn-outline, .admin-table .btn-secondary { background: transparent; border: var(--border-width) solid var(--border-strong); color: var(--text); }
 .admin-table .btn-outline:hover, .admin-table .btn-secondary:hover { background: var(--surface-2); }
+
+/* ===== Moderation Reports ===== */
+.report-tabs { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
+a.report-tab { padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); color: var(--text-muted); border: 1px solid var(--border); background: transparent; font-size: var(--text-sm); text-decoration: none; cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast); }
+a.report-tab:hover { background: var(--surface-2); color: var(--text); }
+a.report-tab.is-active { background: var(--surface); color: var(--text); border-color: var(--border); border-bottom-color: var(--accent); border-bottom-width: 2px; }
+.report-excerpt { color: var(--text-muted); font-size: var(--text-xs); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.reports-table form { display: inline-flex; gap: .5rem; align-items: center; }
+@media (max-width: 767px) {
+  .reports-table thead { display: none; }
+  .reports-table,
+  .reports-table tbody,
+  .reports-table tr,
+  .reports-table td { display: block; width: 100%; }
+  .reports-table tr { border: 1px solid var(--border); border-radius: var(--radius-control); padding: var(--space-3); margin-bottom: var(--space-3); }
+  .reports-table td { padding: var(--space-1) 0; }
+  .reports-table td::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--text-muted); text-transform: uppercase; }
+}

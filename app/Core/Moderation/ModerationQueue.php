@@ -23,7 +23,7 @@ class ModerationQueue
         $db = Database::getInstance();
 
         // Ensure the moderation_reports table file exists
-        $dataDir = __DIR__ . '/../../storage/data/';
+        $dataDir = __DIR__ . '/../../../storage/data/';
         $path = $dataDir . 'moderation_reports.json';
         if (!file_exists($path)) {
             file_put_contents($path, json_encode([], JSON_PRETTY_PRINT));

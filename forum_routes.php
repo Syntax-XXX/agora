@@ -1540,6 +1540,7 @@ Router::get('/admin/users.csv', function () {
 });
 
 require_once __DIR__ . '/app/admin_reports_routes.php';
+require_once __DIR__ . '/app/post_report_routes.php';
 
 // GET /media/{file} - serve uploaded branding images (whitelisted names only)
 Router::get('/media/{file}', function ($params) {

@@ -23,7 +23,7 @@ class AuditLog {
         }
 
         $db = Database::getInstance();
-        $tablePath = __DIR__ . '/../../storage/data/audit_log.json';
+        $tablePath = __DIR__ . '/../../../storage/data/audit_log.json';
 
         if (!file_exists($tablePath)) {
             file_put_contents($tablePath, json_encode([], JSON_PRETTY_PRINT));

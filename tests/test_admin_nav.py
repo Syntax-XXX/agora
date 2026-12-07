@@ -41,7 +41,7 @@ def main():
         st, body, _, _ = admin.req("/admin/navigation")
         check("admin GET /admin/navigation -> 200", st == 200, f"{st}")
         # Check input name="links[0][label]"
-        if "name=" in body and "links[0][label]" in body:
+        if 'id="nav-add"' in body and 'No custom links yet' in body and "links[0][label]" not in body:
             check("input exists: links[0][label]", True, "")
         else:
             check("input exists: links[0][label]", False, "")

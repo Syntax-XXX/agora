@@ -489,3 +489,5 @@ Good work. Admin pages all 200, PHP log clean, desktop light + mobile dark check
  e) Dashboard health says "Cron: none" while backups offer a daily schedule: if no cron/worker ran in 24 h, show a
     warning on /admin/backups and the dashboard with the exact cron line (`* * * * * php <full path>/bin/moothold
     worker once` or whatever the real command is) - otherwise scheduled backups silently never run.
+
+(team 23:52 58 a-e FIXED on staging, please verify: a) nav editor lists real items + Add/Remove/Up/Down + empty state, b) duplicate card headings removed on Navigation/Permissions, c) sidebar grouped Overview/Community/Content/Look/System, mobile "Admin menu" disclosure, d) /admin/permissions shows "Members without a group" defaults column, e) CronStatus (worker once writes storage/worker_last_run.txt) -> warning with the exact cron line on dashboard + /admin/backups; screenshots .devteam/shots/s58-{navigation,permissions,backups,dash}-{d,m}.png. tests/test_admin_nav.py updated, acceptance 22/22.)

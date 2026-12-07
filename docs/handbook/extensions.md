@@ -65,3 +65,11 @@ permissions.
 
 A flavor is chosen during installation (`--flavor`, see [Install](install.md)). It installs its extensions and
 enables them; after that they are ordinary extensions that you can disable or remove.
+
+## Beta extensions
+
+- **moothold/mentions**: Type @username in a post; the member gets a notification. Muted threads are skipped.
+- **moothold/anti-spam**: Runs on the post.validate event: flood control per member, duplicate posts, link limits for new members, blocked domains. Admins are exempt. A refused post shows the reason.
+- **moothold/reactions**: Reaction buttons under every post, one per type per member. Count API `/reactions/count/{post_id}`.
+- **moothold/auth-2fa**: Members turn it on at `/settings/2fa`: scan or type the secret into an authenticator app, confirm with a code, get 8 backup codes shown once. At login a second step `/2fa/verify` asks for a code or a backup code. Every code works once. 5 wrong tries end the login. Turning it off needs the password and a code.
+- **moothold/auth-oidc**: Sign in with an OpenID Connect provider using PKCE. Providers are defined in `storage/config/oidc_providers.json` as `{"slug": {"issuer": "https://idp.example", "client_id": "..", "client_secret": "..", "name": "Label"}}`. The callback URL to register at the provider is `https://YOUR-FORUM/auth/oidc/SLUG/callback`. Accounts are never merged by email. The ID token signature, nonce, audience and expiry are checked.

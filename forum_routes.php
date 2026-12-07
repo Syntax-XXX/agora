@@ -758,6 +758,7 @@ Router::get('/verify/{token}', function ($params) {
     exit;
 });
 
+
 // GET /new - New thread form (requires login); guests get redirect
 Router::any('/new', function () {
     if (!\Moothold\Core\Auth\AuthManager::is_authenticated()) {
@@ -773,6 +774,14 @@ Router::any('/new', function () {
     $db = \Moothold\Core\Database::getInstance();
     $routeHandledPost = true; // the view must not process the POST a second time
 
+    // Load categories BEFORE the POST block so we can validate $categoryId
+    $categories = [];
+    try {
+        $categories = $db->select('categories');
+    } catch (\Exception $e) {
+        $categories = [];
+    }
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
             $error = 'Invalid CSRF token.';
@@ -785,14 +794,23 @@ Router::any('/new', function () {
                 $error = 'Title and content are required.';
             } elseif (($safety = moothold_post_safety_error($title . "\n" . $content, \Moothold\Core\Auth\AuthManager::get_current_user())) !== '') {
                 $error = $safety;
+            } elseif (empty($categories)) {
+                $error = 'No category exists yet - ask an admin to create one.';
             } else {
+                // Validate $categoryId against DB categories (compare as strings)
+                $validIds = array_map(function ($row) { return (string)($row['id'] ?? ''); }, $categories);
+                if (!in_array((string)$categoryId, $validIds, true)) {
+                    // Empty or invalid – fall back to first category's id
+                    $categoryId = (string)$categories[0]['id'];
+                }
+
                 $currentUserId = \Moothold\Core\Auth\AuthManager::get_current_user_id();
 
                 $thread = $db->insert('threads', [
                     'user_id' => $currentUserId,
                     'title' => $title,
                     'content' => $content,
-                    'category_id' => $categoryId ?: null,
+                    'category_id' => $categoryId,
                     'is_sticky' => false,
                     'is_locked' => false,
                     'views' => 0,
@@ -827,17 +845,8 @@ Router::any('/new', function () {
         }
     }
 
-    // Load categories for the dropdown
-    $categories = [];
-    try {
-        $categories = $db->select('categories');
-    } catch (\Exception $e) {
-        $categories = [];
-    }
-
     include __DIR__ . '/app/Views/forum_post.page.php';
 });
-
 // GET /latest - Latest threads
 Router::get('/latest', function () {
     $lang = moothold_lang();

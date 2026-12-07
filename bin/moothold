@@ -299,7 +299,8 @@ switch ($command) {
         $name = 'Moothold Forum';
         $adminUser = 'admin';
         $adminEmail = 'admin@localhost';
-        $adminPassword = 'password123';
+        $adminPassword = '';
+        $generatedPw = false;
         $flavor = 'bare';
         $registryUrl = '';
         $registryKey = '';
@@ -318,7 +319,7 @@ switch ($command) {
                 $i += 2;
             } elseif ($arg === '--admin-password-stdin') {
                 $line = fgets(STDIN);
-                $adminPassword = trim($line) ?: 'password123';
+                $adminPassword = trim((string)$line);
                 $i++;
             } elseif ($arg === '--flavor' && isset($argv[$i + 1])) {
                 $flavor = $argv[$i + 1];
@@ -348,6 +349,7 @@ switch ($command) {
         // Create default admin user
         $dataDir = $projectRoot . '/storage/data';
         $usersFile = $dataDir . '/users.json';
+        if ($adminPassword === '') { $adminPassword = bin2hex(random_bytes(10)); $generatedPw = true; }
         $adminPasswordHash = password_hash($adminPassword, PASSWORD_BCRYPT, ['cost' => 12]);
         $users = [
             [
@@ -375,6 +377,9 @@ switch ($command) {
             'registry_url' => $registryUrl,
             'registry_key' => $registryKey,
         ]);
+
+        require_once $projectRoot . '/app/Install/Seed.php';
+        \Moothold\Install\Seed::defaults($projectRoot);
 
         // Install flavor if not bare and registry provided
         if ($flavor !== 'bare' && $registryUrl !== '') {
@@ -492,7 +497,13 @@ switch ($command) {
         file_put_contents($lockFile, date('c'));
 
         e("✓ Moothold installed successfully.");
-        e("  Admin user: $adminUser / $adminPassword");
+        e("  Admin user: $adminUser");
+        if ($generatedPw) {
+            $pwFile = $projectRoot . '/storage/admin-initial-password.txt';
+            file_put_contents($pwFile, $adminPassword . "\n");
+            @chmod($pwFile, 0600);
+            e("  Initial admin password written to storage/admin-initial-password.txt (mode 0600) - read it once, then delete the file.");
+        }
         e("  Visit http://localhost:8088 to access the forum.");
         break;
 

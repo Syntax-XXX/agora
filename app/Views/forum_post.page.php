@@ -145,14 +145,27 @@ if ($threadId) {
 }
 
 // Get categories
-$categoriesFile = __DIR__ . '/../../storage/data/categories.json';
-if (file_exists($categoriesFile)) {
-    $categories = json_decode(file_get_contents($categoriesFile), true) ?? [];
-    foreach ($categories as $cat) {
-        $categoryOptions[] = [
-            'id'   => $cat['id'] ?? '',
-            'name' => $cat['name'] ?? '',
-        ];
+// If $categories is already set by the route (array of rows with 'id' and 'name'),
+// build $categoryOptions from it; otherwise fall back to the JSON file.
+if (empty($categoryOptions)) {
+    if (isset($categories) && is_array($categories)) {
+        foreach ($categories as $cat) {
+            $categoryOptions[] = [
+                'id'   => $cat['id'] ?? '',
+                'name' => $cat['name'] ?? '',
+            ];
+        }
+    } else {
+        $categoriesFile = __DIR__ . '/../../storage/data/categories.json';
+        if (file_exists($categoriesFile)) {
+            $categories = json_decode(file_get_contents($categoriesFile), true) ?? [];
+            foreach ($categories as $cat) {
+                $categoryOptions[] = [
+                    'id'   => $cat['id'] ?? '',
+                    'name' => $cat['name'] ?? '',
+                ];
+            }
+        }
     }
 }
 
@@ -163,20 +176,23 @@ if (file_exists($categoriesFile)) {
     <div class="forum-container">
         <div class="thread-container" data-thread-id="<?= $threadId ?>">
             <div class="thread-header">
-                <div class="breadcrumb">
-                    <a href="/"><?= e($lang['nav_home'] ?? 'Home') ?></a>
-                    <?php if ($thread): ?>
-                        <a href="/thread/<?= $threadId ?>"><?= e($lang['nav_threads'] ?? 'Threads') ?></a>
+                <nav class="forum-breadcrumb" aria-label="Breadcrumb">
+                    <a href="/"><?= e($lang['breadcrumb_home'] ?? 'Home') ?></a>
+                    <span class="forum-breadcrumb-separator">/</span>
+                    <?php if ($isReply): ?>
+                        <a href="/thread/<?= $threadId ?>"><?= e($lang['breadcrumb_threads'] ?? 'Threads') ?></a>
+                        <span class="forum-breadcrumb-separator">/</span>
+                    <?php else: ?>
+                        <a href="/"><?= e($lang['breadcrumb_threads'] ?? 'Threads') ?></a>
+                        <span class="forum-breadcrumb-separator">/</span>
                     <?php endif; ?>
-                    <span class="breadcrumb-current">
-                        <?= $isReply ? e($lang['thread_reply_to'] ?? 'Reply') : e($lang['post_new'] ?? 'New Post') ?>
-                    </span>
-                </div>
+                    <a class="forum-breadcrumb-current" href="#"><?= e($lang['breadcrumb_new_thread'] ?? 'New thread') ?></a>
+                </nav>
 
                 <?php if (!$isReply): ?>
-                    <h1><?= e($lang['post_new'] ?? 'Create a New Thread') ?></h1>
+                    <h1 class="thread-title"><?= e($lang['breadcrumb_new_thread'] ?? 'New thread') ?></h1>
                 <?php else: ?>
-                    <h1>
+                    <h1 class="thread-title">
                         <?= e($lang['thread_reply_to'] ?? 'Reply to') ?>:
                         <span class="thread-title-text"><?= $thread ? e($thread['title'] ?? '') : '' ?></span>
                     </h1>
@@ -202,20 +218,24 @@ if (file_exists($categoriesFile)) {
 
                     <?php if (!$isReply): ?>
                         <div class="form-group">
-                            <label for="title"><?= e($lang['thread_title'] ?? 'Thread Title') ?></label>
+                            <label for="title"><?= e($lang['post_new_thread_title_label'] ?? 'Title') ?></label>
                             <input type="text" id="title" name="title" 
                                    class="form-control" required
-                                   placeholder="<?= e($lang['post_new'] ?? 'Thread title...') ?>">
+                                   placeholder="<?= e('Thread title') ?>">
                         </div>
 
                         <div class="form-group">
-                            <label for="category_id"><?= e($lang['nav_categories'] ?? 'Category') ?></label>
-                            <select id="category_id" name="category_id" class="form-control">
-                                <option value="">— Select a category —</option>
-                                <?php foreach ($categoryOptions as $cat): ?>
-                                    <option value="<?= e($cat['id']) ?>"><?= e($cat['name']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
+                            <label for="category_id"><?= e($lang['post_category_label'] ?? 'Category') ?></label>
+                            <?php if (empty($categoryOptions)): ?>
+                                <p class="form-text text-muted">No category exists yet. An admin must create one first.</p>
+                            <?php else: ?>
+                                <select id="category_id" name="category_id" class="form-control" required>
+                                    <?php $first = true; foreach ($categoryOptions as $cat): ?>
+                                        <?php $sel = $first ? ' selected' : ''; $first = false; ?>
+                                        <option value="<?= e($cat['id']) ?>"><?= e($cat['name']) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            <?php endif; ?>
                         </div>
                     <?php endif; ?>
 
@@ -232,7 +252,7 @@ if (file_exists($categoriesFile)) {
                             <button type="button" class="md-preview-btn">👁 Preview</button>
                         </div>
                         <textarea id="replyContent" name="content" class="form-control" rows="12"
-                                  placeholder="<?= e($lang['thread_reply_placeholder'] ?? 'Write your reply here... (supports Markdown)') ?>"
+                                  placeholder="<?= e($isReply ? $lang['thread_reply_placeholder'] ?? 'Write your reply here... (supports Markdown)' : $lang['post_content_placeholder'] ?? 'Write your post... (supports Markdown)') ?>"
                                   required><?= e($_POST['content'] ?? '') ?></textarea>
                         <div class="form-text">
                             Supports Markdown. Use **bold**, *italic*, `code`, # headings, - lists.
@@ -243,7 +263,7 @@ if (file_exists($categoriesFile)) {
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary btn-lg">
+                        <button type="submit" class="btn btn-primary btn-lg" <?= empty($categoryOptions) && !$isReply ? 'disabled' : '' ?>>
                             <?= $isReply ? e($lang['thread_reply'] ?? 'Post Reply') : e($lang['post_submit'] ?? 'Submit Thread') ?>
                         </button>
                         <a href="<?= $isReply ? '/thread/' . $threadId : '/' ?>" class="btn btn-secondary">

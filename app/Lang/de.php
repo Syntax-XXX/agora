@@ -266,6 +266,7 @@ return [
     'register_login' => 'Anmelden',
     'breadcrumb_home' => 'Start',
     'breadcrumb_threads' => 'Threads',
+    'breadcrumb_new_thread' => 'Neuer Thread',
     'thread_solved' => 'Gelöst',
     'thread_edited' => 'Bearbeitet',
     'thread_report' => 'Melden',
@@ -279,4 +280,8 @@ return [
     'md_image' => 'Bild',
     'thread_login_reply' => 'Zum Antworten anmelden',
     'auth_or' => 'oder',
+    // Post form
+    'post_new_thread_title_label' => 'Titel',
+    'post_category_label' => 'Kategorie',
+    'post_content_placeholder' => 'Schreibe deinen Beitrag... (Markdown unterstützt)',
 ];

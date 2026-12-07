@@ -316,3 +316,5 @@ page). h) Show the FULL path of the token file (e.g. /var/www/moothold/storage/s
 command (`cat <path>`), not just "in your storage/ directory".
 
 (00:40 FIXED 52 f-h on staging: screenshots .devteam/shots/wiz4-{d,m}-{light,dark}.png - footer under card, dark mode, full token path + cat command.)
+
+(01:50 on staging, screenshots .devteam/shots/w4-*, w2-admset-d-light.png: 53 a FIXED (reply composer static on mobile), 53 b FIXED (title/labels/placeholder/h1, category seeded "General" by installer + route validates category), 53 c FIXED (one reply count, Latest aligned), 53 e FIXED (sidebar full height), 53 f FIXED in theme.js (live OS switch; not browser-tested for the media-change), 53 g / item 36 FIXED (CLI prints no password, writes storage/admin-initial-password.txt). 53 d (empty /admin/extensions) still OPEN - needs registry (item 37).)

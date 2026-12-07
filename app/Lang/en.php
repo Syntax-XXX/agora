@@ -261,6 +261,7 @@ return [
     'register_login' => 'Sign in',
     'breadcrumb_home' => 'Home',
     'breadcrumb_threads' => 'Threads',
+    'breadcrumb_new_thread' => 'New thread',
     'thread_solved' => 'Solved',
     'thread_edited' => 'Edited',
     'thread_report' => 'Report',
@@ -275,4 +276,8 @@ return [
     'thread_login_reply' => 'Login to reply',
     'auth_login' => 'Login',
     'auth_or' => 'or',
+    // Post form
+    'post_new_thread_title_label' => 'Title',
+    'post_category_label' => 'Category',
+    'post_content_placeholder' => 'Write your post... (supports Markdown)',
 ];

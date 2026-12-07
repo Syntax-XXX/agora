@@ -186,10 +186,6 @@ $config['stats_users'] = $statsUsers;
                   </div>
                 </div>
 
-                <div class="thread-stats">
-                  <span class="stat-value"><?= e($thread['reply_count'] ?? '0') ?></span>
-                  <span class="stat-label"><?= e($lang['forum_replies'] ?? 'Replies') ?></span>
-                </div>
               </article>
             <?php endforeach; ?>
           <?php endif; ?>
@@ -257,13 +253,15 @@ $config['stats_users'] = $statsUsers;
       <!-- Latest threads -->
       <section class="sidebar-section" aria-labelledby="latest-heading">
         <h3 id="latest-heading"><?= e($lang['nav_latest'] ?? 'Latest') ?></h3>
-        <ul style="list-style:none;">
+        <ul style="list-style:none; padding: 0 var(--space-4); margin: 0;">
           <?php if (!empty($threads)): ?>
             <?php $latestThreads = array_slice($threads, 0, 5); ?>
             <?php foreach ($latestThreads as $index => $thread): ?>
-              <li style="border-top:<?= $index === 0 ? 'none' : 'var(--border-width) solid var(--border)' ?>;padding:<?= $index === 0 ? '0' : 'var(--space-2)' ?> 0;">
-                <a href="/t/<?= e($thread['id'] ?? '') ?>" style="font-size:var(--text-sm);color:var(--text);display:block;margin-bottom:2px;"><?= e($thread['title'] ?? '') ?></a>
-                <span style="font-size:var(--text-xs);color:var(--text-muted);"><?= e($thread['relative_time'] ?? '') ?></span>
+              <li style="border-top:<?= $index === 0 ? 'none' : 'var(--border-width) solid var(--border)' ?>; padding:<?= $index === 0 ? '0' : 'var(--space-2)' ?> 0;">
+                <div class="latest-item">
+                  <a href="/t/<?= e($thread['id'] ?? '') ?>"><?= e($thread['title'] ?? '') ?></a>
+                  <span style="font-size:var(--text-xs);color:var(--text-muted);"><?= e($thread['relative_time'] ?? '') ?></span>
+                </div>
               </li>
             <?php endforeach; ?>
           <?php else: ?>

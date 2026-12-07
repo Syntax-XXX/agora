@@ -297,6 +297,9 @@ class Wizard {
         file_put_contents($configDir . '/forum_config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
         file_put_contents($this->basePath . '/storage/app.config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 
+        require_once __DIR__ . '/Seed.php';
+        \Moothold\Install\Seed::defaults($this->basePath);
+
         // Create installed lock
         file_put_contents($this->lockFile, date('c'));
 

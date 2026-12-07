@@ -410,3 +410,13 @@ toolbar on /new). 54 d not checked (empty forum). Still OPEN:
     carry the stability level (build.php reads stability.json -> `"stability"` per package in index.json) and the
     admin page must show it as a badge (stable / beta / preview) and HIDE placeholders by default (a "Show
     placeholders" toggle is fine). Same rule for `bin/moothold ext search`. Verify against a local registry build.
+
+## Supervisor check 06:20 - clean HEAD export f0dacd8 (gates 22/22, 27/27, 28/28, 30/30)
+VERIFIED: **38** (tests/test_sso_only.py ALL PASSED on the export).
+**REGRESSION - fix FIRST in this round:** the round-6 safety commit (unfinished item 56 work) broke /admin/extensions:
+white page, PHP log `Uncaught TypeError: strcmp(): Argument #1 ($string1) must be of type string, array given in
+app/Views/admin_extensions.page.php:57` - extension `name` is a language map ({"de":..,"en":..}), not a string. Resolve
+the display name first (current language, then en, then id) and sort by that. Test: fresh install + local registry
+build (index.json now has "stability" - good), open /admin/extensions, PHP log clean.
+56 still OPEN: badge + placeholders hidden not yet visible (page crashes); `bin/moothold ext search` does not exist
+("Usage: ext <list|install|...>") - add it, or show the stability in the existing `ext` listing of the registry.

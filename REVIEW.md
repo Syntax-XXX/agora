@@ -420,3 +420,12 @@ the display name first (current language, then en, then id) and sort by that. Te
 build (index.json now has "stability" - good), open /admin/extensions, PHP log clean.
 56 still OPEN: badge + placeholders hidden not yet visible (page crashes); `bin/moothold ext search` does not exist
 ("Usage: ext <list|install|...>") - add it, or show the stability in the existing `ext` listing of the registry.
+
+## Supervisor check 18:30 (after the PC was off 06:30-18:05) - HEAD 62bdb48 is BROKEN, fix FIRST
+The safety commit before suspend captured the unfinished round-8 work on item 56. `php -l bin/moothold`:
+`PHP Parse error: syntax error, unexpected identifier "e" in bin/moothold on line 1159` - line 1158
+`e('  ext search [QUERY] ...')` has no `;`. Also the help text now lists `ext search` TWICE (lines 1150 and 1158):
+keep one. Because the CLI does not parse, headless install fails -> gates 7/16, forum gate empty, platform 6/28.
+Then review the rest of the 198 uncommitted-then-committed lines in bin/moothold (`git show 62bdb48 -- bin/moothold`)
+and the forum_register / moothold_design.css changes: they were never tested. Run `php -l` on every PHP file you
+touch before ending a round. Afterwards: 56 (still OPEN, see the 06:20 check), /admin/extensions regression.

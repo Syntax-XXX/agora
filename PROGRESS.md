@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: M14 open parts (A1 nav-menu editor + theme import/export, A3 groups + permission matrix + profile edit, A4 approval queue, A6 moderation, A7-A9, A11), then M15-M18. REVIEW 35-39, 46, 52, 53 done (see REVIEW.md)
+STATUS: IN PROGRESS - next: M14 open parts (A1 nav-menu editor + theme import/export, A3 groups + permission matrix + profile edit, A4 approval queue, A6 moderation, A7-A9, A11), then M15-M18. All REVIEW items 35-39/46, 52 f-h, 53 a-g verified FIXED on staging (screenshots taken).
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

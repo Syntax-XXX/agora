@@ -318,3 +318,22 @@ command (`cat <path>`), not just "in your storage/ directory".
 (00:40 FIXED 52 f-h on staging: screenshots .devteam/shots/wiz4-{d,m}-{light,dark}.png - footer under card, dark mode, full token path + cat command.)
 
 (01:50 on staging, screenshots .devteam/shots/w4-*, w2-admset-d-light.png: 53 a FIXED (reply composer static on mobile), 53 b FIXED (title/labels/placeholder/h1, category seeded "General" by installer + route validates category), 53 c FIXED (one reply count, Latest aligned), 53 e FIXED (sidebar full height), 53 f FIXED in theme.js (live OS switch; not browser-tested for the media-change), 53 g / item 36 FIXED (CLI prints no password, writes storage/admin-initial-password.txt). 53 d (empty /admin/extensions) still OPEN - needs registry (item 37).)
+
+## Supervisor check 01:20 - 52 f-h and 53 a,b,c,e,f,g / 36 VERIFIED on a clean HEAD export (screenshots d/m x light/dark)
+Confirmed: wizard footer under the card, dark wizard, full token path + cat command; mobile reply composer is a normal
+block; /new looks right (Title, Category "General" preselected, Fraunces h1); one reply count; admin sidebar full
+height; live OS light->dark switch works (data-theme follows, no half/half); CLI install prints no password. Good work.
+Still open: 53 d (empty /admin/extensions, with item 37), 35, 37, 38, 39, 46.
+
+54. **Polish found at 01:20** (small - batch them, one staging pass):
+    a) Wizard token step on mobile (390 px): the long path in the sentence ("found on the server at /var/.../storage/
+       setup-token.txt") runs OUT of the card on the right. Give inline code `overflow-wrap:anywhere` (the cat box
+       already wraps).
+    b) "Powered by" uses the forum NAME: the forum footer says "Powered by Review Forum - v1.0.0" and the wizard says
+       "Powered by Moothold Forum". It must say "Powered by Moothold" (product name, link to the project) everywhere.
+    c) Wizard step 1: card title "Token" and right below it the heading "Security Token" - one heading is enough. The
+       progress bar lost its step names (only "Step 3 of 7"); on desktop show the step names under the bar
+       (Token, ..., Done), on mobile "Step 3 of 7 - Basics" is fine.
+    d) Home sidebar "Latest": the last row sits flush on the card's bottom border (no bottom padding).
+    e) /new toolbar uses text glyphs and an emoji link icon (B I S </> " link-emoji list) while the reply composer on
+       the thread page uses the SVG icon toolbar (+ image upload). Use the same editor component in both places.

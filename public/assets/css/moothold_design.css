@@ -1313,7 +1313,7 @@ img { max-width: 100%; height: auto; display: block; }
 /* a11y: contrast + tap targets */
 .stat-label, .form-hint { color: var(--text-muted); }
 @media (max-width: 720px) {
-  .btn, .btn-sm, .forum-header .btn, .forum-footer a, .form-link { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  .btn, .btn-sm, .forum-header .btn, .footer-links a, .form-link { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
   .footer-links a { padding: 0 var(--space-2); }
 }
 .form-input-toggle { background: transparent; border: 0; color: var(--text-muted); font: inherit; cursor: pointer; min-width: 40px; min-height: 40px; }
@@ -1321,3 +1321,8 @@ img { max-width: 100%; height: auto; display: block; }
 @media (max-width: 720px) { .form-link, .auth-footer a, .form-card a { display: inline-block; padding: var(--space-2) 0; min-height: 32px; } }
 .forum-logo-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
 @media (max-width: 1024px) { .forum-layout { padding-left: var(--space-4); padding-right: var(--space-4); } }
+
+.footer-copy a { display: inline; min-height: 0; padding: 0; }
+.form-checkbox { display: flex; flex-wrap: nowrap; }
+.form-checkbox .checkbox-text { flex: 1; min-width: 0; display: block; }
+.form-checkbox .checkbox-text a { display: inline; min-height: 0; padding: 0; }

@@ -11,6 +11,7 @@
  *   php bin/moothold db check
  *   php bin/moothold install --name "My Forum" --admin-user admin --admin-email admin@example.org --admin-password-stdin --flavor bare|community|support|intranet [--registry URL --registry-key FILE]
  *   php bin/moothold ext list
+ *   php bin/moothold ext search [QUERY] [--all] [--registry URL --registry-key FILE]
  *   php bin/moothold ext install <id> [--registry URL --registry-key FILE]
  *   php bin/moothold ext enable <id>
  *   php bin/moothold ext disable <id>
@@ -589,6 +590,201 @@ switch ($command) {
                 }
                 break;
 
+            case 'search':
+                // Parse arguments
+                $allFlag = false;
+                $query = '';
+                $registryUrl = '';
+                $registryKey = '';
+
+                $i = 4;
+                while ($i < count($argv)) {
+                    $arg = $argv[$i];
+                    if ($arg === '--all') {
+                        $allFlag = true;
+                        $i++;
+                    } elseif ($arg === '--registry' && isset($argv[$i + 1])) {
+                        $registryUrl = $argv[$i + 1];
+                        $i += 2;
+                    } elseif ($arg === '--registry-key' && isset($argv[$i + 1])) {
+                        $registryKey = $argv[$i + 1];
+                        $i += 2;
+                    } else {
+                        $query = $arg;
+                        $i++;
+                    }
+                }
+
+                // Resolve registry URL and key (same as install case)
+                if ($registryUrl === '') {
+                    $envUrl = getenv('MOOTHOLD_REGISTRY_URL');
+                    if ($envUrl !== false && $envUrl !== '') {
+                        $registryUrl = $envUrl;
+                    } else {
+                        $cfg = loadConfig();
+                        if (!empty($cfg['registry_url'])) {
+                            $registryUrl = $cfg['registry_url'];
+                        } else {
+                            $registryUrl = 'https://syntax-xxx.github.io/moothold-extensions/';
+                        }
+                    }
+                }
+                if ($registryKey === '') {
+                    $envKey = getenv('MOOTHOLD_REGISTRY_KEY');
+                    if ($envKey !== false && $envKey !== '') {
+                        $registryKey = $envKey;
+                    } else {
+                        $registryKey = $projectRoot . '/config/registry.pub';
+                    }
+                }
+
+                $index = fetchRegistryIndex($registryUrl, $registryKey);
+                if ($index === null) {
+                    warn("Failed to fetch or verify registry index");
+                    exit(1);
+                }
+
+                $stabilityOrder = ['stable' => 0, 'beta' => 1, 'preview' => 2, 'placeholder' => 3];
+                $hiddenCount = 0;
+                $results = [];
+
+                foreach (($index['packages'] ?? []) as $pkg) {
+                    $pkgStability = $pkg['stability'] ?? 'placeholder';
+
+                    // Skip placeholder unless --all is given
+                    if ($pkgStability === 'placeholder' && !$allFlag) {
+                        $hiddenCount++;
+                        continue;
+                    }
+
+                    // Skip if query given and not matching
+                    if ($query !== '') {
+                        $needle = strtolower($query);
+                        $haystacks = [
+                            $pkg['id'] ?? '',
+                            $pkg['name'] ?? '',
+                            $pkg['description'] ?? '',
+                        ];
+                        $match = false;
+                        foreach ($haystacks as $haystack) {
+                            if (stripos($haystack, $needle) !== false) {
+                                $match = true;
+                                break;
+                            }
+                        }
+                        if (!$match) {
+                            continue;
+                        }
+                    }
+
+                    $results[] = $pkg;
+                }
+
+                // Sort by stability order
+                usort($results, function ($a, $b) use ($stabilityOrder) {
+                    $sa = $stabilityOrder[($a['stability'] ?? 'placeholder')] ?? 3;
+                    $sb = $stabilityOrder[($b['stability'] ?? 'placeholder')] ?? 3;
+                    return $sa - $sb;
+                });
+
+                foreach ($results as $pkg) {
+                    $id = $pkg['id'] ?? '';
+                    $version = $pkg['version'] ?? '';
+                    $stability = $pkg['stability'] ?? 'placeholder';
+                    $name = $pkg['name'] ?? '';
+                    e("  $id v$version [$stability]  $name");
+                }
+
+                e('');
+                e(count($results) . ' result(s)');
+                if ($hiddenCount > 0) {
+                    e("($hiddenCount placeholder extension(s) hidden, use --all)");
+                }
+                break;
+
+            case 'search':
+                $query = $argv[3] ?? '';
+                $showAll = false;
+                $registryUrl = '';
+                $registryKey = '';
+
+                $j = 4;
+                while ($j < count($argv)) {
+                    $arg = $argv[$j];
+                    if ($arg === '--all') {
+                        $showAll = true;
+                        $j += 1;
+                    } elseif ($arg === '--registry' && isset($argv[$j + 1])) {
+                        $registryUrl = $argv[$j + 1];
+                        $j += 2;
+                    } elseif ($arg === '--registry-key' && isset($argv[$j + 1])) {
+                        $registryKey = $argv[$j + 1];
+                        $j += 2;
+                    } else {
+                        $j++;
+                    }
+                }
+
+                // Default registry URL and key (when not explicitly provided)
+                if ($registryUrl === '') {
+                    $envUrl = getenv('MOOTHOLD_REGISTRY_URL');
+                    if ($envUrl !== false && $envUrl !== '') {
+                        $registryUrl = $envUrl;
+                    } else {
+                        // Fall back to config
+                        $cfg = loadConfig();
+                        if (!empty($cfg['registry_url'])) {
+                            $registryUrl = $cfg['registry_url'];
+                        } else {
+                            $registryUrl = 'https://syntax-xxx.github.io/moothold-extensions/';
+                        }
+                    }
+                }
+                if ($registryKey === '') {
+                    $envKey = getenv('MOOTHOLD_REGISTRY_KEY');
+                    if ($envKey !== false && $envKey !== '') {
+                        $registryKey = $envKey;
+                    } else {
+                        $registryKey = $projectRoot . '/config/registry.pub';
+                    }
+                }
+
+                $index = fetchRegistryIndex($registryUrl, $registryKey);
+                if ($index === null) {
+                    warn("Failed to fetch or verify registry index");
+                    exit(1);
+                }
+
+                $stableOrder = ['stable' => 0, 'beta' => 1, 'preview' => 2, 'placeholder' => 3];
+                $filtered = [];
+                $hiddenPlaceholderCount = 0;
+                foreach ($index['packages'] ?? [] as $pkg) {
+                    $stability = $pkg['stability'] ?? 'placeholder';
+                    if ($stability === 'placeholder' && !$showAll) {
+                        $hiddenPlaceholderCount++;
+                        continue;
+                    }
+                    $haystack = ($pkg['id'] ?? '') . ' ' . ($pkg['name'] ?? '') . ' ' . ($pkg['description'] ?? '');
+                    $haystack = mb_strtolower($haystack);
+                    if ($query !== '' && false === stripos($haystack, $query)) {
+                        continue;
+                    }
+                    $filtered[] = $pkg;
+                }
+                usort($filtered, function ($a, $b) use ($stableOrder) {
+                    $sa = $stableOrder[$a['stability'] ?? 'placeholder'] ?? 3;
+                    $sb = $stableOrder[$b['stability'] ?? 'placeholder'] ?? 3;
+                    return $sa - $sb;
+                });
+                foreach ($filtered as $pkg) {
+                    $stability = $pkg['stability'] ?? 'placeholder';
+                    $id = $pkg['id'] ?? '';
+                    $version = $pkg['version'] ?? '';
+                    $name = $pkg['name'] ?? '';
+                    e("  {$id} v{$version} [{$stability}]  {$name}");
+                }
+                e(count($filtered) . " package(s) found" . ($hiddenPlaceholderCount > 0 ? " ({$hiddenPlaceholderCount} placeholder extensions hidden, use --all)" : "") . ".");
+                break;
             case 'install':
                 $zipPath = $argv[3] ?? '';
                 $registryUrl = '';
@@ -951,6 +1147,7 @@ switch ($command) {
         e('');
         e('Extension commands:');
         e('  ext list                    List installed extensions');
+        e('  ext search [QUERY]          Search registry extensions [--all]');
         e('  ext install <path|id>       Install from zip, directory, or registry ID');
         e('  ext enable <id>             Enable an extension');
         e('  ext disable <id>            Disable an extension');
@@ -958,6 +1155,7 @@ switch ($command) {
         e('  ext uninstall <id>          Uninstall an extension');
         e('  ext safe-mode <on|off|>     Manage safe mode');
         e('  ext info <id>               Show extension details');
+        e('  ext search [QUERY]          Search registry for extensions')
         e('');
         e('OIDC commands:');
         e('  oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]');

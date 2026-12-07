@@ -1695,16 +1695,7 @@ Router::get('/admin/logs', function () {
     include __DIR__ . '/app/Views/admin_logs.page.php';
 });
 
-// GET /admin/backups - Admin backups page
-Router::get('/admin/backups', function () {
-    \Moothold\Core\Auth\AuthManager::require_admin();
-
-    $lang = moothold_lang();
-    $viewSlots = [];
-
-    require_once __DIR__ . '/app/Services/BackupService.php';
-    include __DIR__ . '/app/Views/admin_backups.page.php';
-});
+require_once __DIR__ . '/app/admin_backups_routes.php';
 
 // GET /c/{id} - Category threads
 Router::get('/c/{id}', function ($params) {

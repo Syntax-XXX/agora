@@ -81,6 +81,8 @@ def main():
         cara.req("/settings/notifications", data={"csrf_token": csrf_of(cara, "/settings/notifications"), "email[reply]": "1"})
         A.submit(bob, turl, r"body|content|message|text", [(r"body|content|message|text", "Bob fourth")])
         check("web pref off -> cara still 2", count(cara) == 2, str(count(cara)))
+        jobs = subprocess.run("grep -rl 'cara@example.org' storage --include=*.json", shell=True, cwd=app, capture_output=True, text=True).stdout
+        check("email pref on -> mail job queued for cara", bool(jobs.strip()), jobs)
         check("settings POST without csrf -> 403", cara.req("/settings/notifications", data={"web[reply]": "1"}, follow=False)[0] == 403)
         st, sp, _, _ = cara.req("/settings/notifications")
         check("prefs persisted (email on, web off)", re.search(r'name="email\[reply\]"[^>]*checked', sp) is not None and re.search(r'name="web\[reply\]"[^>]*checked', sp) is None)

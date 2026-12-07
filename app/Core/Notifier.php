@@ -2,6 +2,7 @@
 namespace Moothold\Core;
 
 require_once __DIR__ . '/Database.php';
+require_once __DIR__ . '/Mailer.php';
 
 /** In-site notification centre (M15): reply notifications, watch/mute per thread, per-type preferences. */
 class Notifier
@@ -59,12 +60,23 @@ class Notifier
     {
         if (!isset(self::TYPES[$type]) || $userId <= 0 || $userId === $actorId) { return false; }
         if (self::watchState($userId, $threadId) === 'mute') { return false; }
-        if (empty(self::prefs($userId)[$type]['web'])) { return false; }
+        $pref = self::prefs($userId)[$type];
+        if (!empty($pref['email'])) { self::emailUser($userId, $message, $threadId); }
+        if (empty($pref['web'])) { return false; }
         self::db()->insert('notifications', [
             'user_id' => $userId, 'type' => $type, 'actor_id' => $actorId, 'thread_id' => $threadId, 'post_id' => $postId,
             'message' => mb_substr(strip_tags($message), 0, 200), 'is_read' => false, 'created_at' => date('Y-m-d H:i:s'),
         ]);
         return true;
+    }
+
+    private static function emailUser(int $userId, string $message, int $threadId): void
+    {
+        $u = self::db()->select('users', [], ['id' => $userId]);
+        $to = (string)($u[0]['email'] ?? '');
+        if ($to === '') { return; }
+        $msg = trim(strip_tags($message));
+        Mailer::queue($to, mb_substr($msg, 0, 100), $msg . "\n\n" . Mailer::baseUrl() . '/t/' . $threadId . "\n");
     }
 
     /** Notifies the thread author and every watcher (once each). Returns the number of notifications stored. */

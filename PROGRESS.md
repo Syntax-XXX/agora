@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: notification e-mail delivery (M15), hardening walk-through on a fresh clone, staging e2e of core update with a newer release
+STATUS: IN PROGRESS - next: hardening walk-through on a fresh clone, staging e2e of core update with a newer release
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

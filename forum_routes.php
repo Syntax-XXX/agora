@@ -1292,9 +1292,17 @@ Router::any('/admin', function () {
         'disk' => function () { $s = disk_free_space('/'); return $s !== false ? round($s / 1024 / 1024 / 1024, 1) . ' GB free' : 'unknown'; },
         'cron' => file_exists(__DIR__ . '/storage/cron_tasks.json') ? 'configured' : 'none',
         'mail_queue' => function () use ($db) { try { return count($db->select('mail_queue')) . ' queued'; } catch (\Exception $e) { return 'n/a'; } },
-        'updates' => 'checked',
     ];
 
+    require_once __DIR__ . '/app/Core/DashStats.php';
+    $series = [
+        'Members' => \Moothold\Core\DashStats::perDay($users, 'created_at', 30),
+        'Threads' => \Moothold\Core\DashStats::perDay($threads, 'created_at', 30),
+        'Posts' => \Moothold\Core\DashStats::perDay($posts, 'created_at', 30),
+    ];
+    $active7 = \Moothold\Core\DashStats::activeUsers($users, 7);
+    $active30 = \Moothold\Core\DashStats::activeUsers($users, 30);
+    $version = is_file(__DIR__ . '/VERSION') ? trim((string)file_get_contents(__DIR__ . '/VERSION')) : 'dev';
     include __DIR__ . '/app/Views/admin_dashboard.page.php';
 });
 

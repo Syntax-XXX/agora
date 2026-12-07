@@ -5,8 +5,12 @@ require __DIR__ . '/_admin_top.php';
 <?php if (!empty($success)): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>
 <?php if (!empty($error)): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
 <section class="admin-settings-section card"><h3>Statistics</h3>
-<p class="section-desc">Members: <?= (int)$memberCount ?> · Threads: <?= (int)$threadCount ?> · Posts: <?= (int)$postCount ?></p>
-</section>
+<p class="section-desc">Members: <?= (int)$memberCount ?> · Threads: <?= (int)$threadCount ?> · Posts: <?= (int)$postCount ?> · Active members: <?= (int)$active7 ?> (7 days), <?= (int)$active30 ?> (30 days)</p>
+<div class="dash-trends">
+<?php require_once __DIR__ . '/../Core/DashStats.php'; foreach ($series as $label => $vals): ?>
+  <figure class="dash-trend"><figcaption><?= e($label) ?> <span>last 30 days: <?= (int)array_sum($vals) ?></span></figcaption><?= \Moothold\Core\DashStats::sparkline($vals) ?></figure>
+<?php endforeach; ?>
+</div></section>
 <section class="admin-settings-section card"><h3>Setup checklist</h3>
 <ul class="section-desc">
 <li><?= $onboarding['logo'] ? '✓' : '○' ?> Logo — <a href="/admin/appearance">Configure logo</a></li>
@@ -21,7 +25,7 @@ require __DIR__ . '/_admin_top.php';
 <tr><td>Disk</td><td><?= e(is_callable($health['disk']) ? $health['disk']() : $health['disk']) ?></td></tr>
 <tr><td>Cron</td><td><?= e((string)$health['cron']) ?></td></tr>
 <tr><td>Mail queue</td><td><?= e(is_callable($health['mail_queue']) ? $health['mail_queue']() : $health['mail_queue']) ?></td></tr>
-<tr><td>Updates</td><td><?= e((string)$health['updates']) ?></td></tr>
+<tr><td>Moothold version</td><td><?= e($version) ?></td></tr>
 </tbody></table></div>
 </section>
 <?php require __DIR__ . '/_admin_bottom.php'; ?>

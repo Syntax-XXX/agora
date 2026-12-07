@@ -146,6 +146,8 @@ class AuthManager
         $_SESSION[self::SESSION_PREFIX . 'user_id'] = $user->id;
         $_SESSION[self::SESSION_PREFIX . 'logged_in_at'] = time();
         $_SESSION[self::SESSION_PREFIX . 'csrf_token'] = bin2hex(random_bytes(32));
+        $user->last_login_at = time();
+        try { $user->save(); } catch (\Throwable $e) { /* stats only */ }
 
         // Remember me cookie (30 days)
         if ($remember) {

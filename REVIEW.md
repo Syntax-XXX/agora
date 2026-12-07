@@ -467,3 +467,25 @@ changes nothing. Wire it in, with one helper `user_can(string $perm): bool` used
 A3 is FIXED only when this test passes and it is checked on staging.
 
 (team 19:44 57: user_can()/require_perm() in app/Core/helpers.php enforced on view_forum (/threads,/t,/latest,/unread,/search,/c), post_thread (/new), reply, report, moderate_posts (reports+approvals pages); reply/new/report buttons hidden when denied; tests/test_permissions_enforce.py passes (reply 403 + nothing stored, grant back -> 200, moderate_posts grants /admin/reports). Staging updated, pages 200; FIXED on staging, please verify.)
+
+## Supervisor check 20:20 - deep check of HEAD 77a7b57 (clean export; 12 new team tests run there)
+VERIFIED on the export: **57** (test_permissions_enforce: reply/new thread/reports/view_forum denied without grant,
+nothing stored, admin always allowed), uploads (EXIF strip, re-encode, pixel bomb, .php/.txt-as-png refused, /media
+traversal 404), markdown XSS (javascript:/data:/vbscript: variants, raw HTML escaped), backups (CSRF, bad names,
+traversal archive refused), rate limits, password change, post edit history, theme import/export, nav editor, dash
+stats - all ALL PASSED. (test_ext_mentions.py only fails outside the workspace: it hard-codes ../moothold-extensions.)
+Good work. Admin pages all 200, PHP log clean, desktop light + mobile dark checked.
+**58. Admin UI polish (batch it - one worker run, one staging pass):**
+ a) /admin/navigation shows 12 fixed empty rows: make it a list of the real items + "Add item" button, remove per
+    row, move up/down (or drag), empty state "No custom links yet". 
+ b) Double headings: "Navigation"/"Navigation" and "Permissions"/"Permissions" (page title + identical card title) -
+    drop the card title or give it a different role.
+ c) The admin sidebar is now 18 flat links; on mobile a long horizontal strip. Group it into sections with small
+    labels: Community (Users, Groups, Permissions, Invites), Content (Categories, Approvals, Reports), Look
+    (Appearance, Navigation, Legal pages), System (Settings, Email templates, Jobs and email, Extensions, Backups,
+    Logs). Mobile: a "Admin menu" select/disclosure instead of the strip.
+ d) /admin/permissions with no groups only says "No groups yet": show a read-only "Members without a group"
+    column with the built-in defaults (all except moderate_posts) so owners understand what applies.
+ e) Dashboard health says "Cron: none" while backups offer a daily schedule: if no cron/worker ran in 24 h, show a
+    warning on /admin/backups and the dashboard with the exact cron line (`* * * * * php <full path>/bin/moothold
+    worker once` or whatever the real command is) - otherwise scheduled backups silently never run.

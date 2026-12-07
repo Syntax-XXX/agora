@@ -160,6 +160,7 @@ usort($available, function($a, $b) use ($stabilityOrder) {
   </div>
   <?php else: ?>
   <div class="admin-registry-toolbar">
+    <a href="/admin/extensions/assistant" class="btn btn-sm btn-outline">Setup assistant</a>
     <a href="<?= $showPlaceholders ? '?' : '?show_placeholders=1' ?>" class="btn btn-sm btn-outline">
       <?= $showPlaceholders ? (e($lang['extensions_hide_placeholders'] ?? 'Hide placeholders')) : (e($lang['extensions_show_placeholders'] ?? 'Show placeholders')) ?>
     </a>

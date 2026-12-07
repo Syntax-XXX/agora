@@ -118,6 +118,7 @@ usort($available, function($a, $b) use ($stabilityOrder) {
               <button type="submit"><?= e($lang['extensions_enable'] ?? 'Enable') ?></button>
             </form>
             <?php elseif ($ext['enabled'] && !$inSafeMode): ?>
+            <a href="/admin/extensions/settings?id=<?= urlencode($ext['id']) ?>" class="admin-action-btn"><?= e($lang['extensions_settings'] ?? 'Settings') ?></a>
             <form method="POST" action="/api/extensions/disable" class="admin-action-btn form-input">
               <input type="hidden" name="id" value="<?= e($ext['id']) ?>">
               <button type="submit"><?= e($lang['extensions_disable'] ?? 'Disable') ?></button>

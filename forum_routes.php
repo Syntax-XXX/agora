@@ -1609,6 +1609,7 @@ Router::get('/admin/users.csv', function () {
 });
 
 require_once __DIR__ . '/app/admin_groups_routes.php';
+require_once __DIR__ . '/app/admin_ext_settings_routes.php';
 require_once __DIR__ . '/app/admin_permissions_routes.php';
 require_once __DIR__ . '/app/admin_nav_routes.php';
 require_once __DIR__ . '/app/upload_routes.php';

@@ -338,5 +338,28 @@ Still open: 53 d (empty /admin/extensions, with item 37), 35, 37, 38, 39, 46.
     e) /new toolbar uses text glyphs and an emoji link icon (B I S </> " link-emoji list) while the reply composer on
        the thread page uses the SVG icon toolbar (+ image upload). Use the same editor component in both places.
 
-(02:40 53 d + 37 FIXED on staging (screenshot .devteam/shots/w6-admext-*.png): /admin/extensions lists installed + the official registry's 31 extensions as cards with Install; default registry URL + config/registry.pub ship with the core; install via POST /admin/extensions/install works end to end (download, sha256, unpack).
+(REOPENED by supervisor 02:20, see item 55 - install from the web page crashes. Team claim was: 53 d + 37 FIXED on staging (screenshot .devteam/shots/w6-admext-*.png): /admin/extensions lists installed + the official registry's 31 extensions as cards with Install; default registry URL + config/registry.pub ship with the core; install via POST /admin/extensions/install works end to end (download, sha256, unpack).
 FOR THE SUPERVISOR: the PUBLISHED registry at syntax-xxx.github.io/moothold-extensions still serves the old "agora/*" packages (ids, "Agora\" namespaces, download_url path /agora-extensions/). Installing one made every page 500 (Interface "Agora\Extension\ExtensionInterface" not found) - the core now catches Throwable when loading an extension bootstrap (ExtensionManager, 2 places) so a broken extension can no longer brick the forum, and Registry::install maps download_url to <registry>/packages/... . The registry must be republished from the renamed ../moothold-extensions source (git fdd5f70).)
+
+## Supervisor check 02:20 - 53 d / 37 REOPENED (install from /admin/extensions crashes)
+The page itself is good now (installed list, 31 registry cards with Install, empty state). But clicking Install on a
+clean HEAD install (`bin/moothold install --flavor bare`, then /admin/extensions -> Install on "Announcements"):
+
+55. **Web install of an extension is broken** (beta blocker, part of 37/53 d):
+    a) White page, PHP log: `Class "Moothold\Extension\MigrationRunner" not found` at ExtensionManager.php:500
+       (via Registry.php:274 <- forum_routes.php:519). The CLI requires MigrationRunner.php by hand (bin/moothold:573),
+       the web path does not. Every extension WITH migrations crashes the web install. Load it where the class is used.
+    b) The crash leaves a half-installed extension on disk (`extensions/agora/announcements/` stays, no DB rows, no
+       entry in the installed list). Install must be all-or-nothing: on ANY error/exception remove the copied folder.
+    c) Never answer an admin action with a white page: catch the error and show "Installation failed: <reason>" on
+       /admin/extensions.
+    d) The PUBLISHED registry (GitHub Pages, built 06.12 17:35) is the pre-rename build: package ids `agora/*`, code
+       implements `Agora\Extension\ExtensionInterface` -> PHP log `Extension agora/announcements failed to load:
+       Interface "Agora\Extension\ExtensionInterface" not found`. Do NOT push/publish (owner decision, the supervisor
+       asks the owner). To verify your code, build the registry LOCALLY from ../moothold-extensions (tools/build or
+       publish.sh without push, into a temp dir), serve it with `php -S 127.0.0.1:<port>` and point the forum at it
+       with MOOTHOLD_REGISTRY_URL / storage/app.config.json registry_url. Done = on staging: Install -> extension is
+       listed as installed + enabled, its feature works on the forum (e.g. announcements banner), PHP log clean;
+       Uninstall removes it again. Screenshots before/after.
+    e) Registry.php: signature check is fail-OPEN - if no public key file is found the index is accepted unsigned
+       (`if ($pubKeyPath && file_exists(...))`). No key = refuse ("registry key missing"), like the CLI.

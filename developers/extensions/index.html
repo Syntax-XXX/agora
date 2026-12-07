@@ -6,11 +6,11 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation and handbook for Agora, a modular, self-hosted PHP forum.">
+        <meta name="description" content="Documentation and handbook for Moothold, a modular, self-hosted PHP forum.">
       
       
       
-        <link rel="canonical" href="https://syntax-xxx.github.io/agora/developers/extensions/">
+        <link rel="canonical" href="https://syntax-xxx.github.io/moothold/developers/extensions/">
       
       
         <link rel="prev" href="../architecture/">
@@ -27,7 +27,7 @@
     
     
       
-        <title>Extension SDK - Agora</title>
+        <title>Extension SDK - Moothold</title>
       
     
     
@@ -47,7 +47,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/agora.css">
+      <link rel="stylesheet" href="../../assets/moothold.css">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -88,7 +88,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../.." title="Agora" class="md-header__button md-logo" aria-label="Agora" data-md-component="logo">
+    <a href="../.." title="Moothold" class="md-header__button md-logo" aria-label="Moothold" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -102,7 +102,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            Agora
+            Moothold
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -309,13 +309,13 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="Agora" class="md-nav__button md-logo" aria-label="Agora" data-md-component="logo">
+    <a href="../.." title="Moothold" class="md-nav__button md-logo" aria-label="Moothold" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    Agora
+    Moothold
   </label>
   
   <ul class="md-nav__list" data-md-scrollfix>
@@ -1116,8 +1116,8 @@
 <h1 id="extension-sdk">Extension SDK<a class="headerlink" href="#extension-sdk" title="Permanent link">&para;</a></h1>
 <div class="admonition warning">
 <p class="admonition-title">Preview API</p>
-<p>The extension API works, but it is a preview: names and signatures can change before Agora 1.0. Declare the
-Agora version you tested with (<code>"requires": {"agora": "^1.0"}</code>) and watch the release notes.
+<p>The extension API works, but it is a preview: names and signatures can change before Moothold 1.0. Declare the
+Moothold version you tested with (<code>"requires": {"moothold": "^1.0"}</code>) and watch the release notes.
 Scaffolding commands (<code>make:extension</code>, <code>ext:validate</code>, <code>ext:pack</code>) are planned.</p>
 </div>
 <p>An extension is a folder with a manifest and a PHP bootstrap class. It can add routes, admin pages, settings,
@@ -1141,7 +1141,7 @@ permissions, CSS and JavaScript, and it can listen to events.</p>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"en"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Hello World"</span><span class="p">,</span><span class="w"> </span><span class="nt">"de"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Hallo Welt"</span><span class="w"> </span><span class="p">},</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"en"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Adds a /hello page."</span><span class="p">,</span><span class="w"> </span><span class="nt">"de"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Fügt eine Seite /hello hinzu."</span><span class="w"> </span><span class="p">},</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="nt">"requires"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"agora"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^1.0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"php"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&gt;=8.1"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="nt">"requires"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"moothold"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^1.0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"php"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&gt;=8.1"</span><span class="w"> </span><span class="p">},</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="nt">"category"</span><span class="p">:</span><span class="w"> </span><span class="s2">"community"</span><span class="p">,</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="nt">"icon"</span><span class="p">:</span><span class="w"> </span><span class="s2">"smile"</span><span class="p">,</span>
@@ -1161,7 +1161,7 @@ permissions, CSS and JavaScript, and it can listen to events.</p>
 <tr>
 <td><code>id</code></td>
 <td>yes</td>
-<td><code>vendor/name</code>, lowercase, unique. <code>agora/…</code> is reserved for official packages</td>
+<td><code>vendor/name</code>, lowercase, unique. <code>moothold/…</code> is reserved for official packages</td>
 </tr>
 <tr>
 <td><code>type</code></td>
@@ -1181,12 +1181,12 @@ permissions, CSS and JavaScript, and it can listen to events.</p>
 <tr>
 <td><code>requires</code></td>
 <td>yes</td>
-<td>Agora and PHP version constraints</td>
+<td>Moothold and PHP version constraints</td>
 </tr>
 <tr>
 <td><code>dependencies</code></td>
 <td>no</td>
-<td>Packages that must be installed first, e.g. <code>{"agora/mentions": "^1.0"}</code></td>
+<td>Packages that must be installed first, e.g. <code>{"moothold/mentions": "^1.0"}</code></td>
 </tr>
 <tr>
 <td><code>category</code>, <code>icon</code></td>
@@ -1206,13 +1206,13 @@ permissions, CSS and JavaScript, and it can listen to events.</p>
 </tbody>
 </table>
 <h2 id="bootstrap-class">Bootstrap class<a class="headerlink" href="#bootstrap-class" title="Permanent link">&para;</a></h2>
-<p>The class is called <code>Extension</code> and implements <code>Agora\Extension\ExtensionInterface</code>:</p>
+<p>The class is called <code>Extension</code> and implements <code>Moothold\Extension\ExtensionInterface</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="cp">&lt;?php</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">namespace</span> <span class="nx">Acme\HelloWorld</span><span class="p">;</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">use</span> <span class="nx">Agora\Extension\Api</span><span class="p">;</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">use</span> <span class="nx">Agora\Extension\ExtensionInterface</span><span class="p">;</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">use</span> <span class="nx">Moothold\Extension\Api</span><span class="p">;</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">use</span> <span class="nx">Moothold\Extension\ExtensionInterface</span><span class="p">;</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">class</span> <span class="nc">Extension</span> <span class="k">implements</span> <span class="nx">ExtensionInterface</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">{</span>
@@ -1304,14 +1304,14 @@ actions (post created, user registered, …); the list of core events will be do
 </ul>
 <h2 id="package-and-publish">Package and publish<a class="headerlink" href="#package-and-publish" title="Permanent link">&para;</a></h2>
 <p>Build a zip and a registry index with the tools from the
-<a href="https://github.com/Syntax-XXX/agora-extensions">agora-extensions</a> repository:</p>
+<a href="https://github.com/Syntax-XXX/moothold-extensions">moothold-extensions</a> repository:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>php<span class="w"> </span>tools/build.php<span class="w"> </span>path/to/my-extension<span class="w"> </span>--output<span class="w"> </span>dist/<span class="w">                                  </span><span class="c1"># one zip</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>php<span class="w"> </span>tools/build.php<span class="w"> </span>--all<span class="w"> </span>--base-url<span class="w"> </span>https://example.org/registry<span class="w"> </span>--output<span class="w"> </span>dist/<span class="w">        </span><span class="c1"># all + index.json</span>
 </code></pre></div>
 <p>Install a local build for testing:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>php<span class="w"> </span>bin/agora<span class="w"> </span>ext<span class="w"> </span>install<span class="w"> </span>./dist/hello-world.zip
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>php<span class="w"> </span>bin/moothold<span class="w"> </span>ext<span class="w"> </span>install<span class="w"> </span>./dist/hello-world.zip
 </code></pre></div>
-<p>To distribute it, propose it for the official registry with a pull request to <code>agora-extensions</code>, or host your own
+<p>To distribute it, propose it for the official registry with a pull request to <code>moothold-extensions</code>, or host your own
 registry (see <a href="../registry/">Registry</a>).</p>
 
 
@@ -1388,7 +1388,7 @@ registry (see <a href="../registry/">Registry</a>).</p>
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      Agora is an early beta. Documentation licensed like the project.
+      Moothold is an early beta. Documentation licensed like the project.
     </div>
   
   
@@ -1401,7 +1401,7 @@ registry (see <a href="../registry/">Registry</a>).</p>
     
     
     
-    <a href="https://github.com/Syntax-XXX/agora" target="_blank" rel="noopener" title="Source code on GitHub" class="md-social__link">
+    <a href="https://github.com/Syntax-XXX/moothold" target="_blank" rel="noopener" title="Source code on GitHub" class="md-social__link">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 14c-3.36 0-4.46 1.35-4.82 2.24C9.25 16.7 10 17.76 10 19a3 3 0 0 1-3 3 3 3 0 0 1-3-3c0-1.31.83-2.42 2-2.83V7.83A2.99 2.99 0 0 1 4 5a3 3 0 0 1 3-3 3 3 0 0 1 3 3c0 1.31-.83 2.42-2 2.83v5.29c.88-.65 2.16-1.12 4-1.12 2.67 0 3.56-1.34 3.85-2.23A3.01 3.01 0 0 1 14 7a3 3 0 0 1 3-3 3 3 0 0 1 3 3c0 1.34-.88 2.5-2.09 2.86C17.65 11.29 16.68 14 13 14m-6 4a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1M7 4a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1m10 2a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1"/></svg>
     </a>
   
@@ -1409,7 +1409,7 @@ registry (see <a href="../registry/">Registry</a>).</p>
     
     
     
-    <a href="https://syntax-xxx.github.io/agora-extensions/" target="_blank" rel="noopener" title="Extension catalog" class="md-social__link">
+    <a href="https://syntax-xxx.github.io/moothold-extensions/" target="_blank" rel="noopener" title="Extension catalog" class="md-social__link">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5A2.5 2.5 0 0 0 10.5 1 2.5 2.5 0 0 0 8 3.5V5H4a2 2 0 0 0-2 2v3.8h1.5c1.5 0 2.7 1.2 2.7 2.7S5 16.2 3.5 16.2H2V20a2 2 0 0 0 2 2h3.8v-1.5c0-1.5 1.2-2.7 2.7-2.7s2.7 1.2 2.7 2.7V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5"/></svg>
     </a>
   

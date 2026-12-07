@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: A7 setup-assistant re-run, A10 review, staging e2e core update, wizard walk-through
+STATUS: IN PROGRESS - Beta 1 scope done and verified; next: supervisor review, e2e core update vs a newer release, A10 review
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

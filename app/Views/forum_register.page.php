@@ -137,7 +137,7 @@ if (empty($oidcProviders) && file_exists($oidcConfigFile)) {
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
             <input type="hidden" name="redirect" value="<?= e($_GET['redirect'] ?? '/') ?>">
             <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-            <?php foreach (['required','csrf','system','code','question'] as $__k): if (!empty($errors[$__k])): ?>
+            <?php foreach (['required','csrf','system','code','question','rate'] as $__k): if (!empty($errors[$__k])): ?>
               <div class="alert alert-error" role="alert"><span><?= e($errors[$__k]) ?></span></div>
             <?php endif; endforeach; ?>
             <?php if (($regMode ?? 'public') === 'invite'): ?>

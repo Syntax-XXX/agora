@@ -6,7 +6,8 @@
 <?php if (!empty($error)): ?><div class="alert-inline err" role="alert"><?= e($error) ?></div><?php endif; ?>
 <form method="POST" action="/settings">
 <?= csrf_field() ?>
-<div class="form-group"><label class="form-label" for="bio">Bio</label><textarea class="form-textarea form-input" id="bio" name="bio" rows="3" placeholder="Tell us about yourself"></textarea></div>
+<div class="form-group"><label class="form-label" for="bio">Bio</label><textarea class="form-textarea form-input" id="bio" name="bio" rows="3" placeholder="Tell us about yourself"><?= e((string)($user->bio ?? "")) ?></textarea></div>
+<div class="form-group"><label class="form-label" for="current_password">Current password</label><input class="form-input" type="password" id="current_password" name="current_password" autocomplete="current-password"><p class="form-hint">Only needed when you set a new password.</p></div>
 <div class="form-group"><label class="form-label" for="new_password">New password</label><input class="form-input" type="password" id="new_password" name="new_password" autocomplete="new-password"><p class="form-hint">Leave blank to keep your current password.</p></div>
 <button type="submit" class="btn btn-primary">Save settings</button>
 </form>

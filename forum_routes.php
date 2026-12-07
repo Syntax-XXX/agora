@@ -315,7 +315,20 @@ Router::any('/login', function () {
             exit;
         }
 
+        require_once __DIR__ . '/app/Core/RateLimit.php';
+        $__rk = \Moothold\Core\RateLimit::ip() . '|' . mb_strtolower($identifier);
+        if (\Moothold\Core\RateLimit::tooMany('login', $__rk, 8, 900) || \Moothold\Core\RateLimit::tooMany('loginip', \Moothold\Core\RateLimit::ip(), 40, 900)) {
+            $_SESSION['flash'] = ['error' => 'Too many failed sign-in attempts. Please wait 15 minutes and try again.', 'old' => ['username' => $identifier]];
+            header('Location: /login');
+            exit;
+        }
         $user = \Moothold\Core\Auth\AuthManager::attempt($identifier, $password);
+        if ($user === null) {
+            \Moothold\Core\RateLimit::hit('login', $__rk, 900);
+            \Moothold\Core\RateLimit::hit('loginip', \Moothold\Core\RateLimit::ip(), 900);
+        } else {
+            \Moothold\Core\RateLimit::clear('login', $__rk);
+        }
         if ($user !== null) {
             // sso_only (REVIEW 38): members must use SSO; only admins may sign in locally
             $__pf = __DIR__ . '/storage/config/oidc_providers.json';
@@ -645,6 +658,13 @@ Router::any('/register', function () {
             header('Location: /register');
             exit;
         }
+        require_once __DIR__ . '/app/Core/RateLimit.php';
+        if (\Moothold\Core\RateLimit::tooMany('register', \Moothold\Core\RateLimit::ip(), 10, 3600)) {
+            $_SESSION['flash'] = ['errors' => ['rate' => 'Too many registrations from your network. Please try again later.'], 'old' => []];
+            header('Location: /register');
+            exit;
+        }
+        \Moothold\Core\RateLimit::hit('register', \Moothold\Core\RateLimit::ip(), 3600);
         $username = trim($_POST['username'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
@@ -790,6 +810,10 @@ Router::any('/forgot', function () {
             $error = $lang['error_csrf'] ?? 'Invalid CSRF token. Please try again.';
         } else {
             $email = trim($_POST['email'] ?? '');
+            require_once __DIR__ . '/app/Core/RateLimit.php';
+            $__limited = \Moothold\Core\RateLimit::tooMany('forgot', \Moothold\Core\RateLimit::ip(), 5, 3600);
+            \Moothold\Core\RateLimit::hit('forgot', \Moothold\Core\RateLimit::ip(), 3600);
+            if ($__limited) { $email = ''; }
             
             // Always show the same message (no user enumeration)
             $success = $lang['auth_reset_sent'] ?? 'If that email address exists, we have sent a password reset link.';
@@ -1178,9 +1202,13 @@ Router::any('/settings', function () {
             $avatar = trim($_POST['avatar_url'] ?? '');
 
             if ($user) {
+                $pwOk = true;
                 if ($newPassword) {
-                    $user->password_hash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+                    if (!password_verify((string)($_POST['current_password'] ?? ''), (string)$user->password_hash)) { $error = 'Your current password is wrong.'; $pwOk = false; }
+                    elseif (mb_strlen($newPassword) < 10) { $error = 'The new password must be at least 10 characters.'; $pwOk = false; }
+                    else { $user->password_hash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]); }
                 }
+                if (!$pwOk) { include __DIR__ . '/app/Views/user_settings.page.php'; return; }
                 $user->bio = $bio;
                 if ($avatar === '' || preg_match('#^/media/avatar-[0-9a-f]{8,32}\.[a-z]+$#', $avatar)) { $user->avatar_url = $avatar === '' ? $user->avatar_url : $avatar; }
                 $user->save();

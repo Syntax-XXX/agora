@@ -1585,8 +1585,8 @@ Router::post('/admin/users/action/{id}', function ($params) {
     $me = \Moothold\Core\Auth\AuthManager::get_current_user();
     $msg = 'error=1';
     if ($u && $u->role !== 'admin' && (!$me || (int)$me->id !== $id)) {
-        if (in_array($action, ['suspend', 'ban'], true)) { $u->status = $action === 'ban' ? 'banned' : 'suspended'; $u->remember_token = null; $u->save(); $msg = 'ok=' . $action; }
-        elseif (in_array($action, ['unsuspend', 'unban', 'approve'], true)) { $u->status = 'active'; $u->save(); $msg = 'ok=' . $action; }
+        if (in_array($action, ['suspend', 'ban'], true)) { $u->status = $action === 'ban' ? 'banned' : 'suspended'; $u->remember_token = null; $u->save(); require_once __DIR__ . '/app/Core/Suspension.php'; $days = (int)($_POST['days'] ?? 0); \Moothold\Core\Suspension::set($id, mb_substr(trim((string)($_POST['reason'] ?? '')), 0, 300), ($action === 'suspend' && $days > 0) ? time() + min($days, 3650) * 86400 : null); $msg = 'ok=' . $action; }
+        elseif (in_array($action, ['unsuspend', 'unban', 'approve'], true)) { $u->status = 'active'; $u->save(); require_once __DIR__ . '/app/Core/Suspension.php'; \Moothold\Core\Suspension::clear($id); $msg = 'ok=' . $action; }
         elseif ($action === 'role' && in_array($_POST['role'] ?? '', ['member', 'moderator'], true)) { $u->role = $_POST['role']; $u->save(); $msg = 'ok=role'; }
         elseif ($action === 'delete') { $u->delete(); $msg = 'ok=delete'; }
     }

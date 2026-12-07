@@ -250,6 +250,10 @@ class User {
      * @return bool
      */
     public function isSuspended(): bool {
+        if ($this->status === 'suspended' && $this->id) {
+            require_once __DIR__ . '/../Suspension.php';
+            if (\Moothold\Core\Suspension::isExpired((int)$this->id)) { return false; }
+        }
         return in_array($this->status, ['suspended', 'banned'], true);
     }
 

@@ -83,6 +83,8 @@ $lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . 
                                         <form action="/admin/users/action/<?= e($u->id) ?>" method="POST" style="display:inline">
                                             <?= csrf_field() ?>
                                             <?php if ($u->status === 'active'): ?>
+                                                <input type="text" name="reason" placeholder="Reason" maxlength="300" class="form-input" aria-label="Suspension reason" style="width:9rem">
+                                                <select name="days" class="form-input" aria-label="Suspension duration"><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option><option value="0">Indefinite</option></select>
                                                 <button class="btn btn-outline" name="action" value="suspend" type="submit">Suspend</button>
                                                 <button class="btn btn-outline danger" name="action" value="ban" type="submit" onclick="return confirm('Ban this user?')">Ban</button>
                                             <?php elseif ($u->status === 'pending'): ?>

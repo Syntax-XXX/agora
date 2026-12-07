@@ -183,3 +183,17 @@ python tests/acceptance/acceptance.py
 - M14 started: A2 category edit/delete routes (delete moves threads to no category), A10 legal pages editor (/admin/legal, plain text, escaped), checklist item wired to it.
 - Open in M14: A1 theme customizer, A3 users/groups, A4 registration/safety, A5 email templates + test mail, A6 moderation queue, A7 registry browser, A8 updates, A9 backups UI.
 - All three acceptance tests green (22/22, 27/27, 28/28). Everything was done by the lead directly (no worker batches this round: changes were CSS/glue in shared files).
+
+## Round (Sonnet 5.5, tech lead) - BETA 1 work, 20:18
+Done and committed (each with a test under tests/ that runs the real app; all four acceptance tests green):
+- REVIEW 56 CLI, 54 f+g, 38 (earlier in round); REVIEW 57 permission matrix enforced (user_can/require_perm) - tests/test_permissions_enforce.py
+- M14: A1 nav-menu editor (test_admin_nav), A1 theme export/import as JSON (test_theme_io), A9 real backups (test_admin_backups), A11 dashboard trends/active members/version (test_dash_stats)
+- M15: edit own post + history (test_post_edit), notification centre with watch/mute + per-type prefs (test_notifications), avatar + composer image uploads re-encoded by GD (test_uploads)
+- Priority-1 extension moothold/mentions is real (test_ext_mentions); stability level beta added to ../moothold-extensions/tools/stability.json (registry index must be rebuilt + signed by the supervisor)
+- Hardening: stored-XSS fix in MarkdownRenderer (test_markdown_xss), login/register/forgot rate limits (test_rate_limits), password change needs current password (test_settings_password), Database::deleteWhere AND bug, CHANGELOG.md, VERSION 0.9.0-beta.1
+Open for Beta 1:
+- M14: A8 one-click core update (CoreUpdater needs ZipArchive which is missing here, release signing not designed); A7 review vs spec; A3 suspend with duration/reason; A1 images/fonts/layout options
+- M15: draft autosave, quote reply check, "N new replies" banner, onboarding screen, notification e-mail delivery
+- Priority-1 extensions auth-2fa, anti-spam, reactions: need core extension points first (pre-post veto event, login step hook, post footer slot, extension assets are never loaded - nothing calls Api::getAssets)
+- Hardening: docs/handbook pages for new admin pages, OWASP walk (authz sweep of every admin route, upload rate limits done), fresh-clone install walk-through
+Who did what: workers wrote first drafts of ~12 files; the lead rewrote the security-critical ones (BackupService, ImageUpload, upload/notification routes, Notifier, MarkdownRenderer fix) after the first drafts failed review.

@@ -28,7 +28,7 @@ require __DIR__.'/_admin_top.php';
                     <td data-label="Author"><?= e($item['author']) ?></td>
                     <td data-label="Thread">
                         <?php $threadId = $item['thread_id']; $threadTitle = $item['thread_title']; $isOp = $item['is_op']; ?>
-                        <a href="/thread/<?= (int)$threadId ?>"><?= e($threadTitle) ?>
+                        <a href="/t/<?= (int)$threadId ?>"><?= e($threadTitle) ?>
                         <?php if ($isOp): ?>
                             <span class="badge badge-new">(new thread)</span>
                         <?php endif; ?>

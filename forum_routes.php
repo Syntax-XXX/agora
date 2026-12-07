@@ -129,6 +129,14 @@ Router::get('/t/{id}', function ($params) {
     }
     unset($post);
 
+    // Fire post.rendering event for extensions (reactions count, mentions, etc.)
+    foreach ($posts as &$post) {
+        foreach (moothold_event('post.rendering', [$post]) as $__r) {
+            if (is_array($__r)) { $post = array_merge($post, $__r); }
+        }
+    }
+    unset($post);
+
     // Enrich thread with author data
     $thread['author'] = '';
     $thread['author_id'] = null;

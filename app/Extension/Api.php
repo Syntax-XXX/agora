@@ -55,8 +55,16 @@ class Api
     public static function fire(string $event, array $args = []): array
     {
         $all = [];
-        foreach (self::$instances as $api) {
-            try { foreach ($api->dispatchEvent($event, $args) as $r) { $all[] = $r; } }
+        error_log('DEBUG Api::fire event=' . $event . ' instances=' . count(self::$instances));
+        foreach (self::$instances as $id => $api) {
+            try {
+                $results = $api->dispatchEvent($event, $args);
+                error_log('DEBUG Api::fire id=' . $id . ' results_count=' . count($results));
+                foreach ($results as $r) {
+                    error_log('DEBUG Api::fire result_type=' . gettype($r) . ' keys=' . (is_array($r) ? implode(',', array_keys($r)) : 'N/A'));
+                    $all[] = $r;
+                }
+            }
             catch (\Throwable $e) { error_log('Event ' . $event . ' listener failed: ' . $e->getMessage()); }
         }
         return $all;

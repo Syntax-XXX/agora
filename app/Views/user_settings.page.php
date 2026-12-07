@@ -10,6 +10,46 @@
 <div class="form-group"><label class="form-label" for="new_password">New password</label><input class="form-input" type="password" id="new_password" name="new_password" autocomplete="new-password"><p class="form-hint">Leave blank to keep your current password.</p></div>
 <button type="submit" class="btn btn-primary">Save settings</button>
 </form>
+
+<!-- Avatar preview and upload form -->
+<?php if (!empty($user->avatar_url)): ?>
+<img class="avatar-preview" src="<?= e($user->avatar_url) ?>" alt="Your avatar" width="64" height="64">
+<?php endif; ?>
+
+<!-- Avatar upload form -->
+<form method="POST" action="/settings/avatar" enctype="multipart/form-data" class="avatar-upload">
+<?= csrf_field() ?>
+<div class="form-group">
+<label class="form-label" for="avatar">Upload avatar</label>
+<input type="file" class="form-input" id="avatar" name="avatar" accept="image/png,image/jpeg,image/gif,image/webp" required>
+</div>
+<button type="submit" class="btn btn-primary">Upload avatar</button>
+</form>
+
+<!-- Remove avatar form -->
+<?php if (!empty($user->avatar_url)): ?>
+<form method="POST" action="/settings/avatar/remove" class="avatar-remove">
+<?= csrf_field() ?>
+<button type="submit" class="btn btn-secondary">Remove avatar</button>
+</form>
+<?php endif; ?>
+
+<!-- Status message -->
+<?php if (isset($_GET['avatar'])): ?><div class="alert" role="status">
+<?php if (isset($_GET['avatar']) && $_GET['avatar'] === 'ok'): ?>
+    Avatar updated.
+<?php elseif (isset($_GET['avatar']) && $_GET['avatar'] === 'removed'): ?>
+    Avatar removed.
+<?php elseif (isset($_GET['avatar']) && $_GET['avatar'] === 'error'): ?>
+    That file is not a valid image (png, jpg, gif, webp, max 2 MB).
+<?php elseif (isset($_GET['avatar']) && $_GET['avatar'] === 'missing'): ?>
+    Choose a file first.
+<?php endif; ?>
+</div><?php endif; ?>
+
+<style>
+.avatar-preview { border-radius: 50%; object-fit: cover; display: block; margin-bottom: var(--space-3, 12px); }
+</style>
 </div>
 </main></div>
 <?php require __DIR__ . "/_chrome_bottom.php"; ?>

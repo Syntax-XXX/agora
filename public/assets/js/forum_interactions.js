@@ -601,6 +601,30 @@
     // Markdown Toolbar
     // ============================================================
 
+    /** Choose an image, upload it to /upload (server re-encodes it) and insert the returned markdown. */
+    Moothold.uploadImageInto = function(textarea) {
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/png,image/jpeg,image/gif,image/webp';
+        input.addEventListener('change', function() {
+            if (!input.files || !input.files[0]) return;
+            var tokenEl = document.querySelector('input[name=csrf_token]');
+            var fd = new FormData();
+            fd.append('file', input.files[0]);
+            fd.append('csrf_token', tokenEl ? tokenEl.value : '');
+            fetch('/upload', { method: 'POST', body: fd, credentials: 'same-origin' })
+                .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, json: j }; }); })
+                .then(function(res) {
+                    if (!res.ok) { alert(res.json.error || 'Upload failed'); return; }
+                    var s = textarea.selectionStart;
+                    textarea.setRangeText(res.json.markdown, s, textarea.selectionEnd, 'end');
+                    textarea.focus();
+                })
+                .catch(function() { alert('Upload failed'); });
+        });
+        input.click();
+    };
+
     /**
      * Initialize markdown formatting toolbar.
      */
@@ -649,9 +673,8 @@
                         cursorOffset = 2 + selectedText.length;
                         break;
                     case 'image':
-                        replacement = '![alt](url)';
-                        cursorOffset = 6;
-                        break;
+                        Moothold.uploadImageInto(textarea);
+                        return;
                 }
 
                 textarea.value = text.substring(0, start) + replacement + text.substring(end);

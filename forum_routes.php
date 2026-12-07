@@ -1182,7 +1182,7 @@ Router::any('/settings', function () {
                     $user->password_hash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
                 }
                 $user->bio = $bio;
-                $user->avatar_url = $avatar;
+                if ($avatar === '' || preg_match('#^/media/avatar-[0-9a-f]{8,32}\.[a-z]+$#', $avatar)) { $user->avatar_url = $avatar === '' ? $user->avatar_url : $avatar; }
                 $user->save();
                 $success = 'Settings saved successfully.';
             }
@@ -1560,6 +1560,7 @@ Router::get('/admin/users.csv', function () {
 require_once __DIR__ . '/app/admin_groups_routes.php';
 require_once __DIR__ . '/app/admin_permissions_routes.php';
 require_once __DIR__ . '/app/admin_nav_routes.php';
+require_once __DIR__ . '/app/upload_routes.php';
 require_once __DIR__ . '/app/notification_routes.php';
 require_once __DIR__ . '/app/post_edit_routes.php';
 require_once __DIR__ . '/app/admin_theme_io_routes.php';
@@ -1574,7 +1575,7 @@ Router::get('/media/{file}', function ($params) {
     $path = __DIR__ . '/storage/uploads/' . $fn;
     $types = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'gif' => 'image/gif', 'webp' => 'image/webp', 'ico' => 'image/x-icon'];
     $ext = strtolower(pathinfo($fn, PATHINFO_EXTENSION));
-    if (!preg_match('/^[a-z_]+-[0-9a-f]{8}\.[a-z]+$/', $fn) || !isset($types[$ext]) || !is_file($path)) { http_response_code(404); echo 'Not found'; exit; }
+    if (!preg_match('/^[a-z_]+-[0-9a-f]{8,32}\.[a-z]+$/', $fn) || !isset($types[$ext]) || !is_file($path)) { http_response_code(404); echo 'Not found'; exit; }
     header('Content-Type: ' . $types[$ext]);
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: public, max-age=86400');

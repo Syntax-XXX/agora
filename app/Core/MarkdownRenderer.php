@@ -103,7 +103,7 @@ class MarkdownRenderer
             '/`([^`]+)`/',
             function ($matches) use (&$codeInline, &$codeInlineIndex) {
                 $placeholder = "%%CODEINLINE_{$codeInlineIndex}%%";
-                $codeInline[$placeholder] = '<code>' . htmlspecialchars($matches[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code>';
+                $codeInline[$placeholder] = '<code>' . htmlspecialchars($matches[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</code>';
                 $codeInlineIndex++;
                 return $placeholder;
             },
@@ -129,29 +129,33 @@ class MarkdownRenderer
             $html
         );
 
-        // === IMAGES (restricted to /uploads/) ===
+        // === IMAGES (only files our own upload endpoint produced) ===
         $html = preg_replace_callback(
             '/!\[([^\]]*)\]\(([^)]+)\)/',
             function ($matches) {
-                $alt = htmlspecialchars($matches[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                $src = $matches[2];
-                // Only allow local uploads
-                if (preg_match('#^/uploads/[\w-]+\.jpg?$#i', $src)) {
-                    return '<img src="' . htmlspecialchars($src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . $alt . '" loading="lazy">';
+                $alt = htmlspecialchars($matches[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+                $src = trim(html_entity_decode($matches[2], ENT_QUOTES, 'UTF-8'));
+                if (preg_match('#^/media/(img|avatar)-[0-9a-f]{8,32}\.(png|jpg|webp)$#', $src)) {
+                    return '<img src="' . htmlspecialchars($src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . $alt . '" loading="lazy" class="post-image">';
                 }
-                // Disallowed — render as plain text
-                return '[' . $alt . '](' . htmlspecialchars($src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ')';
+                // Not one of ours (external images would leak readers' IPs): show as inert text, brackets escaped so it is not re-parsed as a link
+                return '&#33;&#91;' . $alt . '&#93;&#40;' . htmlspecialchars($src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '&#41;';
             },
             $html
         );
 
-        // === LINKS (nofollow + ugc for SEO) ===
+        // === LINKS (nofollow + ugc for SEO; only http, https, mailto, relative) ===
         $html = preg_replace_callback(
             '/\[([^\]]+)\]\(([^)]+)\)/',
             function ($matches) {
-                $text = htmlspecialchars($matches[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                $url = htmlspecialchars($matches[2], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                return '<a href="' . $url . '" rel="nofollow ugc" target="_blank">' . $text . '</a>';
+                $text = htmlspecialchars($matches[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+                $raw = trim(html_entity_decode($matches[2], ENT_QUOTES, 'UTF-8'));
+                // strip control chars browsers ignore inside schemes (e.g. "java\tscript:")
+                $probe = preg_replace('/[\x00-\x20\x7f]+/', '', $raw);
+                $ok = preg_match('#^(https?://[^\s]+|mailto:[^\s]+|/(?!/)[^\s]*|\#[^\s]*)$#i', $probe) && !preg_match('#^[a-z][a-z0-9+.-]*:#i', $probe) || preg_match('#^(https?://|mailto:)#i', $probe);
+                if (!$ok || $probe !== $raw) { return $text . ' (' . htmlspecialchars($raw, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ')'; }
+                $url = htmlspecialchars($raw, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                return '<a href="' . $url . '" rel="nofollow ugc noopener" target="_blank">' . $text . '</a>';
             },
             $html
         );

@@ -463,3 +463,6 @@ textarea.form-control { min-height: 220px; resize: vertical; line-height: var(--
 .notif-prefs th{font-size:var(--text-xs,.75rem);text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
 .notif-prefs th:not(:first-child),.notif-prefs td:not(:first-child){text-align:center;width:110px}
 .notif-prefs input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+.avatar-upload{margin-top:var(--space-6,32px);padding-top:var(--space-5,24px);border-top:1px solid var(--border)}
+.avatar-remove{margin-top:var(--space-3,12px)}
+.post-image{max-width:100%;height:auto;border-radius:var(--radius-control);display:block;margin:var(--space-3,12px) 0}

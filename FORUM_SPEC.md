@@ -470,3 +470,18 @@ Everything an owner needs is in the admin UI (desktop and mobile). CLI stays for
 - **M18** Real implementations (no stubs) of the official extensions, priority 1 first, each with tests.
 The supervisor adds acceptance test part 4 (everything in 10.1 done through the web UI only, no CLI) and a
 visual review per milestone.
+
+### 10.6 BETA 1 scope (owner decision 2026-12-07 - this is the next release; everything else waits)
+Beta 1 = a forum an owner can install from a fresh clone and run for real people, fully managed in the browser:
+1. **M14 complete** - every part of A1-A11 usable in the web UI (no config files, no CLI needed after install).
+2. **M15 core parts** of 10.2: image uploads + attachments (limits, EXIF strip, resize), avatar upload, composer
+   (toolbar, preview, server draft autosave, quote reply), edit own post with history, notifications centre
+   (replies, quotes, moderation) with per-type web/email setting, watch/mute thread, new-member onboarding screen,
+   "N new replies" banner (polling is fine). Keyboard shortcuts and SSE are optional.
+3. **Priority-1 extensions REAL** (no stubs, each with tests, stability "beta" in tools/stability.json):
+   auth-oidc, auth-2fa, anti-spam, reactions, mentions. All other extensions stay "placeholder" (hidden).
+4. **Beta hardening**: fresh-clone install (install.sh + wizard) walked through on staging, OWASP basics re-checked
+   (CSRF, XSS escaping, authz on every admin route, upload validation, rate limits on login/register/reset),
+   docs/handbook updated for every admin page, CHANGELOG.md, version string `0.9.0-beta.1`.
+OUT of Beta 1 (after the release): M16 Theme SDK, M17 Extension SDK, priority 2-4 extensions, PWA, chat, SSE.
+Order: M14 rest -> M15 core -> priority-1 extensions -> hardening. The supervisor tags the release (owner's OK).

@@ -22,6 +22,7 @@ $adminNav = [
   'extensions' => ['/admin/extensions', 'Extensions', '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'],
   'legal'      => ['/admin/legal', 'Legal pages', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>'],
   'logs'       => ['/admin/logs', 'Logs', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'],
+  'updates'    => ['/admin/updates', 'Updates', '<path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/>'],
   'backups'    => ['/admin/backups', 'Backups', '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'],
   'reports'    => ['/admin/reports', 'Reports', '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>'],
   'approvals'  => ['/admin/approvals', 'Approvals', '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'],
@@ -34,7 +35,7 @@ $adminGroups = [
   'Community' => ['users', 'groups', 'permissions', 'invites'],
   'Content' => ['threads', 'categories', 'approvals', 'reports'],
   'Look' => ['appearance', 'navigation', 'legal'],
-  'System' => ['settings', 'email', 'jobs', 'extensions', 'backups', 'logs'],
+  'System' => ['settings', 'email', 'jobs', 'extensions', 'updates', 'backups', 'logs'],
 ];
 require __DIR__ . '/_chrome_top.php';
 ?>

@@ -1758,6 +1758,7 @@ Router::get('/admin/logs', function () {
 });
 
 require_once __DIR__ . '/app/admin_backups_routes.php';
+require_once __DIR__ . '/app/admin_updates_routes.php';
 
 // GET /c/{id} - Category threads
 Router::get('/c/{id}', function ($params) {

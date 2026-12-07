@@ -222,6 +222,10 @@ Router::post('/t/{id}/reply', function ($params) {
         'created_at' => date('Y-m-d H:i:s'),
     ]);
 
+    require_once __DIR__ . '/app/Core/PostApproval.php';
+    $heldForApproval = $replyRow && \Moothold\Core\PostApproval::needed($currentUser);
+    if ($heldForApproval) { \Moothold\Core\PostApproval::hold((int)$replyRow['id']); }
+
     // Update thread
     $db->update('threads', [
         'updated_at' => date('Y-m-d H:i:s'),
@@ -233,7 +237,7 @@ Router::post('/t/{id}/reply', function ($params) {
     $currentUser->save();
 
     // Fire post.created event (reply)
-    if ($replyRow) {
+    if ($replyRow && !$heldForApproval) {
         moothold_event('post.created', [$replyRow, 'reply']);
     }
 
@@ -976,7 +980,7 @@ Router::any('/new', function () {
 
                 // Create the first post (the thread starter) - sanitize and render markdown
                 $sanitizedContent = \Moothold\Core\MarkdownRenderer::sanitize_post($content);
-                $db->insert('posts', [
+                $opRow = $db->insert('posts', [
                     'thread_id' => $threadId,
                     'user_id' => $currentUserId,
                     'content' => $content,
@@ -984,6 +988,9 @@ Router::any('/new', function () {
                     'is_op' => true,
                     'created_at' => date('Y-m-d H:i:s'),
                 ]);
+                require_once __DIR__ . '/app/Core/PostApproval.php';
+                $opHeld = $opRow && \Moothold\Core\PostApproval::needed(\Moothold\Core\Auth\AuthManager::get_current_user());
+                if ($opHeld) { \Moothold\Core\PostApproval::hold((int)$opRow['id']); }
 
                 // Update user post count
                 $user = \Moothold\Core\Auth\User::findUserById($currentUserId);
@@ -994,7 +1001,7 @@ Router::any('/new', function () {
 
                 // Fire post.created event (thread)
                 $threadRow = $db->getThread($threadId);
-                if ($threadRow) {
+                if ($threadRow && !$opHeld) {
                     moothold_event('post.created', [$threadRow, 'thread']);
                 }
 
@@ -1541,6 +1548,7 @@ Router::get('/admin/users.csv', function () {
 
 require_once __DIR__ . '/app/admin_groups_routes.php';
 require_once __DIR__ . '/app/admin_reports_routes.php';
+require_once __DIR__ . '/app/admin_approvals_routes.php';
 require_once __DIR__ . '/app/post_report_routes.php';
 
 // GET /media/{file} - serve uploaded branding images (whitelisted names only)
@@ -1591,6 +1599,7 @@ Router::any('/admin/settings', function () {
             $config['signup_answer'] = mb_substr($str('signup_answer'), 0, 100);
             $config['word_filter'] = mb_substr(trim((string)($_POST['word_filter'] ?? $config['word_filter'] ?? '')), 0, 5000);
             $config['new_user_link_limit'] = $int('new_user_link_limit', 0);
+            $config['first_post_approval'] = $int('first_post_approval', 0);
             $config['captcha_enabled'] = (($_POST['captcha_enabled'] ?? 'no') === 'yes') ? 'yes' : 'no';
             $th = $str('theme', 'system');
             $config['theme'] = in_array($th, ['light', 'dark', 'system'], true) ? $th : 'system';

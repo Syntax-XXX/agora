@@ -388,3 +388,25 @@ NOT verified / still OPEN:
 (54 a-e FIXED on staging, screenshots .devteam/shots/w54-token-{d,m}-light.png, h54-{d,m}-light.png, n54-new-d.png: path wraps in card; "Powered by Moothold" (linked) in forum + wizard + login/register; wizard single heading + step names on desktop / "Step n of 7 - Name" on mobile; Latest bottom padding; /new uses the SVG toolbar incl. working Preview.)
 
 (55 a-e FIXED on staging against a locally built+signed registry (publish.sh --dry-run, served on :8771; no push). Screenshots .devteam/shots/e55-after2.png, e55-fail.png, e55-uninstalled.png. Install of announcements (has migrations) -> listed Installed+Enabled; disable/enable/uninstall via the admin buttons redirect back with a flash (they used to show raw JSON); unknown id -> visible error and no folder left; install failure rolls back. Also fixed: the installed list was always empty (view used the wrong base path) and disable was never reflected in the list. No automated e2e test yet - verified by Playwright script only.)
+
+## Supervisor check 04:20 - clean HEAD export 0f2bd4e (gates 22/22, 27/27, 28/28, 30/30)
+VERIFIED against my own locally built + signed registry (build.php + sign.php from ../moothold-extensions HEAD, served
+on 127.0.0.1, registry_url in storage/app.config.json): /admin/extensions -> Install "Announcements" -> flash
+"installed", listed as Enabled, its route GET /announcements 404 -> 200, Uninstall -> removed, PHP log clean.
+Registry key missing -> refused (fail-closed). => **37, 53 d, 55 a,b,c,e VERIFIED.** 55 d (republish the official
+registry) waits for the OWNER - do not push.
+54 a,b,c,e VERIFIED (token path wraps, "Powered by Moothold" linked, single heading + step names on desktop, SVG
+toolbar on /new). 54 d not checked (empty forum). Still OPEN:
+- 54 f: /register on mobile, the "I agree to the Terms of Service and Privacy Policy" label is still split into
+  flex columns.
+- 54 g NEW: mobile footer "Powered by   Moothold   · v1.0.0" has big gaps around the link (flex gap on an inline
+  sentence) - one inline sentence.
+- 38: sso_only still has no test.
+
+56. **The admin extension list offers 30 placeholder extensions as if they were real** (beta blocker for honesty):
+    tools/stability.json in ../moothold-extensions marks everything except auth-oidc (beta) and the three flavors
+    (preview) as `placeholder` - e.g. announcements only answers `{"message":"Announcements list endpoint reached"}`.
+    /admin/extensions shows all 31 as equal cards with an Install button and no status. The registry index must
+    carry the stability level (build.php reads stability.json -> `"stability"` per package in index.json) and the
+    admin page must show it as a badge (stable / beta / preview) and HIDE placeholders by default (a "Show
+    placeholders" toggle is fine). Same rule for `bin/moothold ext search`. Verify against a local registry build.

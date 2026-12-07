@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: staging e2e of core update with newer release, A7/A10 review, wizard walk-through
+STATUS: IN PROGRESS - next: A7 setup-assistant re-run, A10 review, staging e2e core update, wizard walk-through
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

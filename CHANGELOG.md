@@ -12,10 +12,13 @@
   delete, daily/weekly schedule. Format: `.tar.gz`; restore validates raw archive headers (no path traversal).
 - Dashboard: 30-day trends (members, threads, posts), active members 7/30 days, health checks, version.
 
+- Extension settings form generated from each extension's manifest (`/admin/extensions/settings`).
+- Core updates (`/admin/updates`): signed release index, sha256 check, backup before apply, rollback.
+
 ### Forum (M15)
 - Edit your own post, with kept history (`/post/{id}/history`).
 - Notification centre: replies to your threads and threads you watch, watch/mute per thread, per-type
-  settings, unread badge on the bell. (Email delivery of notifications is not part of this beta.)
+  settings, unread badge on the bell. Notifications are also delivered by e-mail through the mail queue (per-type setting).
 - Image uploads: avatar (`/settings`) and images in posts (composer image button). Files are re-encoded
   (EXIF and appended payloads removed), size/pixel limited, 20 uploads per hour and user.
 

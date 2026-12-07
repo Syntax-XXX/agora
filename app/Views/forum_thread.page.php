@@ -98,6 +98,7 @@ $unreadCount = 0; // TODO
         </div>
 
         <!-- Posts -->
+        <div id="newRepliesBanner" class="new-replies-banner" hidden data-thread-id="<?= (int)($thread['id'] ?? 0) ?>" data-last-post-id="<?= (int)max(array_merge([0], array_map(fn($p) => (int)($p['id'] ?? 0), $posts))) ?>"></div>
         <div class="thread-posts" role="feed" aria-label="Replies">
           <?php foreach ($posts as $post): ?>
             <article class="post-row" id="post-<?= e($post['number'] ?? '') ?>" data-post-id="<?= e($post['id'] ?? '') ?>">
@@ -187,7 +188,7 @@ $unreadCount = 0; // TODO
         <?php if (AuthManager::is_authenticated() && !($thread['locked'] ?? false) && user_can('reply')): ?>
           <div class="reply-form-wrapper" id="replyFormWrapper">
             <h3><?= e($lang['thread_reply'] ?? 'Reply') ?></h3>
-            <form id="replyForm" class="reply-form" method="POST" action="/t/<?= e($thread['id'] ?? '') ?>/reply">
+            <form id="replyForm" class="reply-form" data-draft-key="thread-<?= (int)($thread['id'] ?? 0) ?>" method="POST" action="/t/<?= e($thread['id'] ?? '') ?>/reply">
               <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
               <div class="markdown-toolbar" aria-label="Markdown formatting">
                 <button type="button" class="md-btn" data-md="bold" title="<?= e($lang['md_bold'] ?? 'Bold') ?>"><strong>B</strong></button>
@@ -241,4 +242,6 @@ $unreadCount = 0; // TODO
       </div>
     </main>
 </div>
+<style>.new-replies-banner{position:sticky;top:var(--space-3,12px);z-index:5;margin-bottom:var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--accent);border-radius:var(--radius-panel);background:var(--accent-soft);color:var(--text);cursor:pointer;text-align:center}.new-replies-banner[hidden]{display:none}.draft-status{font-size:var(--text-xs,.75rem);color:var(--text-muted)}</style>
+<script src="/assets/js/composer_extras.js" defer></script>
 <?php require __DIR__ . "/_chrome_bottom.php"; ?>

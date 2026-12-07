@@ -322,6 +322,7 @@ Router::any('/login', function () {
             header('Location: /login');
             exit;
         }
+        $__prev = \Moothold\Core\Auth\User::findByUsernameOrEmail($identifier); $__first = $__prev && empty($__prev->last_login_at);
         $user = \Moothold\Core\Auth\AuthManager::attempt($identifier, $password);
         if ($user === null) {
             \Moothold\Core\RateLimit::hit('login', $__rk, 900);
@@ -353,7 +354,7 @@ Router::any('/login', function () {
 
             // Determine redirect: support next=/path in GET or POST
             $next = $_GET['next'] ?? $_POST['next'] ?? '';
-            $redirect = '/';
+            $redirect = $__first ? '/welcome' : '/';
             if ($next !== '' && moothold_validate_redirect($next)) {
                 $redirect = $next;
             }
@@ -1591,6 +1592,9 @@ require_once __DIR__ . '/app/admin_nav_routes.php';
 require_once __DIR__ . '/app/upload_routes.php';
 require_once __DIR__ . '/app/notification_routes.php';
 require_once __DIR__ . '/app/post_edit_routes.php';
+require_once __DIR__ . '/app/draft_routes.php';
+require_once __DIR__ . '/app/poll_routes.php';
+require_once __DIR__ . '/app/welcome_routes.php';
 require_once __DIR__ . '/app/admin_theme_io_routes.php';
 require_once __DIR__ . '/app/admin_user_edit_routes.php';
 require_once __DIR__ . '/app/admin_reports_routes.php';

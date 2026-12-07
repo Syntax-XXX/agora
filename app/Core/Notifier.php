@@ -8,6 +8,7 @@ class Notifier
 {
     public const TYPES = [
         'reply' => 'Replies to threads I started or watch',
+        'mention' => 'Mentions of me (@username)',
         'quote' => 'Quotes of my posts',
         'moderation' => 'Moderation actions on my posts',
     ];

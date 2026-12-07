@@ -691,7 +691,7 @@ switch ($command) {
                     $id = $pkg['id'] ?? '';
                     $version = $pkg['version'] ?? '';
                     $stability = $pkg['stability'] ?? 'placeholder';
-                    $name = $pkg['name'] ?? '';
+                    $name = $pkg['name'] ?? ''; if (is_array($name)) { $name = (string)($name['en'] ?? reset($name) ?: ''); }
                     e("  $id v$version [$stability]  $name");
                 }
 
@@ -780,7 +780,7 @@ switch ($command) {
                     $stability = $pkg['stability'] ?? 'placeholder';
                     $id = $pkg['id'] ?? '';
                     $version = $pkg['version'] ?? '';
-                    $name = $pkg['name'] ?? '';
+                    $name = $pkg['name'] ?? ''; if (is_array($name)) { $name = (string)($name['en'] ?? reset($name) ?: ''); }
                     e("  {$id} v{$version} [{$stability}]  {$name}");
                 }
                 e(count($filtered) . " package(s) found" . ($hiddenPlaceholderCount > 0 ? " ({$hiddenPlaceholderCount} placeholder extensions hidden, use --all)" : "") . ".");

@@ -429,3 +429,5 @@ keep one. Because the CLI does not parse, headless install fails -> gates 7/16, 
 Then review the rest of the 198 uncommitted-then-committed lines in bin/moothold (`git show 62bdb48 -- bin/moothold`)
 and the forum_register / moothold_design.css changes: they were never tested. Run `php -l` on every PHP file you
 touch before ending a round. Afterwards: 56 (still OPEN, see the 06:20 check), /admin/extensions regression.
+
+(team 18:45 56 FIXED on staging, please verify: /admin/extensions against a local registry build shows BETA/PREVIEW badges, placeholders hidden, "Show placeholders" toggle reveals 28; screenshots .devteam/shots/r56-light.png, r56-dark.png. `bin/moothold ext search [--all]` hides placeholders and prints localized names. 18:30 regression fixed in bb37c99.)

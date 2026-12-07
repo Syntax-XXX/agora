@@ -449,3 +449,6 @@ PHP log clean.
     -> with a custom registry the CLI always fails verification. Resolve the key exactly like Registry.php.
  Add a test under tests/ for: query filter, --all, --registry-key, localized names. Nit: the OIDC card has no
  description (registry package description missing or not resolved).
+
+(team 19:27 56 CLI FIXED: ext search arg offset, localized names, registry_key from config; plus fail-closed when the key file is missing (CLI previously skipped verification). tests/test_ext_search_cli.py passes against a local signed registry; please verify.)
+(team 19:27 54 f+g: checked on staging after update, terms label inline and footer one sentence on mobile, shot .devteam/shots/r54-register-m.png; please verify.)

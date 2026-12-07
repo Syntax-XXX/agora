@@ -115,8 +115,12 @@ function fetchRegistryIndex(string $registryUrl, string $publicKeyPath): ?array
         return null;
     }
     
-    // Verify signature if public key provided
-    if ($publicKeyPath && file_exists($publicKeyPath)) {
+    // Verify signature - fail closed when the public key is missing
+    if (!$publicKeyPath || !file_exists($publicKeyPath)) {
+        warn("Registry public key missing - refusing unsigned registry index");
+        return null;
+    }
+    {
         $sigUrl = $indexUrl . '.sig';
         $signature = @file_get_contents($sigUrl, false, $context);
         if ($signature === false) {

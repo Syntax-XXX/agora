@@ -29,5 +29,5 @@
 - Registry index and core downloads fail closed when the signature key is missing.
 
 ### Known gaps
-- One-click core update (A8) is not finished; use `bin/moothold update`.
+- Core update (A8): `/admin/updates` applies the signed core package from the registry (backup first, rollback kept).
 - Notification e-mails, draft autosave, "new replies" banner, onboarding screen: planned for the next beta.

@@ -20,6 +20,8 @@ function moothold_post_safety_error(string $text, $user): string {
     if ($limit > 0 && !$isStaff && (int)($user->post_count ?? 0) < 3 && \Moothold\Core\Safety::linkCount($text) > $limit) {
         return 'New members can include at most ' . $limit . ' link(s) per post.';
     }
+    // extension veto point: a listener of 'post.validate' returns a non-empty string to reject the post
+    foreach (moothold_event('post.validate', [$text, ['id' => (int)($user->id ?? 0), 'username' => (string)($user->username ?? ''), 'role' => (string)($user->role ?? 'member'), 'post_count' => (int)($user->post_count ?? 0)]]) as $__veto) { if (is_string($__veto) && $__veto !== '') { return $__veto; } }
     return '';
 }
 
@@ -199,9 +201,9 @@ Router::post('/t/{id}/reply', function ($params) {
         http_response_code(400);
         exit;
     }
-    if (moothold_post_safety_error($content, \Moothold\Core\Auth\AuthManager::get_current_user()) !== '') {
+    if (($__why = moothold_post_safety_error($content, \Moothold\Core\Auth\AuthManager::get_current_user())) !== '') {
         http_response_code(422);
-        echo 'Your reply was rejected by the forum rules (word filter / link limit).';
+        echo 'Your reply was rejected: ' . htmlspecialchars($__why, ENT_QUOTES, 'UTF-8');
         exit;
     }
 
@@ -341,6 +343,18 @@ Router::any('/login', function () {
                 $_SESSION['flash'] = ['error' => 'Password sign-in is disabled. Please use single sign-on.'];
                 header('Location: /login');
                 exit;
+            }
+            // second-factor hook: an extension listener returns ['redirect' => '/path'] to demand another step.
+            // The password-authenticated session is dropped; only a 'pending_2fa' marker survives (see moothold/auth-2fa).
+            foreach (moothold_event('login.second_factor', [['id' => (int)$user->id, 'username' => (string)$user->username, 'role' => (string)($user->role ?? 'member')]]) as $__sf) {
+                if (is_array($__sf) && !empty($__sf['redirect'])) {
+                    $__nx = (string)($_GET['next'] ?? $_POST['next'] ?? '');
+                    \Moothold\Core\Auth\AuthManager::logout();
+                    if (session_status() !== PHP_SESSION_ACTIVE) { session_start(['save_path' => '/tmp', 'cookie_path' => '/', 'cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'use_strict_mode' => true]); }
+                    $_SESSION['pending_2fa'] = ['user_id' => (int)$user->id, 'ts' => time(), 'next' => ($__nx !== '' && moothold_validate_redirect($__nx)) ? $__nx : '/', 'tries' => 0];
+                    header('Location: ' . $__sf['redirect']);
+                    exit;
+                }
             }
             // Fire user.login event
             $userData = [

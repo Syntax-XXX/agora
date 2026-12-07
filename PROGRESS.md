@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: M14 open parts (A1 nav-menu editor + theme import/export, A3 groups + permission matrix + profile edit, A4 approval queue, A7-A9, A11), then M15-M18. 56 done (18:45).
+STATUS: IN PROGRESS - next: M14 open parts (A1 nav-menu editor + theme import/export, A3 permission matrix + profile edit, A4 approval queue, A7-A9, A11), then M15-M18. A3 groups done (19:30).
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

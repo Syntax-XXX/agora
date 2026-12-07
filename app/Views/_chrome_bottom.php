@@ -44,7 +44,7 @@
           <a href="/legal/rules"><?= e($lang['footer_rules'] ?? 'Rules') ?></a>
         </div>
         <?php $__ft = (string)(($__c['appearance']['footer_text'] ?? '')); if ($__ft !== ''): ?><p class="footer-custom"><?= e($__ft) ?></p><?php endif; ?>
-        <p class="footer-copy"><?= e($lang['footer_powered'] ?? 'Powered by') ?> <?= e($forumName) ?> · v1.0.0</p>
+        <p class="footer-copy"><?= e($lang['footer_powered'] ?? 'Powered by') ?> <a href="https://github.com/syntax-xxx/moothold-forum" rel="noopener">Moothold</a> · v1.0.0</p>
       </div>
     </footer>
 

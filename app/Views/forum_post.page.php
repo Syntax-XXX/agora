@@ -241,16 +241,29 @@ if (empty($categoryOptions)) {
 
                     <div class="form-group">
                         <label for="replyContent"><?= e($lang['post_content'] ?? 'Content') ?></label>
-                        <div class="md-toolbar">
-                            <button type="button" class="md-btn" data-md="bold" title="Bold"><strong>B</strong></button>
-                            <button type="button" class="md-btn" data-md="italic" title="Italic"><em>I</em></button>
-                            <button type="button" class="md-btn" data-md="strikethrough" title="Strikethrough"><s>S</s></button>
-                            <button type="button" class="md-btn" data-md="code" title="Code">&lt;/&gt;</button>
-                            <button type="button" class="md-btn" data-md="quote" title="Quote">❝</button>
-                            <button type="button" class="md-btn" data-md="link" title="Link">🔗</button>
-                            <button type="button" class="md-btn" data-md="list" title="List">☰</button>
-                            <button type="button" class="md-preview-btn">👁 Preview</button>
-                        </div>
+                        
+                                <div class="markdown-toolbar md-toolbar" aria-label="Markdown formatting">
+          <button type="button" class="md-btn" data-md="bold" title="<?= e($lang['md_bold'] ?? 'Bold') ?>"><strong>B</strong></button>
+          <button type="button" class="md-btn" data-md="italic" title="<?= e($lang['md_italic'] ?? 'Italic') ?>"><em>I</em></button>
+          <button type="button" class="md-btn" data-md="strikethrough" title="<?= e($lang['md_strikethrough'] ?? 'Strikethrough') ?>"><s>S</s></button>
+          <button type="button" class="md-btn" data-md="quote" title="<?= e($lang['md_quote'] ?? 'Quote') ?>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V16c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s1 .755 1 1.5z"/><path d="M14 3.23v5.8c2.117.674 3.5 2.22 3.5 4.47 0 2.702-2.103 4.5-4.5 4.5s-4.5-1.798-4.5-4.5c0-2.25 1.383-3.796 3.5-4.47V3.23h1z"/></svg>
+          </button>
+          <button type="button" class="md-btn" data-md="code" title="<?= e($lang['md_code'] ?? 'Code') ?>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </button>
+          <button type="button" class="md-btn" data-md="link" title="<?= e($lang['md_link'] ?? 'Link') ?>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </button>
+          <button type="button" class="md-btn" data-md="list" title="<?= e($lang['md_list'] ?? 'List') ?>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+          <button type="button" class="md-btn" data-md="image" title="<?= e($lang['md_image'] ?? 'Image') ?>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </button>
+          <button type="button" class="md-preview-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Preview</button>
+        </div>
+
                         <textarea id="replyContent" name="content" class="form-control" rows="12"
                                   placeholder="<?= e($isReply ? $lang['thread_reply_placeholder'] ?? 'Write your reply here... (supports Markdown)' : $lang['post_content_placeholder'] ?? 'Write your post... (supports Markdown)') ?>"
                                   required><?= e($_POST['content'] ?? '') ?></textarea>

@@ -578,7 +578,11 @@ Router::post('/admin/extensions/install', function () {
     }
 
     $registry = new \Moothold\Extension\Registry(__DIR__);
-    $result = $registry->install($id);
+    try {
+        $result = $registry->install($id);
+    } catch (\Throwable $e) {
+        $result = ['ok' => false, 'message' => 'Installation failed: ' . $e->getMessage()];
+    }
 
     if ($result['ok']) {
         $_SESSION['flash'] = ['success' => $result['message'] ?? "Extension '$id' installed successfully"];

@@ -384,3 +384,5 @@ NOT verified / still OPEN:
   f) NEW: /register on mobile - the "I agree to the Terms of Service and Privacy Policy" label is laid out as flex
      columns ("I agree to the" | "Terms of Service" | "and" | "Privacy Policy" side by side, each wrapping). It must
      be one flowing sentence next to the checkbox (wrap the text in one span).
+
+(54 a-e FIXED on staging, screenshots .devteam/shots/w54-token-{d,m}-light.png, h54-{d,m}-light.png, n54-new-d.png: path wraps in card; "Powered by Moothold" (linked) in forum + wizard + login/register; wizard single heading + step names on desktop / "Step n of 7 - Name" on mobile; Latest bottom padding; /new uses the SVG toolbar incl. working Preview.)

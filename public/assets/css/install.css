@@ -289,3 +289,32 @@
         justify-content: center;
     }
 }
+
+/* 54a: wizard long paths wrap */
+.install-container code{overflow-wrap:anywhere;word-break:break-word}
+
+/* ===== Progress step labels ===== */
+.progress-steps {
+    display: none;
+    list-style: none;
+    margin: var(--space-2, 8px) 0 0;
+    padding: 0;
+    justify-content: space-between;
+    font-size: .75rem;
+    color: var(--text-secondary, #6b6b6b);
+}
+.progress-steps li.current {
+    color: var(--text, #111);
+    font-weight: 600;
+}
+.progress-steps li.done {
+    color: var(--accent, #2f6f4f);
+}
+@media (min-width: 768px) {
+    .progress-steps {
+        display: flex;
+    }
+    .progress-text {
+        display: none;
+    }
+}

@@ -18,6 +18,8 @@
 
 namespace Moothold\Extension;
 
+require_once __DIR__ . '/MigrationRunner.php';
+
 class ExtensionManager
 {
     /** @var string */
@@ -491,27 +493,36 @@ class ExtensionManager
         @mkdir(dirname($installPath), 0755, true);
         rename($extPath, $installPath);
 
-        // Clear version if installing (keep version from config)
-        $config = json_decode(file_put_contents($installPath . '/extension.json', json_encode($config, JSON_PRETTY_PRINT)), true);
+        try {
+            // Clear version if installing (keep version from config)
+            file_put_contents($installPath . "/extension.json", json_encode($config, JSON_PRETTY_PRINT));
 
-        // Run migrations if any
-        $migrationPath = $installPath . '/migrations';
-        if (is_dir($migrationPath)) {
-            $migrationRunner = new MigrationRunner($id, $installPath, $this->basePath);
-            $migrationResult = $migrationRunner->migrateUp();
-            if (!$migrationResult['ok']) {
-                // Rollback: remove extension
-                $this->rrmdir($installPath);
-                return ['ok' => false, 'message' => "Installation failed (migrations): " . $migrationResult['message']];
+            // Run migrations if any
+            $migrationPath = $installPath . '/migrations';
+            if (is_dir($migrationPath)) {
+                $migrationRunner = new MigrationRunner($id, $installPath, $this->basePath);
+                $migrationResult = $migrationRunner->migrateUp();
+                if (!$migrationResult['ok']) {
+                    // Rollback: remove extension
+                    $this->rrmdir($installPath);
+                    $this->rrmdir($tempDir);
+                    return ['ok' => false, 'message' => "Installation failed (migrations): " . $migrationResult['message']];
+                }
             }
-        }
 
-        // Try onEnable
-        $this->runCallback([
-            'id' => $id,
-            'path' => $installPath,
-            'bootstrap' => $config['bootstrap'] ?? 'src/Extension.php',
-        ], 'onEnable');
+            // Try onEnable
+            $this->runCallback([
+                'id' => $id,
+                'path' => $installPath,
+                'bootstrap' => $config['bootstrap'] ?? 'src/Extension.php',
+            ], 'onEnable');
+
+        } catch (\Throwable $e) {
+            // All-or-nothing: any error after install path creation means rollback
+            $this->rrmdir($installPath);
+            $this->rrmdir($tempDir);
+            return ['ok' => false, 'message' => "Installation failed: " . $e->getMessage()];
+        }
 
         $this->rrmdir($tempDir);
 

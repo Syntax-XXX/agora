@@ -428,3 +428,6 @@ textarea.form-control { min-height: 220px; resize: vertical; line-height: var(--
   .post-author-name, .post-author-handle { text-align: left; }
   .post-post-number { margin-left: auto; }
 }
+
+/* 54d: Latest list bottom padding */
+.forum-sidebar .sidebar-section ul{padding-bottom:var(--space-4)}

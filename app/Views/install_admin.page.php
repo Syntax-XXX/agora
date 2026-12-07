@@ -165,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="install-footer">
-            <p>Powered by <a href="https://github.com/your-org/moothold-forum" target="_blank">Moothold Forum</a></p>
+            <p>Powered by <a href="https://github.com/syntax-xxx/moothold-forum" rel="noopener">Moothold</a></p>
         </div>
     </div>
 

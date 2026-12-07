@@ -62,7 +62,8 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
             <div class="progress-bar">
                 <div class="progress-fill" style="width: <?= e((string)$progress) ?>%"></div>
             </div>
-            <div class="progress-text">Step <?= e($step) ?> of <?= $totalSteps ?></div>
+            <div class="progress-text">Step <?= e($step) ?> of <?= $totalSteps ?> - <?= e($stepLabels[$step] ?? '') ?></div>
+            <ol class="progress-steps" aria-hidden="true"><?php foreach ($stepLabels as $n => $label): ?><li class="<?= (int)$n < $currentStep ? 'done' : ((int)$n === $currentStep ? 'current' : '') ?>"><?= e($label) ?></li><?php endforeach; ?></ol>
         </div>
 
         <!-- Step label -->
@@ -80,7 +81,6 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
         <?php if ($step === '1'): ?>
             <!-- ──────────── Step 1: Token ──────────── -->
             <div class="install-body">
-                <h2>Security Token</h2>
                 <p>
                     To begin the setup, enter the token found on the server at
                     <code><?= e($_['setupTokenFile'] ?? '') ?></code>. This file is created automatically on the first visit.
@@ -292,7 +292,7 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
     </div>
 
     <div class="install-footer">
-        <p>Powered by Moothold Forum</p>
+        <p>Powered by <a href="https://github.com/syntax-xxx/moothold-forum" rel="noopener">Moothold</a></p>
     </div>
 </div>
 

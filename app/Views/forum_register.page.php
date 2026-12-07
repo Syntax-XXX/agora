@@ -261,7 +261,7 @@ if (empty($oidcProviders) && file_exists($oidcConfigFile)) {
           <a href="/legal/privacy"><?= e($lang['footer_privacy'] ?? 'Privacy') ?></a>
           <a href="/legal/rules"><?= e($lang['footer_rules'] ?? 'Rules') ?></a>
         </div>
-        <p class="footer-copy"><?= e($lang['footer_powered'] ?? 'Powered by') ?> <?= e($forumName) ?> · v1.0.0</p>
+        <p class="footer-copy"><?= e($lang['footer_powered'] ?? 'Powered by') ?> <a href="https://github.com/syntax-xxx/moothold-forum" rel="noopener">Moothold</a> · v1.0.0</p>
       </div>
     </footer>
 

@@ -1205,6 +1205,54 @@ Router::get('/legal/rules', function () {
 
 // ─── Admin Pages ──────────────────────────────────────────────────────
 
+// GET /admin - Admin dashboard (A11): onboarding checklist, stats, health checks
+Router::any('/admin', function () {
+    \Moothold\Core\Auth\AuthManager::require_admin();
+
+    $lang = moothold_lang();
+    $viewSlots = [];
+    $success = '';
+    $error = '';
+
+    $db = \Moothold\Core\Database::getInstance();
+    $memberCount = 0;
+    $threadCount = 0;
+    $postCount = 0;
+    try {
+        $users = $db->select('users');
+        $memberCount = count($users);
+    } catch (\Exception $e) { $users = []; }
+    try {
+        $threads = $db->select('threads');
+        $threadCount = count($threads);
+    } catch (\Exception $e) { $threads = []; }
+    try {
+        $posts = $db->select('posts');
+        $postCount = count($posts);
+    } catch (\Exception $e) { $posts = []; }
+
+    $configFile = __DIR__ . '/storage/app.config.json';
+    $config = file_exists($configFile) ? (json_decode(file_get_contents($configFile), true) ?: []) : [];
+
+    $onboarding = [
+        'logo' => !empty($config['logo_light']) || !empty($config['logo_dark']),
+        'categories' => $threadCount > 0,
+        'legal' => !empty($config['legal_imprint']) || !empty($config['legal_privacy']) || !empty($config['legal_rules']),
+        'mail' => !empty($config['smtp_host']),
+        'members' => $memberCount > 1,
+    ];
+
+    $health = [
+        'php' => phpversion(),
+        'disk' => function () { $s = disk_free_space('/'); return $s !== false ? round($s / 1024 / 1024 / 1024, 1) . ' GB free' : 'unknown'; },
+        'cron' => file_exists(__DIR__ . '/storage/cron_tasks.json') ? 'configured' : 'none',
+        'mail_queue' => function () use ($db) { try { return count($db->select('mail_queue')) . ' queued'; } catch (\Exception $e) { return 'n/a'; } },
+        'updates' => 'checked',
+    ];
+
+    include __DIR__ . '/app/Views/admin_dashboard.page.php';
+});
+
 // GET /admin/categories - Admin categories page
 Router::any('/admin/categories', function () {
     \Moothold\Core\Auth\AuthManager::require_admin();

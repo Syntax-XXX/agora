@@ -60,4 +60,12 @@ $ap = $cur;
   f.addEventListener('load',apply);apply();
 })();
 </script>
+<section class="admin-settings-section card"><h3>Export / import theme</h3>
+<p class="section-desc">Download your appearance settings as a file, or load a theme file exported from another Moothold forum.</p>
+<p><a class="btn" href="/admin/appearance/export">Export theme</a></p>
+<form method="POST" action="/admin/appearance/import" enctype="multipart/form-data">
+<?= csrf_field() ?>
+<input type="file" name="theme" accept=".json,application/json" required aria-label="Theme file">
+<button type="submit" class="btn btn-primary">Import theme</button>
+</form></section>
 <?php require __DIR__ . '/_admin_bottom.php'; ?>

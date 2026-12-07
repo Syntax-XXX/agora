@@ -1359,7 +1359,7 @@ Router::any('/admin/categories', function () {
 Router::any('/admin/appearance', function () {
     \Moothold\Core\Auth\AuthManager::require_admin();
     require_once __DIR__ . '/app/Core/Appearance.php';
-    $lang = moothold_lang(); $viewSlots = []; $success = ''; $error = '';
+    $lang = moothold_lang(); $viewSlots = []; $success = $_SESSION['flash']['success'] ?? ''; $error = $_SESSION['flash']['error'] ?? ''; unset($_SESSION['flash']);
     $configFile = __DIR__ . '/storage/app.config.json';
     $config = file_exists($configFile) ? (json_decode(file_get_contents($configFile), true) ?: []) : [];
     $cur = array_merge(\Moothold\Core\Appearance::defaults(), (array)($config['appearance'] ?? []));
@@ -1564,6 +1564,7 @@ Router::get('/admin/users.csv', function () {
 require_once __DIR__ . '/app/admin_groups_routes.php';
 require_once __DIR__ . '/app/admin_permissions_routes.php';
 require_once __DIR__ . '/app/admin_nav_routes.php';
+require_once __DIR__ . '/app/admin_theme_io_routes.php';
 require_once __DIR__ . '/app/admin_user_edit_routes.php';
 require_once __DIR__ . '/app/admin_reports_routes.php';
 require_once __DIR__ . '/app/admin_approvals_routes.php';

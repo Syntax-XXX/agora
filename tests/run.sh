@@ -296,8 +296,8 @@ check_grep "app/Extension/ExtensionManager.php" 'rollback|restore|backup' "Updat
 # --- M7.2: Core Updater ---
 echo "--- M7.2: Core Updater ---"
 check_file "app/Services/CoreUpdater.php"
-check_php_function "app/Services/CoreUpdater.php" "checkForUpdates"
-check_php_function "app/Services/CoreUpdater.php" "update"
+check_php_function "app/Services/CoreUpdater.php" "check"
+check_php_function "app/Services/CoreUpdater.php" "applyArchive"
 check_php_function "app/Services/CoreUpdater.php" "rollback"
 
 # --- M7.3: Cron ---

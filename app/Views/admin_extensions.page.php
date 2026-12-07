@@ -21,7 +21,7 @@ AuthManager::require_admin();
 
 $lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . '/../../app/Lang/en.php');
 $theme = $_COOKIE['moothold_theme'] ?? 'light';
-$manager = new ExtensionManager(__DIR__ . '/..');
+$manager = new ExtensionManager(dirname(__DIR__, 2));
 $extensions = $manager->listExtensions();
 $inSafeMode = $manager->isSafeMode();
 

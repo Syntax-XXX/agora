@@ -386,3 +386,5 @@ NOT verified / still OPEN:
      be one flowing sentence next to the checkbox (wrap the text in one span).
 
 (54 a-e FIXED on staging, screenshots .devteam/shots/w54-token-{d,m}-light.png, h54-{d,m}-light.png, n54-new-d.png: path wraps in card; "Powered by Moothold" (linked) in forum + wizard + login/register; wizard single heading + step names on desktop / "Step n of 7 - Name" on mobile; Latest bottom padding; /new uses the SVG toolbar incl. working Preview.)
+
+(55 a-e FIXED on staging against a locally built+signed registry (publish.sh --dry-run, served on :8771; no push). Screenshots .devteam/shots/e55-after2.png, e55-fail.png, e55-uninstalled.png. Install of announcements (has migrations) -> listed Installed+Enabled; disable/enable/uninstall via the admin buttons redirect back with a flash (they used to show raw JSON); unknown id -> visible error and no folder left; install failure rolls back. Also fixed: the installed list was always empty (view used the wrong base path) and disable was never reflected in the list. No automated e2e test yet - verified by Playwright script only.)

@@ -425,6 +425,38 @@ Router::api('POST', '/extensions/install', function () {
     }
 });
 
+
+/**
+ * Helper for extension action endpoints.
+ * If the caller is a normal browser form post (not JSON/Accept and not XHR),
+ * sets a flash message and redirects back to /admin/extensions.
+ * Otherwise returns the JSON response as-is for API/XHR callers.
+ */
+if (!function_exists('moothold_ext_respond')) {
+    function moothold_ext_respond(array $result): void {
+        $isBrowserFormPost = (
+            strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') === false
+            && ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest'
+        );
+        if ($isBrowserFormPost) {
+            // Ensure session is started for flash messages
+            if (session_status() === PHP_SESSION_NONE) {
+                @session_start();
+            }
+            $flashType = $result['ok'] ? 'success' : 'error';
+            $flashMessage = $result['message'] ?? ($result['ok'] ? 'Done.' : 'Failed.');
+            $_SESSION['flash'] = [$flashType => $flashMessage];
+            header('Location: /admin/extensions');
+            exit;
+        }
+        header('Content-Type: application/json');
+        if (!$result['ok']) {
+            http_response_code(400);
+        }
+        echo json_encode($result);
+    }
+}
+
 // POST /api/extensions/enable - Enable an extension
 Router::api('POST', '/extensions/enable', function () {
     require_once __DIR__ . '/app/Extension/ExtensionInterface.php';
@@ -433,14 +465,12 @@ Router::api('POST', '/extensions/enable', function () {
 
     $id = $_POST['id'] ?? '';
     $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
-    $result = $manager->enableExtension($id);
-    header('Content-Type: application/json');
-    if ($result['ok']) {
-        echo json_encode($result);
-    } else {
-        http_response_code(400);
-        echo json_encode($result);
+    try {
+        $result = $manager->enableExtension($id);
+    } catch (\Throwable $e) {
+        $result = ['ok' => false, 'message' => 'Action failed: ' . $e->getMessage()];
     }
+    moothold_ext_respond($result);
 });
 
 // POST /api/extensions/disable - Disable an extension
@@ -451,14 +481,12 @@ Router::api('POST', '/extensions/disable', function () {
 
     $id = $_POST['id'] ?? '';
     $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
-    $result = $manager->disableExtension($id);
-    header('Content-Type: application/json');
-    if ($result['ok']) {
-        echo json_encode($result);
-    } else {
-        http_response_code(400);
-        echo json_encode($result);
+    try {
+        $result = $manager->disableExtension($id);
+    } catch (\Throwable $e) {
+        $result = ['ok' => false, 'message' => 'Action failed: ' . $e->getMessage()];
     }
+    moothold_ext_respond($result);
 });
 
 // POST /api/extensions/uninstall - Uninstall an extension
@@ -469,14 +497,12 @@ Router::api('POST', '/extensions/uninstall', function () {
 
     $id = $_POST['id'] ?? '';
     $manager = new \Moothold\Extension\ExtensionManager(__DIR__);
-    $result = $manager->uninstallExtension($id);
-    header('Content-Type: application/json');
-    if ($result['ok']) {
-        echo json_encode($result);
-    } else {
-        http_response_code(400);
-        echo json_encode($result);
+    try {
+        $result = $manager->uninstallExtension($id);
+    } catch (\Throwable $e) {
+        $result = ['ok' => false, 'message' => 'Action failed: ' . $e->getMessage()];
     }
+    moothold_ext_respond($result);
 });
 
 // POST /api/extensions/update - Update an extension

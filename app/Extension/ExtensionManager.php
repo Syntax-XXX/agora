@@ -101,7 +101,7 @@ class ExtensionManager
                 $version = $config['version'] ?? '0.0.0';
                 
                 // Check safe mode
-                $enabled = true;
+                $enabled = ($config["enabled"] ?? true) !== false;
                 if ($this->isSafeMode()) {
                     $enabled = false;
                 }
@@ -144,7 +144,7 @@ class ExtensionManager
                 $config = json_decode(file_get_contents($configFile), true);
                 if ($config) {
                     $name = $config['name'] ?? $id;
-                    $enabled = true;
+                    $enabled = ($config["enabled"] ?? true) !== false;
                     if ($this->isSafeMode()) {
                         $enabled = false;
                     }

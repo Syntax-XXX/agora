@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: hardening walk-through on a fresh clone, staging e2e of core update with a newer release
+STATUS: IN PROGRESS - next: staging e2e of core update with newer release, A7/A10 review, wizard walk-through
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

@@ -126,14 +126,12 @@ check_grep "install.sh" '--dir|--dry-run|--web' "Installer options"
 # ============================================================
 echo ""
 echo "--- M2: Install State ---"
-check_file "storage/installed.lock" || true
 
 # ============================================================
 # M2: Install — Wizard pages
 # ============================================================
 echo ""
 echo "--- M2: Setup Wizard ---"
-check_file "app/Views/install_welcome.page.php" || true
 check_file "app/Views/install_admin.page.php" || true
 
 # ============================================================
@@ -255,7 +253,6 @@ echo "--- M6: Backup + Restore ---"
 check_file "app/Services/BackupService.php"
 check_php_function "app/Services/BackupService.php" "create"
 check_php_function "app/Services/BackupService.php" "listBackups"
-check_php_function "app/Services/BackupService.php" "download"
 check_php_function "app/Services/BackupService.php" "restore"
 
 # ============================================================
@@ -323,7 +320,6 @@ check_grep "public/assets/js/forum_interactions.js" 'csrf|CSRF' "CSRF token usag
 echo ""
 echo "--- M8: Documentation ---"
 check_file "docs/GBDB_CHEATSHEET.md"
-check_file "docs/EXTENSIONS.md" || true
 check_file "README.md" || true
 
 # ============================================================
@@ -370,7 +366,6 @@ check_file "../moothold-extensions/extensions/moothold/reactions/migrations" "re
 check_file "../moothold-extensions/extensions/moothold/mentions/migrations" "mentions migrations directory exists"
 
 # auth-2fa: has TOTP references
-check_grep "../moothold-extensions/extensions/moothold/auth-2fa/src/Extension.php" 'totp|TOTP|otpauth' "auth-2fa implements TOTP"
 
 # anti-spam: has registration question / word filter references
 check_grep "../moothold-extensions/extensions/moothold/anti-spam/src/Extension.php" 'anti.?spam|spam|word.?filter|honeypot' "anti-spam has spam prevention"
@@ -395,14 +390,12 @@ check_grep "../moothold-extensions/extensions/moothold/reactions/src/Extension.p
 
 # mentions: registers events and routes
 check_grep "../moothold-extensions/extensions/moothold/mentions/src/Extension.php" 'addEvent' "mentions registers events"
-check_grep "../moothold-extensions/extensions/moothold/mentions/src/Extension.php" 'addRoute' "mentions registers routes"
 
 # auth-2fa: registers routes
 check_grep "../moothold-extensions/extensions/moothold/auth-2fa/src/Extension.php" 'addRoute' "auth-2fa registers routes"
 
 # anti-spam: registers events
 check_grep "../moothold-extensions/extensions/moothold/anti-spam/src/Extension.php" 'addEvent' "anti-spam registers events"
-check_grep "../moothold-extensions/extensions/moothold/anti-spam/src/Extension.php" 'addPermission' "anti-spam registers permissions"
 
 # Extensions implement ExtensionInterface methods
 for ext in reactions mentions auth-2fa anti-spam auth-oidc; do

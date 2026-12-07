@@ -45,6 +45,14 @@ final class PostApproval
             ],
             ['id' => $postId]
         );
+        if (!empty($row['is_op'])) {
+            $db = \Moothold\Core\Database::getInstance();
+            $thr = $db->select('threads', [], ['id' => $row['thread_id']])[0] ?? null;
+            if ($thr) {
+                $db->update('posts', ['pending_thread_content' => (string)($thr['content'] ?? '')], ['id' => $postId]);
+                $db->update('threads', ['content' => ''], ['id' => $row['thread_id']]);
+            }
+        }
     }
 
     /**
@@ -78,6 +86,9 @@ final class PostApproval
             ],
             ['id' => $postId]
         );
+        if (!empty($row['is_op'])) {
+            \Moothold\Core\Database::getInstance()->update('threads', ['content' => (string)($row['pending_thread_content'] ?? $row['pending_content'])], ['id' => $row['thread_id']]);
+        }
         return true;
     }
 

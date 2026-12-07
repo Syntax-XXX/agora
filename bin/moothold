@@ -1155,7 +1155,6 @@ switch ($command) {
         e('  ext uninstall <id>          Uninstall an extension');
         e('  ext safe-mode <on|off|>     Manage safe mode');
         e('  ext info <id>               Show extension details');
-        e('  ext search [QUERY]          Search registry for extensions')
         e('');
         e('OIDC commands:');
         e('  oidc add --slug <slug> --issuer <url> --client-id <id> --client-secret <secret> [--auto-create] [--sso-only]');

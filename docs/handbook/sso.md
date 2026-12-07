@@ -54,7 +54,7 @@ php bin/moothold oidc add --slug company \
 | `--issuer` | The issuer URL. Moothold reads `<issuer>/.well-known/openid-configuration` |
 | `--client-id`, `--client-secret` | From the client you created in step 2 |
 | `--auto-create` | Create an Moothold account on the first login |
-| `--sso-only` | Stored with the provider; meant to hide the password form for members. Not enforced yet in the beta |
+| `--sso-only` | Stored with the provider; meant to hide the password form for members. Hides the password form on `/login` for members and rejects local password login for non-admins; admins sign in at `/login?local=1` |
 
 The login page now shows a **Log in with company** button.
 

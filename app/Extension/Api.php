@@ -42,9 +42,24 @@ class Api
     /** @var string */
     private $extensionId;
 
+    /** @var array<string, self> */
+    private static array $instances = [];
+
     public function __construct(string $extensionId)
     {
         $this->extensionId = $extensionId;
+        self::$instances[$extensionId] = $this;
+    }
+
+    /** Fire an event on every registered extension Api; listener errors are logged, never thrown. */
+    public static function fire(string $event, array $args = []): array
+    {
+        $all = [];
+        foreach (self::$instances as $api) {
+            try { foreach ($api->dispatchEvent($event, $args) as $r) { $all[] = $r; } }
+            catch (\Throwable $e) { error_log('Event ' . $event . ' listener failed: ' . $e->getMessage()); }
+        }
+        return $all;
     }
 
     /**

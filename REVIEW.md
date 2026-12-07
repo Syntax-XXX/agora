@@ -363,3 +363,5 @@ clean HEAD install (`bin/moothold install --flavor bare`, then /admin/extensions
        Uninstall removes it again. Screenshots before/after.
     e) Registry.php: signature check is fail-OPEN - if no public key file is found the index is accepted unsigned
        (`if ($pubKeyPath && file_exists(...))`). No key = refuse ("registry key missing"), like the CLI.
+
+(03:00 on staging, screenshots .devteam/shots/g-login-*, g-register-*: 35 FIXED (stray extensions/moothold/reactions removed from git), 37 FIXED (see 53d), 39 FIXED (Api::fire + moothold_event(): post.created, thread.viewed, user.login, user.registered; tests/test_events.py passes against a real extension), 46 FIXED (no admin message / "Real-time" claim on /login + /register, guests' New thread -> /login?next=/new with validated `next`), 38 implemented (login view hides the password form when a provider has sso_only, POST /login rejects non-admins; admins use /login?local=1; docs/handbook/sso.md updated) - 38 enforcement verified by code review + view check only, no automated test yet. 36 FIXED.)

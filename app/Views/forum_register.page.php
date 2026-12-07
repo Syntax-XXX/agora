@@ -35,6 +35,13 @@ if (AuthManager::is_authenticated()) {
     header('Location: /');
     exit;
 }
+
+// Load OIDC providers for SSO buttons
+$oidcProviders = $oidcProviders ?? [];
+$oidcConfigFile = __DIR__ . '/../../storage/config/oidc_providers.json';
+if (empty($oidcProviders) && file_exists($oidcConfigFile)) {
+    $oidcProviders = json_decode(file_get_contents($oidcConfigFile), true) ?: [];
+}
 ?>
 <!DOCTYPE html>
 <html lang="de" data-theme="<?= e($theme) ?>">
@@ -98,9 +105,9 @@ if (AuthManager::is_authenticated()) {
             <p><?= e($lang['register_branding_tagline'] ?? 'Join thousands of members in meaningful discussions.') ?></p>
             <ul class="auth-features">
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['register_feature_1'] ?? 'Create and join threads') ?></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['register_feature_2'] ?? 'Follow topics you care about') ?></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['register_feature_3'] ?? 'Get notified on replies') ?></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['register_feature_4'] ?? 'Customize your profile') ?></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['register_feature_2'] ?? 'Customize your profile') ?></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['register_feature_3'] ?? 'Light and dark mode') ?></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['register_feature_4'] ?? 'Markdown formatting') ?></li>
             </ul>
           </div>
         </div>
@@ -225,32 +232,21 @@ if (AuthManager::is_authenticated()) {
             </button>
           </form>
 
+          <?php if (!empty($oidcProviders)): ?>
           <div class="auth-divider"><span><?= e($lang['register_or'] ?? 'or') ?></span></div>
-
           <div class="auth-oidc">
-            <?php
-            $oidcFile = __DIR__ . '/../../storage/app.config.json';
-            $oidcConfig = [];
-            if (file_exists($oidcFile)) { $oidcConfig = json_decode(file_get_contents($oidcFile), true) ?: []; }
-            $providers = $oidcConfig['oidc_providers'] ?? [];
-            if (!empty($providers)):
-            ?>
-              <?php foreach ($providers as $provider): ?>
-                <a href="/auth/oidc/<?= e($provider['slug'] ?? '') ?>" class="btn btn-secondary btn-block oidc-btn">
-                  <?php if (!empty($provider['icon'])): ?>
-                    <img src="<?= e($provider['icon']) ?>" alt="" class="oidc-icon">
-                  <?php else: ?>
-                    <svg class="oidc-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
-                  <?php endif; ?>
-                  <span><?= e($provider['name'] ?? '') ?></span>
-                </a>
-              <?php endforeach; ?>
-            <?php else: ?>
-              <p style="font-size:var(--text-sm);color:var(--text-muted);text-align:center;margin:0;">
-                <?= e($lang['register_no_oidc'] ?? 'No external providers configured') ?>
-              </p>
-            <?php endif; ?>
+            <?php foreach ($oidcProviders as $provider): ?>
+              <a href="/auth/oidc/<?= e($provider['slug'] ?? '') ?>" class="btn btn-secondary btn-block oidc-btn">
+                <?php if (!empty($provider['icon'])): ?>
+                  <img src="<?= e($provider['icon']) ?>" alt="" class="oidc-icon">
+                <?php else: ?>
+                  <svg class="oidc-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+                <?php endif; ?>
+                <span><?= e($provider['name'] ?? '') ?></span>
+              </a>
+            <?php endforeach; ?>
           </div>
+          <?php endif; ?>
 
           <p class="auth-footer"><?= e($lang['register_has_account'] ?? 'Already have an account?') ?> <a href="/login"><?= e($lang['register_login'] ?? 'Sign in') ?></a></p>
         </div>
@@ -274,7 +270,7 @@ if (AuthManager::is_authenticated()) {
       (function() { var theme = localStorage.getItem('moothold_theme') || 'light'; document.documentElement.setAttribute('data-theme', theme); })();
     </script>
 
-    <!-- Password toggle & strength -->
+    <!-- Password toggle -->
     <script>
       document.querySelectorAll('.form-input-toggle').forEach(function(btn) {
         btn.addEventListener('click', function() {

@@ -10,7 +10,7 @@
         <span><?= e($lang['nav_search'] ?? 'Search') ?></span>
       </a>
       <?php if (AuthManager::is_authenticated()): ?>
-        <a href="/new" class="forum-mobile-tab" aria-label="New thread">
+        <a href="<?= AuthManager::is_authenticated() ? "/new" : "/login?next=/new" ?>" class="forum-mobile-tab" aria-label="New thread">
           <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span><?= e($lang['nav_new'] ?? 'New') ?></span>
         </a>

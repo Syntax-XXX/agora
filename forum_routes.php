@@ -36,6 +36,37 @@ function moothold_lang(): array {
     return $cache = $lang;
 }
 
+/**
+ * Fire a Moothold extension event.
+ * Delegates to \Moothold\Extension\Api::fire() if available.
+ */
+function moothold_event(string $event, array $args = []): array {
+    return class_exists('Moothold\Extension\Api') ? \Moothold\Extension\Api::fire($event, $args) : [];
+}
+/**
+ * Validate a redirect path: must be relative, safe.
+ * Accepts only paths starting with '/' that do NOT start with '//' or '/\'
+ * and contain no ':' before the first '?'.
+ */
+function moothold_validate_redirect(string $path): bool {
+    if ($path === '' || $path[0] !== '/') return false;
+    // Reject protocol-relative URLs and backslash
+    if (strlen($path) >= 2 && $path[1] === '/') return false;
+    if (strlen($path) >= 2 && $path[1] === '\\') return false;
+    // Reject absolute URLs: no ':' before first '?'
+    $qpos = strpos($path, '?');
+    $searchEnd = $qpos !== false ? $qpos : strlen($path);
+    $colon = strpos($path, ':', 1);
+    if ($colon !== false && $colon < $searchEnd) return false;
+    // Reject control characters and newlines
+    for ($i = 0; $i < strlen($path); $i++) {
+        $c = ord($path[$i]);
+        if ($c < 0x20 || $c === 0x7F) return false;
+    }
+    return true;
+}
+
+
 // ─── Public Pages ─────────────────────────────────────────────────────
 
 // Home page
@@ -126,6 +157,8 @@ Router::get('/t/{id}', function ($params) {
     // Increment view count
     $db->incrementViews($threadId);
 
+    // Fire thread.viewed event
+    moothold_event('thread.viewed', [$thread]);
     include __DIR__ . '/app/Views/forum_thread.page.php';
 });
 
@@ -178,8 +211,8 @@ Router::post('/t/{id}/reply', function ($params) {
         exit;
     }
 
-    // Insert post
-    $db->insert('posts', [
+    // Insert post (capture the row data)
+    $replyRow = $db->insert('posts', [
         'thread_id' => $threadId,
         'user_id' => $currentUser->id,
         'username' => $currentUser->username,
@@ -198,6 +231,11 @@ Router::post('/t/{id}/reply', function ($params) {
     // Increment user post count
     $currentUser->incrementPosts();
     $currentUser->save();
+
+    // Fire post.created event (reply)
+    if ($replyRow) {
+        moothold_event('post.created', [$replyRow, 'reply']);
+    }
 
     // Redirect back to thread
     header('Location: /t/' . $threadId);
@@ -271,8 +309,32 @@ Router::any('/login', function () {
 
         $user = \Moothold\Core\Auth\AuthManager::attempt($identifier, $password);
         if ($user !== null) {
-            // Set redirect after login
-            $redirect = $_POST['redirect'] ?? $_GET['redirect'] ?? '/';
+            // sso_only (REVIEW 38): members must use SSO; only admins may sign in locally
+            $__pf = __DIR__ . '/storage/config/oidc_providers.json';
+            $__pv = is_file($__pf) ? (json_decode(file_get_contents($__pf), true) ?: []) : [];
+            $__sso = false; foreach ($__pv as $__p) { if (!empty($__p['sso_only'])) { $__sso = true; } }
+            if ($__sso && ($user->role ?? '') !== 'admin') {
+                \Moothold\Core\Auth\AuthManager::logout();
+                $_SESSION['flash'] = ['error' => 'Password sign-in is disabled. Please use single sign-on.'];
+                header('Location: /login');
+                exit;
+            }
+            // Fire user.login event
+            $userData = [
+                'id' => $user->id,
+                'username' => $user->username,
+                'email' => $user->email ?? '',
+                'role' => $user->role ?? 'member',
+                'created_at' => $user->created_at ?? '',
+            ];
+            moothold_event('user.login', [$userData]);
+
+            // Determine redirect: support next=/path in GET or POST
+            $next = $_GET['next'] ?? $_POST['next'] ?? '';
+            $redirect = '/';
+            if ($next !== '' && moothold_validate_redirect($next)) {
+                $redirect = $next;
+            }
             header('Location: ' . $redirect);
             exit;
         }
@@ -641,6 +703,11 @@ Router::any('/register', function () {
                         }
                     }
 
+                    // Fire user.registered event (strip password_hash)
+                    $userRow = $newUser;
+                    unset($userRow['password_hash']);
+                    moothold_event('user.registered', [$userRow]);
+
                     $_SESSION['flash'] = ['success' => $regMode === 'approval' ? 'Registration received. An administrator has to approve your account before you can log in.' : 'Registration successful! Please check your email for a verification link.'];
                     header('Location: /login?registered=1');
                     exit;
@@ -892,6 +959,12 @@ Router::any('/new', function () {
                 if ($user) {
                     $user->incrementPosts();
                     $user->save();
+                }
+
+                // Fire post.created event (thread)
+                $threadRow = $db->getThread($threadId);
+                if ($threadRow) {
+                    moothold_event('post.created', [$threadRow, 'thread']);
                 }
 
                 $success = true;

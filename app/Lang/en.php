@@ -222,7 +222,7 @@ return [
     'msg_info' => 'No new threads yet.',
     'login_title' => 'Welcome back',
     'login_branding_tagline' => 'Join the conversation. Share ideas. Build community.',
-    'login_feature_1' => 'Real-time discussions',
+    'login_feature_1' => 'Threaded discussions',
     'login_feature_2' => 'Markdown formatting',
     'login_feature_3' => 'Thread notifications',
     'login_feature_4' => 'Extensible with plugins',

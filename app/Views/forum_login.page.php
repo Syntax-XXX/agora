@@ -35,6 +35,26 @@ if (AuthManager::is_authenticated()) {
     header('Location: /');
     exit;
 }
+
+// Load OIDC providers for SSO buttons
+$oidcProviders = $oidcProviders ?? [];
+$oidcConfigFile = __DIR__ . '/../../storage/config/oidc_providers.json';
+if (empty($oidcProviders) && file_exists($oidcConfigFile)) {
+    $oidcProviders = json_decode(file_get_contents($oidcConfigFile), true) ?: [];
+}
+
+// Determine if sso_only mode is active (at least one provider has sso_only=true)
+$isSsoOnly = false;
+foreach ($oidcProviders as $provider) {
+    if (!empty($provider['sso_only'])) {
+        $isSsoOnly = true;
+        break;
+    }
+}
+
+// Check if local override is requested
+$hasLocalOverride = isset($_GET['local']) && $_GET['local'] == '1';
+$showLocalForm = $hasLocalOverride || !$isSsoOnly;
 ?>
 <!DOCTYPE html>
 <html lang="de" data-theme="<?= e($theme) ?>">
@@ -97,10 +117,10 @@ if (AuthManager::is_authenticated()) {
             <h1><?= e($forumName) ?></h1>
             <p><?= e($lang['login_branding_tagline'] ?? 'Join the conversation. Share ideas. Build community.') ?></p>
             <ul class="auth-features">
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['login_feature_1'] ?? 'Real-time discussions') ?></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['login_feature_1'] ?? 'Threaded discussions') ?></li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['login_feature_2'] ?? 'Markdown formatting') ?></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['login_feature_3'] ?? 'Thread notifications') ?></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['login_feature_4'] ?? 'Extensible with plugins') ?></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['login_feature_3'] ?? 'Light and dark mode') ?></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><?= e($lang['login_feature_4'] ?? 'Custom categories') ?></li>
             </ul>
           </div>
         </div>
@@ -126,12 +146,12 @@ if (AuthManager::is_authenticated()) {
             </div>
           <?php endif; ?>
 
+          <?php if ($showLocalForm): ?>
           <form method="POST" action="/login" class="auth-form" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['moothold_csrf_token'] ?? '') ?>">
-            <input type="hidden" name="redirect" value="<?= e($_GET['redirect'] ?? '/') ?>">
-
+            <input type="hidden" name="next" value="<?= e($_GET['next'] ?? $_POST['next'] ?? '') ?>">
             <div class="form-group">
-              <label for="username"><?= e($lang['login_username'] ?? 'Username or Email') ?></label>
+              <label for="username"><?= e($lang['login_username'] ?? 'Username') ?></label>
               <div class="form-input-wrapper">
                 <svg class="form-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 <input type="text" id="username" name="username" class="form-input" value="<?= e($old['username'] ?? '') ?>" autocomplete="username" required aria-describedby="usernameError">
@@ -158,7 +178,7 @@ if (AuthManager::is_authenticated()) {
 
             <div class="form-group form-row">
               <label class="form-checkbox">
-                <input type="checkbox" name="remember" value="1" <?= !empty($old['remember']) ? 'checked' : '' ?>>
+                <input type="checkbox" name="remember" value="1">
                 <span class="checkbox-custom"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
                 <?= e($lang['login_remember'] ?? 'Remember me') ?>
               </label>
@@ -170,30 +190,27 @@ if (AuthManager::is_authenticated()) {
               <span><?= e($lang['login_button'] ?? 'Sign in') ?></span>
             </button>
           </form>
+          <?php endif; ?>
 
+          <?php if (!empty($oidcProviders)): ?>
           <div class="auth-divider"><span><?= e($lang['login_or'] ?? 'or') ?></span></div>
-
           <div class="auth-oidc">
-            <?php
-            $providers = $oidcProviders ?? [];
-            if (!empty($providers)):
-            ?>
-              <?php foreach ($providers as $provider): ?>
-                <a href="/auth/oidc/<?= e($provider['slug'] ?? '') ?>" class="btn btn-secondary btn-block oidc-btn">
-                  <?php if (!empty($provider['icon'])): ?>
-                    <img src="<?= e($provider['icon']) ?>" alt="" class="oidc-icon">
-                  <?php else: ?>
-                    <svg class="oidc-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
-                  <?php endif; ?>
-                  <span><?= e($provider['name'] ?? ('Sign in with ' . ($provider['slug'] ?? ''))) ?></span>
-                </a>
-              <?php endforeach; ?>
-            <?php else: ?>
-              <p style="font-size:var(--text-sm);color:var(--text-muted);text-align:center;margin:0;">
-                <?= e($lang['login_no_oidc'] ?? 'No external providers configured') ?>
-              </p>
-            <?php endif; ?>
+            <?php foreach ($oidcProviders as $provider): ?>
+              <a href="/auth/oidc/<?= e($provider['slug'] ?? '') ?>" class="btn btn-secondary btn-block oidc-btn">
+                <?php if (!empty($provider['icon'])): ?>
+                  <img src="<?= e($provider['icon']) ?>" alt="" class="oidc-icon">
+                <?php else: ?>
+                  <svg class="oidc-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+                <?php endif; ?>
+                <span><?= e($provider['name'] ?? ('Sign in with ' . ($provider['slug'] ?? ''))) ?></span>
+              </a>
+            <?php endforeach; ?>
           </div>
+          <?php endif; ?>
+
+          <?php if ($isSsoOnly && !$hasLocalOverride): ?>
+          <p style="text-align:center;margin-top:12px;"><a href="/login?local=1" style="font-size:var(--text-sm);color:var(--text-muted);text-decoration:none;"><?= e($lang['login_admin_signin'] ?? 'Administrator sign-in') ?></a></p>
+          <?php endif; ?>
 
           <p class="auth-footer"><?= e($lang['login_no_account'] ?? "Don't have an account?") ?> <a href="/register"><?= e($lang['login_signup'] ?? 'Sign up') ?></a></p>
         </div>

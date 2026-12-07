@@ -71,7 +71,7 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
       <!-- Right actions -->
       <div class="forum-header-actions">
         <!-- New thread button (desktop only) -->
-        <a href="/new" class="forum-new-thread-btn">
+        <a href="<?= AuthManager::is_authenticated() ? "/new" : "/login?next=/new" ?>" class="forum-new-thread-btn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span><?= e($lang['nav_new_thread'] ?? 'New thread') ?></span>
         </a>
@@ -153,7 +153,7 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
         <?php if ($unreadCount > 0): ?><span class="forum-nav-badge"><?= $unreadCount ?></span><?php endif; ?>
       </a>
       <?php if (AuthManager::is_authenticated()): ?>
-        <a href="/new">
+        <a href="<?= AuthManager::is_authenticated() ? "/new" : "/login?next=/new" ?>">
           <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <?= e($lang['nav_new_thread'] ?? 'New thread') ?>
         </a>

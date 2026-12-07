@@ -227,7 +227,7 @@ return [
     'msg_info' => 'Noch keine neuen Threads.',
     'login_title' => 'Willkommen zurück',
     'login_branding_tagline' => 'Diskutiere mit. Teile Ideen. Baue Gemeinschaft auf.',
-    'login_feature_1' => 'Diskussionen in Echtzeit',
+    'login_feature_1' => 'Diskussionen in Threads',
     'login_feature_2' => 'Markdown-Formatierung',
     'login_feature_3' => 'Benachrichtigungen zu Threads',
     'login_feature_4' => 'Erweiterbar mit Plugins',

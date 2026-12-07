@@ -326,3 +326,33 @@ if (!function_exists('group_has_permission')) {
         return false;
     }
 }
+
+if (!function_exists('user_can')) {
+    /**
+     * Permission check (REVIEW 57). admin -> always; moderator role -> all; guest -> view_forum only;
+     * member in no group -> defaults (everything except moderate_posts); member in >=1 group -> union of group grants.
+     */
+    function user_can(string $perm): bool
+    {
+        $u = \Moothold\Core\Auth\AuthManager::get_current_user();
+        if ($u === null) { return $perm === 'view_forum'; }
+        $role = (string)($u->role ?? '');
+        if ($role === 'admin' || $role === 'moderator') { return true; }
+        $db = \Moothold\Core\Database::getInstance();
+        $uid = (int)($u->id ?? 0);
+        $groups = $db->select('user_group_members', [], ['user_id' => $uid]);
+        if (!$groups) { return $perm !== 'moderate_posts'; }
+        foreach ($groups as $m) {
+            if ($db->select('user_group_permissions', [], ['group_id' => (int)$m['group_id'], 'permission' => $perm])) { return true; }
+        }
+        return false;
+    }
+
+    /** 403 page unless the current user holds $perm. Guests asking for a member permission go to /login. */
+    function require_perm(string $perm): void
+    {
+        if (user_can($perm)) { return; }
+        if (\Moothold\Core\Auth\AuthManager::get_current_user() === null) { header('Location: /login'); exit; }
+        abort(403, 'You do not have permission to do this.');
+    }
+}

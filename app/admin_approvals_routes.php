@@ -7,7 +7,7 @@ use Moothold\Core\Router;
 // Staff check helper: admin or moderator required
 function moothold_approvals_staff_check(): void {
     $u = \Moothold\Core\Auth\AuthManager::get_current_user();
-    if ($u === null || !in_array($u->role ?? '', ['admin', 'moderator'], true)) {
+    if ($u === null || (!in_array($u->role ?? '', ['admin', 'moderator'], true) && !user_can('moderate_posts'))) {
         http_response_code(403);
         echo 'Forbidden';
         exit;

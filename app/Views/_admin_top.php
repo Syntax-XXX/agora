@@ -3,7 +3,7 @@
 // $pageTitle, optional $adminSubtitle before including. Close with _admin_bottom.php.
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
-\Moothold\Core\Auth\AuthManager::require_admin();
+if (!(in_array($adminActive ?? '', ['reports', 'approvals'], true) && user_can('moderate_posts'))) { \Moothold\Core\Auth\AuthManager::require_admin(); }
 $viewSlots = $viewSlots ?? [];
 $viewSlots['head'] = ($viewSlots['head'] ?? '') . '<link rel="stylesheet" href="/assets/css/admin.css">';
 $adminActive = $adminActive ?? '';

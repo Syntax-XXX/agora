@@ -152,7 +152,7 @@ $unreadCount = 0; // TODO
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V16c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s1 .755 1 1.5z"/><path d="M14 3.23v5.8c2.117.674 3.5 2.22 3.5 4.47 0 2.702-2.103 4.5-4.5 4.5s-4.5-1.798-4.5-4.5c0-2.25 1.383-3.796 3.5-4.47V3.23h1z"/></svg>
                       <?= e($lang['thread_quote'] ?? 'Quote') ?>
                     </button>
-                    <details class="post-report">
+                    <?php if (user_can('report')): ?><details class="post-report">
                       <summary class="post-action-btn">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                         <?= e($lang["thread_report"] ?? "Report") ?>
@@ -163,7 +163,7 @@ $unreadCount = 0; // TODO
                         <input type="text" name="reason" id="report-reason-<?= e($post["id"] ?? "") ?>" minlength="3" maxlength="500" required placeholder="Why are you reporting this post?">
                         <button type="submit" class="btn btn-sm">Send report</button>
                       </form>
-                    </details>                  </footer>
+                    </details><?php endif; ?>                  </footer>
                 <?php endif; ?>
               </div>
             </article>
@@ -171,7 +171,7 @@ $unreadCount = 0; // TODO
         </div>
 
         <!-- Reply form / composer bottom drawer -->
-        <?php if (AuthManager::is_authenticated() && !($thread['locked'] ?? false)): ?>
+        <?php if (AuthManager::is_authenticated() && !($thread['locked'] ?? false) && user_can('reply')): ?>
           <div class="reply-form-wrapper" id="replyFormWrapper">
             <h3><?= e($lang['thread_reply'] ?? 'Reply') ?></h3>
             <form id="replyForm" class="reply-form" method="POST" action="/t/<?= e($thread['id'] ?? '') ?>/reply">

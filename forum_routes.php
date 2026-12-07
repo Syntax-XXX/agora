@@ -78,6 +78,7 @@ Router::get('/', function () {
 
 // Thread listing (all threads)
 Router::get('/threads', function () {
+    require_perm('view_forum');
     $lang = moothold_lang();
     $viewSlots = [];
     include __DIR__ . '/app/Views/forum_home.page.php';
@@ -85,6 +86,7 @@ Router::get('/threads', function () {
 
 // Individual thread page
 Router::get('/t/{id}', function ($params) {
+    require_perm('view_forum');
     $lang = moothold_lang();
     $threadId = (int)($params['id'] ?? 0);
     $viewSlots = [];
@@ -164,6 +166,7 @@ Router::get('/t/{id}', function ($params) {
 
 // POST /t/{id}/reply - Handle thread reply
 Router::post('/t/{id}/reply', function ($params) {
+    if (\Moothold\Core\Auth\AuthManager::is_authenticated()) require_perm('reply');
     if (!\Moothold\Core\Auth\AuthManager::is_authenticated()) {
         header('Location: /login');
         exit;
@@ -919,6 +922,7 @@ Router::get('/verify/{token}', function ($params) {
 
 // GET /new - New thread form (requires login); guests get redirect
 Router::any('/new', function () {
+    if (\Moothold\Core\Auth\AuthManager::is_authenticated()) require_perm('post_thread');
     if (!\Moothold\Core\Auth\AuthManager::is_authenticated()) {
         header('Location: /login');
         exit;
@@ -1016,6 +1020,7 @@ Router::any('/new', function () {
 });
 // GET /latest - Latest threads
 Router::get('/latest', function () {
+    require_perm('view_forum');
     $lang = moothold_lang();
     $viewSlots = [];
 
@@ -1058,6 +1063,7 @@ Router::get('/latest', function () {
 
 // GET /unread - Unread threads
 Router::get('/unread', function () {
+    require_perm('view_forum');
     $lang = moothold_lang();
     $viewSlots = [];
 
@@ -1187,6 +1193,7 @@ Router::any('/settings', function () {
 
 // GET /search - Search
 Router::get('/search', function () {
+    require_perm('view_forum');
     $lang = moothold_lang();
     $viewSlots = [];
 
@@ -1701,6 +1708,7 @@ Router::get('/admin/backups', function () {
 
 // GET /c/{id} - Category threads
 Router::get('/c/{id}', function ($params) {
+    require_perm('view_forum');
     $lang = moothold_lang();
     $viewSlots = [];
 

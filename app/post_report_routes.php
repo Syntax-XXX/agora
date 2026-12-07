@@ -10,6 +10,7 @@ Router::post('/post/{id}/report', function ($params) {
         exit;
     }
 
+    require_perm('report');
     if (!validate_csrf($_POST['csrf_token'] ?? '')) {
         http_response_code(403);
         echo 'Invalid CSRF token.';

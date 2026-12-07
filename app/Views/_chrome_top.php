@@ -74,10 +74,10 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
       <!-- Right actions -->
       <div class="forum-header-actions">
         <!-- New thread button (desktop only) -->
-        <a href="<?= AuthManager::is_authenticated() ? "/new" : "/login?next=/new" ?>" class="forum-new-thread-btn">
+<?php if (user_can('post_thread')): ?>        <a href="<?= AuthManager::is_authenticated() ? "/new" : "/login?next=/new" ?>" class="forum-new-thread-btn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span><?= e($lang['nav_new_thread'] ?? 'New thread') ?></span>
-        </a>
+        </a><?php endif; ?>
 
         <button type="button" class="forum-bell-btn" data-theme-toggle aria-label="Toggle dark mode">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>

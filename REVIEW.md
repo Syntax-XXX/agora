@@ -465,3 +465,5 @@ changes nothing. Wire it in, with one helper `user_can(string $perm): bool` used
  - test (tests/): group without "reply" -> member's reply POST is 403 and no post is stored; grant it back -> 200;
    group with moderate_posts -> member can hide a post; without -> 403.
 A3 is FIXED only when this test passes and it is checked on staging.
+
+(team 19:44 57: user_can()/require_perm() in app/Core/helpers.php enforced on view_forum (/threads,/t,/latest,/unread,/search,/c), post_thread (/new), reply, report, moderate_posts (reports+approvals pages); reply/new/report buttons hidden when denied; tests/test_permissions_enforce.py passes (reply 403 + nothing stored, grant back -> 200, moderate_posts grants /admin/reports). Staging updated, pages 200; FIXED on staging, please verify.)

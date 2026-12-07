@@ -20,17 +20,7 @@ Router::get('/admin/navigation', function () {
     AuthManager::require_admin();
 
     $existingLinks = NavMenu::load();
-    
-    // Prepare form with up to 12 rows (existing + 2 empty)
-    $links = [];
-    foreach ($existingLinks as $index => $link) {
-        $links[$index] = $link;
-    }
-    
-    // Add 2 empty rows for new entries
-    for ($i = count($links); $i < 12; $i++) {
-        $links[$i] = ['label' => '', 'url' => ''];
-    }
+    $links = array_values($existingLinks);
     
     // Set flash messages
     $flash = $_SESSION['flash'] ?? null;
@@ -68,9 +58,20 @@ Router::post('/admin/navigation/save', function () {
     $validLinks = [];
     foreach ($linksData as $index => $link) {
         if (is_array($link)) {
-            $validLinks[$index] = ["label" => $link['label'] ?? '', "url" => $link['url'] ?? ''];
+            $label = $link['label'] ?? '';
+            $url = $link['url'] ?? '';
+            
+            // Skip entry if both label and url are empty
+            if (trim($label) === '' && trim($url) === '') {
+                continue;
+            }
+            
+            $validLinks[$index] = ["label" => $label, "url" => $url];
         }
     }
+    
+    // Reindex with array_values to ensure proper keys
+    $validLinks = array_values($validLinks);
     
     // Save links using NavMenu::save()
     \Moothold\Core\NavMenu::save($validLinks);
@@ -85,4 +86,3 @@ Router::post('/admin/navigation/save', function () {
     redirect('/admin/navigation');
     exit;
 });
-

@@ -19,11 +19,12 @@ require __DIR__ . '/_admin_top.php';
 <li><?= $onboarding['mail'] ? '✓' : '○' ?> Email (SMTP) — <a href="/admin/email">Configure SMTP</a></li>
 <li><?= $onboarding['members'] ? '✓' : '○' ?> Invite members — <a href="/admin/invites">Send invites</a></li>
 </ul></section>
+<?php require_once __DIR__.'/../Core/CronStatus.php'; if (\Moothold\Core\CronStatus::isStale()): ?><div class="alert alert-warning" role="alert"><strong>No background worker has run in the last 24 hours.</strong> Scheduled backups and mail need cron: <code><?= e(\Moothold\Core\CronStatus::cronLine()) ?></code></div><?php endif; ?>
 <section class="admin-settings-section card"><h3>Health</h3>
 <div class="table-wrap"><table class="admin-table"><thead><tr><th>Check</th><th>Status</th></tr></thead><tbody>
 <tr><td>PHP</td><td><?= e((string)$health['php']) ?></td></tr>
 <tr><td>Disk</td><td><?= e(is_callable($health['disk']) ? $health['disk']() : $health['disk']) ?></td></tr>
-<tr><td>Cron</td><td><?= e((string)$health['cron']) ?></td></tr>
+<tr><td>Cron</td><td><?= \Moothold\Core\CronStatus::isStale() ? 'not running' : 'last run '.e(date('Y-m-d H:i', \Moothold\Core\CronStatus::lastRun())) ?></td></tr>
 <tr><td>Mail queue</td><td><?= e(is_callable($health['mail_queue']) ? $health['mail_queue']() : $health['mail_queue']) ?></td></tr>
 <tr><td>Moothold version</td><td><?= e($version) ?></td></tr>
 </tbody></table></div>

@@ -60,6 +60,7 @@ class Worker
      */
     public function runOnce(string $workerId, string $queue = 'default'): array
     {
+        require_once __DIR__ . '/CronStatus.php'; \Moothold\Core\CronStatus::touch();
         $job = $this->queue->claim($workerId, $queue);
         if ($job === null) {
             return ['status' => 'no_job'];

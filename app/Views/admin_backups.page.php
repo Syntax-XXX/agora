@@ -3,6 +3,8 @@
 <?php if (!empty($success)): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>
 <?php if (!empty($error)): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
 
+<?php require_once __DIR__.'/../Core/CronStatus.php'; if (\Moothold\Core\CronStatus::isStale()): ?><div class="alert alert-warning" role="alert"><strong>No background worker has run in the last 24 hours.</strong> Scheduled backups only run when cron is set up. Add this line to your crontab:<br><code><?= e(\Moothold\Core\CronStatus::cronLine()) ?></code></div><?php endif; ?>
+
 <!-- Create Backup Form -->
 <section class="admin-section">
     <div class="admin-section-header">

@@ -14,36 +14,34 @@
 
     <form method="POST" action="/admin/navigation/save" style="display: block;">
         <?= csrf_field() ?>
-        
+
         <div class="admin-table-wrapper" style="overflow-x: auto;">
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th>Label</th>
-                        <th>URL</th>
-                        <th>Order</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <ul class="nav-editor" id="nav-editor">
+                <?php if (!empty($links)): ?>
                     <?php foreach ($links as $index => $link): ?>
-                        <tr>
-                            <td>
-                                <input type="text" name="links[<?= e($index) ?>][label]" value="<?= e($link['label'] ?? '') ?>" class="form-input" placeholder="Enter label" aria-label="Label for row <?= e($index) ?>">
-                            </td>
-                            <td>
-                                <input type="text" name="links[<?= e($index) ?>][url]" value="<?= e($link['url'] ?? '') ?>" class="form-input" placeholder="Enter URL" aria-label="URL for row <?= e($index) ?>">
-                            </td>
-                            <td>
-                                <strong><?= e($index + 1) ?></strong>
-                            </td>
-                        </tr>
+                        <li class="nav-row">
+                            <input type="text" name="links[<?= e($index) ?>][label]" value="<?= e($link['label'] ?? '') ?>" class="form-input" placeholder="Enter label" aria-label="Label for row <?= e($index) ?>">
+                            <input type="text" name="links[<?= e($index) ?>][url]" value="<?= e($link['url'] ?? '') ?>" class="form-input" placeholder="Enter URL" aria-label="URL for row <?= e($index) ?>">
+                            <button type="button" data-act="up" class="btn btn-sm" aria-label="Move up" title="Move up">
+                                ↑
+                            </button>
+                            <button type="button" data-act="down" class="btn btn-sm" aria-label="Move down" title="Move down">
+                                ↓
+                            </button>
+                            <button type="button" data-act="remove" class="btn btn-sm" aria-label="Remove" title="Remove">
+                                Remove
+                            </button>
+                        </li>
                     <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-        
-        <div class="actions" style="margin-top: var(--space-4);">
-            <button type="submit" class="btn btn-primary">Save navigation</button>
+                <?php else: ?>
+                    <p class="empty-state" id="nav-empty">No custom links yet.</p>
+                <?php endif; ?>
+            </ul>
+
+            <div class="actions" style="margin-top: var(--space-4);">
+                <button type="button" id="nav-add" class="btn">Add item</button>
+                <button type="submit" class="btn btn-primary">Save navigation</button>
+            </div>
         </div>
     </form>
 </section>

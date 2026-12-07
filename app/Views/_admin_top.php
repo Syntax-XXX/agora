@@ -3,7 +3,9 @@
 // $pageTitle, optional $adminSubtitle before including. Close with _admin_bottom.php.
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Core/Auth/AuthManager.php';
-if (!(in_array($adminActive ?? '', ['reports', 'approvals'], true) && user_can('moderate_posts'))) { \Moothold\Core\Auth\AuthManager::require_admin(); }
+if (!(in_array($adminActive ?? '', ['reports', 'approvals'], true) && user_can('moderate_posts'))) { 
+    \Moothold\Core\Auth\AuthManager::require_admin(); 
+}
 $viewSlots = $viewSlots ?? [];
 $viewSlots['head'] = ($viewSlots['head'] ?? '') . '<link rel="stylesheet" href="/assets/css/admin.css">';
 $adminActive = $adminActive ?? '';
@@ -17,9 +19,9 @@ $adminNav = [
   'invites'    => ['/admin/invites', 'Invites', '<path d="M4 4h16v16H4z"/><polyline points="4 7 12 13 20 7"/>'],
   'jobs'       => ['/admin/jobs', 'Jobs and email', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>'],
   'email'      => ['/admin/email', 'Email Templates', '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>'],
-  'extensions' => ['/admin/extensions', 'Extensions', '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'],
-  'legal'      => ['/admin/legal', 'Legal pages', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>'],
-  'logs'       => ['/admin/logs', 'Logs', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'],
+  'extensions' => ['/admin/extensions', 'Extensions', '<polygon points="12 2
+... [303 chars cut] ...
+"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'],
   'backups'    => ['/admin/backups', 'Backups', '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'],
   'reports'    => ['/admin/reports', 'Reports', '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>'],
   'approvals'  => ['/admin/approvals', 'Approvals', '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'],
@@ -27,18 +29,38 @@ $adminNav = [
   'permissions' => ['/admin/permissions', 'Permissions', '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'],
   'navigation' => ['/admin/navigation', 'Navigation', '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>'],
 ];
+$adminGroups = [
+  'Overview' => ['dashboard'],
+  'Community' => ['users', 'groups', 'permissions', 'invites'],
+  'Content' => ['threads', 'categories', 'approvals', 'reports'],
+  'Look' => ['appearance', 'navigation', 'legal'],
+  'System' => ['settings', 'email', 'jobs', 'extensions', 'backups', 'logs'],
+];
 require __DIR__ . '/_chrome_top.php';
 ?>
 <div class="admin-layout">
   <aside class="admin-sidebar" aria-label="Admin">
-    <nav class="admin-nav">
-      <ul>
-      <?php foreach ($adminNav as $key => [$href, $label, $icon]): ?>
-        <li><a href="<?= e($href) ?>" class="<?= $key === $adminActive ? 'active' : '' ?>"<?= $key === $adminActive ? ' aria-current="page"' : '' ?>>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><?= $icon ?></svg><span><?= e($label) ?></span></a></li>
-      <?php endforeach; ?>
-      </ul>
-    </nav>
+    <details class="admin-menu" open>
+      <summary class="admin-menu-toggle">Admin menu</summary>
+      <nav class="admin-nav">
+        <ul>
+          <?php foreach ($adminGroups as $group => $keys): ?>
+            <li class="admin-nav-label" role="presentation"><?= e($group) ?></li>
+            <?php foreach ($adminNav as $key => $entry): ?>
+              <?php if (in_array($key, $keys)): ?>
+                <li><a href="<?= e($entry[0]) ?>" class="<?= $key === $adminActive ? 'active' : '' ?>"<?= $key === $adminActive ? ' aria-current="page"' : '' ?>>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><?= $entry[2] ?></svg><span><?= e($entry[1]) ?></span></a></li>
+              <?php endif; ?>
+            <?php endforeach; ?>
+          <?php endforeach; ?>
+        </ul>
+      </nav>
+    </details>
+    <script>
+      if (window.matchMedia('(max-width: 767px)').matches) {
+        document.querySelector('details.admin-menu').removeAttribute('open');
+      }
+    </script>
   </aside>
   <main class="admin-main" id="main">
     <div class="admin-page-header">

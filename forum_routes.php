@@ -315,6 +315,7 @@ Router::any('/login', function () {
             $__sso = false; foreach ($__pv as $__p) { if (!empty($__p['sso_only'])) { $__sso = true; } }
             if ($__sso && ($user->role ?? '') !== 'admin') {
                 \Moothold\Core\Auth\AuthManager::logout();
+                if (session_status() !== PHP_SESSION_ACTIVE) { session_start(['save_path' => '/tmp', 'cookie_path' => '/', 'cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'use_strict_mode' => true]); }
                 $_SESSION['flash'] = ['error' => 'Password sign-in is disabled. Please use single sign-on.'];
                 header('Location: /login');
                 exit;
@@ -1537,6 +1538,8 @@ Router::get('/admin/users.csv', function () {
     }
     exit;
 });
+
+require_once __DIR__ . '/app/admin_reports_routes.php';
 
 // GET /media/{file} - serve uploaded branding images (whitelisted names only)
 Router::get('/media/{file}', function ($params) {

@@ -69,6 +69,7 @@ def main():
         check("no PHP errors in server log", not re.search(r"Fatal|Warning|Notice|Error", txt), txt[-300:])
     finally:
         log.flush()
+        if fails: print(open(os.path.join(tmp, "server.log")).read()[:1500])
         srv.terminate(); srv.wait(timeout=10)
         shutil.rmtree(tmp, ignore_errors=True)
     print("FAILED: %s" % fails if fails else "ALL PASSED")

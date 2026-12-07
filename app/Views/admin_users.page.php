@@ -78,6 +78,7 @@ $lang = function_exists('moothold_lang') ? moothold_lang() : (require __DIR__ . 
                                 </td>
                                 <td class="actions-cell">
                                     <div class="actions-btn-group">
+                                        <a class="btn btn-outline" href="/admin/users/<?= e($u->id) ?>/edit">Edit</a>
                                         <?php if ($u->role !== 'admin'): ?>
                                         <form action="/admin/users/action/<?= e($u->id) ?>" method="POST" style="display:inline">
                                             <?= csrf_field() ?>

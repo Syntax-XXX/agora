@@ -60,6 +60,9 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
           <span><?= e($lang['nav_unread'] ?? 'Unread') ?></span>
           <?php if ($unreadCount > 0): ?><span class="forum-nav-badge"><?= $unreadCount ?></span><?php endif; ?>
         </a>
+        <?php require_once __DIR__ . '/../Core/NavMenu.php'; foreach (\Moothold\Core\NavMenu::load() as $nl): ?>
+        <a href="<?= e($nl['url']) ?>"><span><?= e($nl['label']) ?></span></a>
+        <?php endforeach; ?>
       </nav>
 
       <!-- Search (expanding on desktop) -->
@@ -152,6 +155,9 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
         <?= e($lang['nav_unread'] ?? 'Unread') ?>
         <?php if ($unreadCount > 0): ?><span class="forum-nav-badge"><?= $unreadCount ?></span><?php endif; ?>
       </a>
+ <?php foreach (\Moothold\Core\NavMenu::load() as $nl): ?>
+      <a href="<?= e($nl['url']) ?>"><?= e($nl['label']) ?></a>
+      <?php endforeach; ?>
       <?php if (AuthManager::is_authenticated()): ?>
         <a href="<?= AuthManager::is_authenticated() ? "/new" : "/login?next=/new" ?>">
           <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>

@@ -54,7 +54,8 @@ usort($available, function($a, $b) use ($stabilityOrder) {
     $sa = $stabilityOrder[$a['stability'] ?? 'placeholder'] ?? 3;
     $sb = $stabilityOrder[$b['stability'] ?? 'placeholder'] ?? 3;
     if ($sa !== $sb) return $sa - $sb;
-    return strcmp($a['name'] ?? '', $b['name'] ?? '');
+    $n = function($p){ $v = $p['name'] ?? ($p['id'] ?? ''); return is_array($v) ? (string)($v['en'] ?? reset($v) ?: '') : (string)$v; };
+    return strcmp($n($a), $n($b));
 });
 ?>
 <?php $pageTitle='Extensions'; $adminActive='extensions'; $adminSubtitle='Install, enable and update extensions.'; require __DIR__.'/_admin_top.php'; ?>

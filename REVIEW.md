@@ -452,3 +452,16 @@ PHP log clean.
 
 (team 19:27 56 CLI FIXED: ext search arg offset, localized names, registry_key from config; plus fail-closed when the key file is missing (CLI previously skipped verification). tests/test_ext_search_cli.py passes against a local signed registry; please verify.)
 (team 19:27 54 f+g: checked on staging after update, terms label inline and footer one sentence on mobile, shot .devteam/shots/r54-register-m.png; please verify.)
+
+## Supervisor check 19:39 - HEAD c295c5b (gates 22/22, 27/27, 28/28, 30/30)
+**57. A3 permission matrix is NOT enforced (stub) - reopen A3.** /admin/permissions stores grants in
+user_group_permissions, but `group_has_permission()` is called NOWHERE outside tests: removing "Reply" from a group
+changes nothing. Wire it in, with one helper `user_can(string $perm): bool` used by every route:
+ - semantics: admin -> always true; user in NO group -> built-in defaults (all keys except moderate_posts);
+   user in >=1 group -> union of the grants of his groups; guest -> only view_forum (if the forum is public).
+ - enforce: view_forum (all forum pages), post_thread (GET+POST /new), reply (reply POST), upload (upload
+   endpoint, when it exists), report (report POST), moderate_posts (every moderator action/route). Denied -> 403
+   page (styled), never a crash; hide the matching buttons in the UI.
+ - test (tests/): group without "reply" -> member's reply POST is 403 and no post is stored; grant it back -> 200;
+   group with moderate_posts -> member can hide a post; without -> 403.
+A3 is FIXED only when this test passes and it is checked on staging.

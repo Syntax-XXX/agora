@@ -2,400 +2,265 @@
 
 namespace Moothold\Services;
 
-require_once __DIR__.'/../Extension/Registry.php';
-require_once __DIR__.'/BackupService.php';
+require_once __DIR__ . '/../Extension/Registry.php';
+require_once __DIR__ . '/BackupService.php';
 
+/**
+ * Core updater (A8). The release info comes from the signed registry index
+ * (index['core'] = {version, download, sha256, changelog}); the package is a tar.gz
+ * whose sha256 is part of the signed index. Nothing is extracted outside storage/tmp
+ * until every entry path was validated; the old tree is kept in storage/update-old
+ * so rollback() can restore it.
+ */
 class CoreUpdater
 {
+    private const REPLACE = ['app', 'public', 'bin', 'config', 'forum_routes.php', 'VERSION'];
+    private const KEEP_CONFIG = ['registry.pub', 'registry.local.json'];
+
     private string $basePath;
 
     public function __construct(?string $basePath = null)
     {
-        $this->basePath = $basePath ?? dirname(__DIR__, 2);
+        $this->basePath = rtrim($basePath ?? dirname(__DIR__, 2), '/');
     }
 
     public function currentVersion(): string
     {
-        $versionFile = $this->basePath . '/VERSION';
-        if (!file_exists($versionFile)) {
-            return '0.0.0';
-        }
-        return trim(file_get_contents($versionFile));
+        $f = $this->basePath . '/VERSION';
+        $v = is_file($f) ? trim((string)file_get_contents($f)) : '';
+        return $v !== '' ? $v : '0.0.0';
     }
 
     public function check(): array
     {
-        $registry = new \Moothold\Extension\Registry($this->basePath);
-        $index = $registry->fetchIndex();
-        
-        if (isset($index['error'])) {
-            return [
-                'has_update' => false,
-                'current' => $this->currentVersion(),
-                'error' => $index['error']
-            ];
+        $cur = $this->currentVersion();
+        $idx = (new \Moothold\Extension\Registry($this->basePath))->fetchIndex();
+        if (isset($idx['error'])) {
+            return ['has_update' => false, 'current' => $cur, 'error' => (string)$idx['error']];
         }
-        
-        $core = $index['core'] ?? [];
-        if (!is_array($core) || !isset($core['version']) || !isset($core['download']) || !isset($core['sha256']) || !isset($core['changelog'])) {
-            return [
-                'has_update' => false,
-                'current' => $this->currentVersion(),
-                'version' => '0.0.0',
-                'download' => '',
-                'sha256' => '',
-                'changelog' => ''
-            ];
+        $core = $idx['index']['core'] ?? null;
+        if (!is_array($core) || empty($core['version'])) {
+            return ['has_update' => false, 'current' => $cur];
         }
-        
-        $currentVersion = $this->currentVersion();
-        $hasUpdate = version_compare($core['version'], $currentVersion, '>');
-        
         return [
-            'has_update' => $hasUpdate,
-            'current' => $currentVersion,
-            'version' => $core['version'],
-            'download' => $core['download'],
-            'sha256' => $core['sha256'],
-            'changelog' => $core['changelog']
+            'has_update' => version_compare((string)$core['version'], $cur, '>'),
+            'current' => $cur,
+            'version' => (string)$core['version'],
+            'download' => (string)($core['download'] ?? ''),
+            'sha256' => (string)($core['sha256'] ?? ''),
+            'changelog' => (string)($core['changelog'] ?? ''),
         ];
     }
 
     public function apply(): array
     {
-        $check = $this->check();
-        if (!$check['has_update']) {
-            return [
-                'ok' => false,
-                'message' => 'No update available'
-            ];
+        $c = $this->check();
+        if (empty($c['has_update'])) {
+            return ['ok' => false, 'message' => $c['error'] ?? 'No update available'];
         }
-        
-        $downloadUrl = $check['download'];
-        $expectedSha256 = $check['sha256'];
-        
-        $tempFile = $this->basePath . '/storage/tmp/update.tar.gz';
-        
-        $context = [
-            'http' => [
-                'method' => 'GET',
-                'header' => 'User-Agent: Moothold-Updater' . "\r\n" . "Content-Type: application/octet-stream",
-                'timeout' => 120
-            ]
-        ];
-        
-        $file = @file_get_contents($downloadUrl, false, stream_context_create($context));
-        if ($file === false) {
-            return [
-                'ok' => false,
-                'message' => 'Failed to download update'
-            ];
+        $dir = $this->basePath . '/storage/tmp';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
         }
-        
-        $fileHandle = fopen($tempFile, 'wb');
-        if (!$fileHandle) {
-            return [
-                'ok' => false,
-                'message' => 'Failed to write temporary file'
-            ];
+        $ctx = stream_context_create(['http' => ['timeout' => 120, 'user_agent' => 'Moothold-Updater']]);
+        $data = @file_get_contents($c['download'], false, $ctx);
+        if ($data === false) {
+            return ['ok' => false, 'message' => 'Failed to download update'];
         }
-        
-        fwrite($fileHandle, $file);
-        fclose($fileHandle);
-        
-        // Validate SHA256
-        $actualSha256 = hash_file('sha256', $tempFile);
-        if (strtolower($expectedSha256) !== strtolower($actualSha256)) {
-            unlink($tempFile);
-            return [
-                'ok' => false,
-                'message' => 'SHA-256 mismatch'
-            ];
+        $tmp = $dir . '/update_' . bin2hex(random_bytes(6)) . '.tar.gz';
+        file_put_contents($tmp, $data);
+        try {
+            return $this->applyArchive($tmp, $c['sha256']);
+        } finally {
+            @unlink($tmp);
         }
-        
-        // Validate archive
-        if (!class_exists('\PharData')) {
-            unlink($tempFile);
-            return [
-                'ok' => false,
-                'message' => 'PharData extension is not available'
-            ];
-        }
-        
-        $phar = new \PharData($tempFile);
-        
-        // Check for unsafe paths
-        $iterator = new \RecursiveIteratorIterator($phar);
-        foreach ($iterator as $entry) {
-            $path = $entry->getPath();
-            if (strpos($path, '..') !== false || strpos($path, '/') === 0 || strpos($path, '\') !== false || strpos($path, '\0') !== false) {
-                unlink($tempFile);
-                return [
-                    'ok' => false,
-                    'message' => 'Unsafe path in archive'
-                ];
-            }
-        }
-        
-        // Extract to temporary directory
-        $tempDir = $this->basePath . '/storage/tmp/update_' . uniqid();
-        $extracted = $this->extractArchive($phar, $tempDir);
-        if (!$extracted) {
-            unlink($tempFile);
-            return [
-                'ok' => false,
-                'message' => 'Failed to extract archive'
-            ];
-        }
-        
-        // Find root directory with VERSION file
-        $rootDir = null;
-        $versionFile = $tempDir . '/VERSION';
-        if (file_exists($versionFile)) {
-            $rootDir = $tempDir;
-        } else {
-            $dirs = new \DirectoryIterator($tempDir);
-            foreach ($dirs as $dir) {
-                if ($dir->isDir() && file_exists($dir->getPathname() . '/VERSION')) {
-                    $rootDir = $dir->getPathname();
-                    break;
-                }
-            }
-        }
-        
-        if (!$rootDir) {
-            unlink($tempFile);
-            unlink($tempDir);
-            return [
-                'ok' => false,
-                'message' => 'Archive has no VERSION file'
-            ];
-        }
-        
-        // Verify new version is newer
-        $newVersion = trim(file_get_contents($rootDir . '/VERSION'));
-        if (!version_compare($newVersion, $this->currentVersion(), '>')) {
-            unlink($tempFile);
-            unlink($tempDir);
-            return [
-                'ok' => false,
-                'message' => 'Not a newer version than installed'
-            ];
-        }
-        
-        // Create backup
-        $backupService = new \Moothold\Services\BackupService($this->basePath);
-        $backupService->create('pre_update');
-        
-        // Write maintenance lock
-        file_put_contents($this->basePath . '/storage/maintenance.lock', date('c'));
-        
-        // Move and copy files
-        $oldPath = $this->basePath . '/storage/update-old';
-        if (is_dir($oldPath)) {
-            $this->rmTree($oldPath);
-        }
-        
-        $pathsToMove = [
-            'app',
-            'public',
-            'bin',
-            'config',
-            'forum_routes.php',
-            'VERSION'
-        ];
-        
-        foreach ($pathsToMove as $path) {
-            $source = $rootDir . '/' . $path;
-            $target = $this->basePath . '/' . $path;
-            
-            if (is_dir($source)) {
-                $this->copyTree($source, $this->basePath . '/storage/update-old/' . $path);
-                $this->copyTree($source, $target);
-            } else if (is_file($source)) {
-                $this->copyTree($source, $this->basePath . '/storage/update-old/' . $path);
-                $this->copyTree($source, $target);
-            }
-        }
-        
-        // Copy config files back
-        $configDir = $this->basePath . '/config';
-        $configFiles = [
-            'registry.pub',
-            'registry.local.json'
-        ];
-        
-        foreach ($configFiles as $file) {
-            $source = $rootDir . '/config/' . $file;
-            if (file_exists($source)) {
-                $this->copyTree($source, $this->basePath . '/storage/update-old/' . $file);
-                $this->copyTree($source, $configDir . '/' . $file);
-            }
-        }
-        
-        // Remove temporary files
-        unlink($tempFile);
-        
-        return [
-            'ok' => true,
-            'message' => 'Updated to ' . $newVersion,
-            'version' => $newVersion
-        ];
     }
 
-    private function extractArchive(\PharData $phar, string $targetDir): bool
+    public function applyArchive(string $tarGzPath, string $expectedSha256): array
     {
-        if (!is_dir($targetDir)) {
-            mkdir($targetDir, 0755, true);
+        $expectedSha256 = strtolower(trim($expectedSha256));
+        if ($expectedSha256 === '') {
+            return ['ok' => false, 'message' => 'missing sha256', 'version' => null];
         }
-        
-        $iterator = new \RecursiveIteratorIterator($phar);
-        foreach ($iterator as $entry) {
-            $path = $entry->getPath();
-            $fullPath = $targetDir . '/' . $path;
-            
-            if ($entry->isDir()) {
-                if (!is_dir($fullPath)) {
-                    mkdir($fullPath, 0755, true);
+        $real = realpath($tarGzPath);
+        if ($real === false || !hash_equals($expectedSha256, strtolower((string)hash_file('sha256', $real)))) {
+            return ['ok' => false, 'message' => 'SHA-256 mismatch', 'version' => null];
+        }
+        $tmpBase = $this->basePath . '/storage/tmp';
+        if (!is_dir($tmpBase)) {
+            @mkdir($tmpBase, 0755, true);
+        }
+        $copy = null;
+        $work = $tmpBase . '/update_' . bin2hex(random_bytes(6));
+        try {
+            if (!str_ends_with($real, '.tar.gz')) {
+                $copy = $tmpBase . '/upd_' . bin2hex(random_bytes(6)) . '.tar.gz';
+                copy($real, $copy);
+                $real = $copy;
+            }
+            if (!$this->rawNamesSafe($real)) {
+                return ['ok' => false, 'message' => 'unsafe path in archive', 'version' => null];
+            }
+            $phar = new \PharData($real);
+            $prefix = 'phar://' . $real . '/';
+            // 1. validate every entry path before anything is written
+            foreach (new \RecursiveIteratorIterator($phar, \RecursiveIteratorIterator::SELF_FIRST) as $entry) {
+                $rel = substr($entry->getPathname(), strlen($prefix));
+                if ($rel === '' || str_contains($rel, '..') || $rel[0] === '/' || str_contains($rel, '\\') || str_contains($rel, "\0")) {
+                    return ['ok' => false, 'message' => 'unsafe path in archive', 'version' => null];
                 }
+            }
+            mkdir($work, 0755, true);
+            $phar->extractTo($work, null, true);
+            // 2. locate root (dir holding VERSION)
+            $root = null;
+            if (is_file($work . '/VERSION')) {
+                $root = $work;
             } else {
-                $content = $entry->getStream()->read($entry->getSize());
-                $file = fopen($fullPath, 'wb');
-                if (!$file) {
-                    return false;
+                foreach (glob($work . '/*', GLOB_ONLYDIR) ?: [] as $d) {
+                    if (is_file($d . '/VERSION')) { $root = $d; break; }
                 }
-                fwrite($file, $content);
-                fclose($file);
             }
+            if ($root === null) {
+                return ['ok' => false, 'message' => 'archive has no VERSION', 'version' => null];
+            }
+            $new = trim((string)file_get_contents($root . '/VERSION'));
+            if ($new === '' || !version_compare($new, $this->currentVersion(), '>')) {
+                return ['ok' => false, 'message' => 'not newer than installed', 'version' => null];
+            }
+            // 3. backup, lock, swap
+            try { (new BackupService())->create('pre_update'); } catch (\Throwable $e) { /* backup is best effort */ }
+            $lock = $this->basePath . '/storage/maintenance.lock';
+            file_put_contents($lock, date('c'));
+            $old = $this->basePath . '/storage/update-old';
+            $this->rmTree($old);
+            mkdir($old, 0755, true);
+            try {
+                foreach (self::REPLACE as $name) {
+                    if (!file_exists($root . '/' . $name)) {
+                        continue;
+                    }
+                    $live = $this->basePath . '/' . $name;
+                    if (file_exists($live) && !rename($live, $old . '/' . $name)) {
+                        throw new \RuntimeException("cannot move $name");
+                    }
+                    $this->copyTree($root . '/' . $name, $live);
+                }
+                foreach (self::KEEP_CONFIG as $f) {
+                    if (is_file($old . '/config/' . $f)) {
+                        @mkdir($this->basePath . '/config', 0755, true);
+                        copy($old . '/config/' . $f, $this->basePath . '/config/' . $f);
+                    }
+                }
+            } catch (\Throwable $e) {
+                $this->rollback();
+                return ['ok' => false, 'message' => 'update failed, rolled back: ' . $e->getMessage(), 'version' => null];
+            }
+            @unlink($lock);
+            return ['ok' => true, 'message' => 'Updated to ' . $new, 'version' => $new];
+        } finally {
+            if ($copy !== null) {
+                @unlink($copy);
+            }
+            $this->rmTree($work);
         }
-        
-        return true;
     }
 
-    private function copyTree(string $source, string $destination): void
+    public function rollback(): array
     {
-        if (!is_dir($source)) {
+        $old = $this->basePath . '/storage/update-old';
+        if (!is_dir($old)) {
+            return ['ok' => false, 'message' => 'nothing to roll back'];
+        }
+        foreach (scandir($old) ?: [] as $name) {
+            if ($name === '.' || $name === '..') {
+                continue;
+            }
+            $live = $this->basePath . '/' . $name;
+            if (is_dir($live) && !is_link($live)) {
+                $this->rmTree($live);
+            } elseif (file_exists($live)) {
+                @unlink($live);
+            }
+            rename($old . '/' . $name, $live);
+        }
+        @rmdir($old);
+        @unlink($this->basePath . '/storage/maintenance.lock');
+        return ['ok' => true, 'message' => 'Rolled back to previous version'];
+    }
+
+    /** Scan the raw tar headers (PharData silently drops bad names, we want to refuse them). */
+    private function rawNamesSafe(string $gz): bool
+    {
+        $h = @gzopen($gz, 'rb');
+        if (!$h) {
+            return false;
+        }
+        $longName = null;
+        $ok = true;
+        while (($blk = gzread($h, 512)) !== false && strlen($blk) === 512) {
+            if (trim($blk, "\0") === '') {
+                break;
+            }
+            $name = rtrim(substr($blk, 0, 100), "\0");
+            $prefix = rtrim(substr($blk, 345, 155), "\0");
+            if ($prefix !== '') {
+                $name = $prefix . '/' . $name;
+            }
+            if ($longName !== null) {
+                $name = $longName;
+                $longName = null;
+            }
+            $size = (int)octdec(trim(substr($blk, 124, 12), "\0 "));
+            $type = $blk[156];
+            $data = $size > 0 ? gzread($h, (int)(ceil($size / 512) * 512)) : '';
+            if ($type === 'L') {
+                $longName = rtrim(substr((string)$data, 0, $size), "\0");
+                continue;
+            }
+            if ($name === '' || $name[0] === '/' || str_contains($name, '..') || str_contains($name, '\\')) {
+                $ok = false;
+                break;
+            }
+        }
+        gzclose($h);
+        return $ok;
+    }
+
+    private function copyTree(string $src, string $dst): void
+    {
+        if (is_file($src)) {
+            @mkdir(dirname($dst), 0755, true);
+            copy($src, $dst);
             return;
         }
-        
-        if (!is_dir($destination)) {
-            mkdir($destination, 0755, true);
-        }
-        
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($source, \RecursiveDirectoryIterator::SKIP_DOTS),
+        @mkdir($dst, 0755, true);
+        $it = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS),
             \RecursiveIteratorIterator::SELF_FIRST
         );
-        
-        foreach ($iterator as $item) {
-            $relativePath = str_replace($source, $destination, $item->getPathname());
-            
+        foreach ($it as $item) {
+            $target = $dst . '/' . substr($item->getPathname(), strlen($src) + 1);
             if ($item->isDir()) {
-                if (!is_dir($relativePath)) {
-                    mkdir($relativePath, 0755, true);
-                }
+                @mkdir($target, 0755, true);
             } else {
-                copy($item->getPathname(), $relativePath);
+                copy($item->getPathname(), $target);
             }
         }
     }
 
     private function rmTree(string $dir): void
     {
-        if (!is_dir($dir)) {
+        if (!is_dir($dir) || is_link($dir)) {
             return;
         }
-        
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($dir, \RecursiveDirectoryIterator::SKIP_DOTS),
+        $it = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
             \RecursiveIteratorIterator::CHILD_FIRST
         );
-        
-        foreach ($iterator as $item) {
-            if ($item->isDir()) {
-                rmdir($item->getPathname());
-            } else {
-                unlink($item->getPathname());
-            }
+        foreach ($it as $item) {
+            $item->isDir() && !$item->isLink() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
         }
-        
-        rmdir($dir);
-    }
-
-    private function moveToOld(string $name): void
-    {
-        $source = $this->basePath . '/' . $name;
-        $destination = $this->basePath . '/storage/update-old/' . $name;
-        
-        if (is_dir($source)) {
-            if (is_dir($destination)) {
-                $this->rmTree($destination);
-            }
-            $this->copyTree($source, $destination);
-        } else if (is_file($source)) {
-            if (is_file($destination)) {
-                unlink($destination);
-            }
-            copy($source, $destination);
-        }
-    }
-
-    private function rollback(): array
-    {
-        $oldPath = $this->basePath . '/storage/update-old';
-        if (!is_dir($oldPath)) {
-            return [
-                'ok' => false,
-                'message' => 'Nothing to roll back'
-            ];
-        }
-        
-        // Restore files
-        $pathsToRestore = [
-            'app',
-            'public',
-            'bin',
-            'config',
-            'forum_routes.php',
-            'VERSION'
-        ];
-        
-        foreach ($pathsToRestore as $path) {
-            $source = $oldPath . '/' . $path;
-            $target = $this->basePath . '/' . $path;
-            
-            if (is_dir($source)) {
-                $this->copyTree($source, $target);
-            } else if (is_file($source)) {
-                $this->copyTree($source, $target);
-            }
-        }
-        
-        // Restore config files
-        $configDir = $this->basePath . '/config';
-        $configFiles = [
-            'registry.pub',
-            'registry.local.json'
-        ];
-        
-        foreach ($configFiles as $file) {
-            $source = $oldPath . '/' . $file;
-            if (is_file($source)) {
-                $this->copyTree($source, $configDir . '/' . $file);
-            }
-        }
-        
-        // Remove maintenance lock
-        $lockFile = $this->basePath . '/storage/maintenance.lock';
-        if (file_exists($lockFile)) {
-            unlink($lockFile);
-        }
-        
-        $this->rmTree($oldPath);
-        
-        return [
-            'ok' => true,
-            'message' => 'Rolled back successfully'
-        ];
+        @rmdir($dir);
     }
 }

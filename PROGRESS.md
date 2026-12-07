@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: M14 A3 permission matrix + profile edit, A1 nav editor + theme import/export, A7-A9, A11, then M15 core. A3 groups + A4 approval queue done.
+STATUS: IN PROGRESS - next: M14 A3 profile edit, A1 nav editor + theme import/export, A7-A9, A11, then M15 core. A3 groups + permission matrix + A4 approval queue done.
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

@@ -314,3 +314,15 @@ function dump(mixed $value): void {
         echo '<pre>' . htmlspecialchars(print_r($value, true)) . '</pre>';
     }
 }
+
+if (!function_exists('group_has_permission')) {
+    function group_has_permission(int $userId, string $permission): bool
+    {
+        $db = \Moothold\Core\Database::getInstance();
+        foreach ($db->select('user_group_members', [], ['user_id' => $userId]) as $m) {
+            $rows = $db->select('user_group_permissions', [], ['group_id' => (int)$m['group_id'], 'permission' => $permission]);
+            if (count($rows) > 0) return true;
+        }
+        return false;
+    }
+}

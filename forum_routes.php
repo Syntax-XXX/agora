@@ -239,6 +239,7 @@ Router::post('/t/{id}/reply', function ($params) {
     $currentUser->incrementPosts();
     $currentUser->save();
 
+    if ($replyRow && !$heldForApproval) { require_once __DIR__ . '/app/Core/Notifier.php'; \Moothold\Core\Notifier::onReply($replyRow + ['username' => $currentUser->username]); }
     // Fire post.created event (reply)
     if ($replyRow && !$heldForApproval) {
         moothold_event('post.created', [$replyRow, 'reply']);
@@ -1218,12 +1219,7 @@ Router::get('/search', function () {
 });
 
 // GET /notifications - Notifications page
-Router::get('/notifications', function () {
-    $lang = moothold_lang();
-    $viewSlots = [];
 
-    include __DIR__ . '/app/Views/notifications.page.php';
-});
 
 // ─── Legal Pages ──────────────────────────────────────────────────────
 
@@ -1564,6 +1560,7 @@ Router::get('/admin/users.csv', function () {
 require_once __DIR__ . '/app/admin_groups_routes.php';
 require_once __DIR__ . '/app/admin_permissions_routes.php';
 require_once __DIR__ . '/app/admin_nav_routes.php';
+require_once __DIR__ . '/app/notification_routes.php';
 require_once __DIR__ . '/app/post_edit_routes.php';
 require_once __DIR__ . '/app/admin_theme_io_routes.php';
 require_once __DIR__ . '/app/admin_user_edit_routes.php';
@@ -1790,16 +1787,7 @@ Router::get('/c/{id}', function ($params) {
 
 // ─── API ──────────────────────────────────────────────────────────────
 
-// GET /api/notifications/count
-Router::get('/api/notifications/count', function () {
-    header('Content-Type: application/json');
-    if (!\Moothold\Core\Auth\AuthManager::is_authenticated()) {
-        echo json_encode(['count' => 0]);
-        exit;
-    }
-    // Simple stub - no notification table yet
-    echo json_encode(['count' => 0]);
-});
+
 
 // ─── Install Wizard Routes ────────────────────────────────────────
 

@@ -89,6 +89,7 @@ final class PostApproval
         if (!empty($row['is_op'])) {
             \Moothold\Core\Database::getInstance()->update('threads', ['content' => (string)($row['pending_thread_content'] ?? $row['pending_content'])], ['id' => $row['thread_id']]);
         }
+        if (empty($row['is_op'])) { require_once __DIR__ . '/Notifier.php'; \Moothold\Core\Notifier::onReply($row); }
         return true;
     }
 

@@ -7,6 +7,8 @@ if (!isset($lang)) { $lang = is_file(__DIR__.'/../Lang/en.php') ? (require __DIR
 if (!isset($forumName)) { $cf = __DIR__.'/../../storage/app.config.json'; $cfg = is_file($cf) ? (json_decode(file_get_contents($cf), true) ?: []) : []; $forumName = $cfg['forum_name'] ?? $cfg['site_name'] ?? 'Moothold'; }
 if (!isset($theme)) { $theme = $_COOKIE['moothold_theme'] ?? 'light'; if ($theme === 'system') $theme = 'light'; }
 if (!isset($unreadCount)) $unreadCount = 0;
+$notifCount = 0;
+if (\Moothold\Core\Auth\AuthManager::is_authenticated() && ($__nu = \Moothold\Core\Auth\AuthManager::get_current_user())) { require_once __DIR__ . '/../Core/Notifier.php'; $notifCount = \Moothold\Core\Notifier::unreadCount((int)$__nu->id); }
 $pageTitle = isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' · ' . $forumName : $forumName;
 $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_decode(file_get_contents($__cf), true) ?: []) : []; $__ll = $__c['logo_light'] ?? ''; $__ld = $__c['logo_dark'] ?? ''; if ($__ll === '' && $__ld !== '') { $__ll = $__ld; $__ld = ''; }
 ?>
@@ -87,7 +89,7 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
         <?php if (AuthManager::is_authenticated()): ?>
           <button class="forum-bell-btn" aria-label="<?= e($lang['nav_notifications'] ?? 'Notifications') ?>">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <?php if ($unreadCount > 0): ?><span class="forum-bell-badge"><?= $unreadCount ?></span><?php endif; ?>
+            <?php if ($notifCount > 0): ?><span class="forum-bell-badge"><?= $notifCount ?></span><?php endif; ?>
           </button>
         <?php endif; ?>
 

@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: M14 A8 core update (signed), theme import/export, A7 check; then M15 core. Done this round: A1 nav editor, A3 permission enforcement (REVIEW 57), A9 backups, A11 dashboard stats.
+STATUS: IN PROGRESS - next: M15 (drafts, uploads+avatar, new-replies banner, onboarding), priority-1 extensions real, hardening. Done this round: A1 nav+theme io, A3 enforcement (REVIEW 57), A9 backups, A11 stats, M15 edit history + notification centre.
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

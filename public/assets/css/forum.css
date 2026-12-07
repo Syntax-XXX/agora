@@ -452,3 +452,14 @@ textarea.form-control { min-height: 220px; resize: vertical; line-height: var(--
 .post-edit-text:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .post-edit-actions{display:flex;flex-wrap:wrap;gap:var(--space-3,12px);align-items:center;margin-top:var(--space-4,16px)}
 .post-edit-history{margin-left:auto;color:var(--accent)}
+.thread-watch-form{margin:var(--space-4,16px) 0}
+.thread-watch-select{padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:inherit}
+
+/* M15 notification settings */
+.notif-prefs-wrap{border:1px solid var(--border);border-radius:var(--radius-panel);background:var(--surface);overflow-x:auto;margin:var(--space-4,16px) 0}
+.notif-prefs{width:100%;border-collapse:collapse}
+.notif-prefs th,.notif-prefs td{padding:var(--space-3,12px) var(--space-4,16px);text-align:left;border-bottom:1px solid var(--border)}
+.notif-prefs tr:last-child td{border-bottom:0}
+.notif-prefs th{font-size:var(--text-xs,.75rem);text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
+.notif-prefs th:not(:first-child),.notif-prefs td:not(:first-child){text-align:center;width:110px}
+.notif-prefs input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}

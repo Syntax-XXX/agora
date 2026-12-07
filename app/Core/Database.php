@@ -172,14 +172,11 @@ class Database {
 
         $originalCount = count($records);
         $records = array_filter($records, function($row) use ($where) {
-            $match = true;
+            // keep the row unless ALL conditions match (AND semantics)
             foreach ($where as $key => $value) {
-                if (($row[$key] ?? null) == $value) {
-                    $match = false;
-                    break;
-                }
+                if (($row[$key] ?? null) != $value) { return true; }
             }
-            return $match;
+            return $where === [];
         });
 
         $deleted = $originalCount - count($records);

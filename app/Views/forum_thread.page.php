@@ -172,6 +172,17 @@ $unreadCount = 0; // TODO
           <?php endforeach; ?>
         </div>
 
+        <?php if (AuthManager::is_authenticated()): require_once __DIR__ . '/../Core/Notifier.php'; $__ws = \Moothold\Core\Notifier::watchState((int)AuthManager::get_current_user()->id, (int)($thread['id'] ?? 0)); ?>
+        <form class="thread-watch-form" method="POST" action="/thread/<?= (int)($thread['id'] ?? 0) ?>/watch">
+          <?= csrf_field() ?>
+          <label for="watchState" class="sr-only">Notifications for this thread</label>
+          <select id="watchState" name="state" onchange="this.form.submit()" class="thread-watch-select">
+            <option value="normal"<?= $__ws === 'normal' ? ' selected' : '' ?>>Notify me: normal</option>
+            <option value="watch"<?= $__ws === 'watch' ? ' selected' : '' ?>>Watching: notify on every reply</option>
+            <option value="mute"<?= $__ws === 'mute' ? ' selected' : '' ?>>Muted: no notifications</option>
+          </select><noscript><button type="submit">Set</button></noscript>
+        </form>
+        <?php endif; ?>
         <!-- Reply form / composer bottom drawer -->
         <?php if (AuthManager::is_authenticated() && !($thread['locked'] ?? false) && user_can('reply')): ?>
           <div class="reply-form-wrapper" id="replyFormWrapper">

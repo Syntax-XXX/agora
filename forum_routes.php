@@ -1564,6 +1564,7 @@ Router::get('/admin/users.csv', function () {
 require_once __DIR__ . '/app/admin_groups_routes.php';
 require_once __DIR__ . '/app/admin_permissions_routes.php';
 require_once __DIR__ . '/app/admin_nav_routes.php';
+require_once __DIR__ . '/app/post_edit_routes.php';
 require_once __DIR__ . '/app/admin_theme_io_routes.php';
 require_once __DIR__ . '/app/admin_user_edit_routes.php';
 require_once __DIR__ . '/app/admin_reports_routes.php';

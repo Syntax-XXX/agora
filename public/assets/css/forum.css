@@ -443,3 +443,12 @@ textarea.form-control { min-height: 220px; resize: vertical; line-height: var(--
 /* flash banners on thread page */
 .alert-success { background: var(--success-soft); color: var(--success); border-color: var(--success); }
 .alert-error { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+.post-edited{color:var(--text-muted);font-size:var(--text-xs,0.75rem);margin-left:8px;text-decoration:underline dotted}
+
+/* M15 edit post */
+.page-narrow{max-width:760px;margin:0 auto;padding:var(--space-5,24px) var(--space-4,16px)}
+.post-edit-label{display:block;font-weight:600;margin:var(--space-3,12px) 0 6px}
+.post-edit-text{width:100%;box-sizing:border-box;padding:var(--space-3,12px);border:1px solid var(--border);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:inherit;line-height:1.5;resize:vertical}
+.post-edit-text:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.post-edit-actions{display:flex;flex-wrap:wrap;gap:var(--space-3,12px);align-items:center;margin-top:var(--space-4,16px)}
+.post-edit-history{margin-left:auto;color:var(--accent)}

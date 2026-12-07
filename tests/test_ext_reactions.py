@@ -133,12 +133,12 @@ def main():
             tpage = bob.req(turl)[1]
             check("reaction_count in thread page", "reaction-btns" in tpage, "missing reaction buttons in thread page")
 
-            # Disable extension - count API should still work (DB data remains)
+            # Disable extension - its routes must be gone (data stays in the DB)
             subprocess.run(["php", "bin/moothold", "ext", "disable", "moothold/reactions"], cwd=app, capture_output=True, text=True, timeout=120)
             time.sleep(0.5)
             st, body, _, _ = bob.req(f"/reactions/count/{post_id}")
             data = json_decode_safe(body)
-            check("count API still works after disable", "count" in data, str(data))
+            check("count API gone after disable (404)", st == 404, str(st) + str(data))
         else:
             check("extension installed and enabled", True, "could not find post_id in page")
 

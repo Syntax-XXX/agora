@@ -227,7 +227,7 @@ class ExtensionManager
         require_once $this->basePath . '/app/Extension/ExtensionInterface.php';
         require_once $this->basePath . '/app/Extension/Api.php';
 
-        require_once $bootstrap;
+        try { require_once $bootstrap; } catch (\Throwable $e) { error_log('Extension ' . ($ext['id'] ?? '?') . ' failed to load: ' . $e->getMessage()); return; }
         
         $className = 'Moothold\\' . str_replace('/', '\\', $ext['id']);
         if (class_exists($className)) {
@@ -255,7 +255,7 @@ class ExtensionManager
         require_once $this->basePath . '/app/Extension/Api.php';
         require_once $this->basePath . '/app/Core/Router.php';
 
-        require_once $bootstrap;
+        try { require_once $bootstrap; } catch (\Throwable $e) { error_log('Extension ' . ($ext['id'] ?? '?') . ' failed to load: ' . $e->getMessage()); return; }
         
         // Resolve class name from extension ID
         // ID format: vendor/name (e.g., moothold/auth-oidc, moothold/reactions)

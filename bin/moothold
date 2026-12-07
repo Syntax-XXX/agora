@@ -335,6 +335,24 @@ switch ($command) {
             }
         }
 
+        // Default registry URL and key for flavor installs (when flavor != bare and not explicitly provided)
+        if ($flavor !== 'bare' && $registryUrl === '') {
+            $envUrl = getenv('MOOTHOLD_REGISTRY_URL');
+            if ($envUrl !== false && $envUrl !== '') {
+                $registryUrl = $envUrl;
+            } else {
+                $registryUrl = 'https://syntax-xxx.github.io/moothold-extensions/';
+            }
+        }
+        if ($flavor !== 'bare' && $registryKey === '') {
+            $envKey = getenv('MOOTHOLD_REGISTRY_KEY');
+            if ($envKey !== false && $envKey !== '') {
+                $registryKey = $envKey;
+            } else {
+                $registryKey = $projectRoot . '/config/registry.pub';
+            }
+        }
+
         $lockFile = $projectRoot . '/storage/installed.lock';
         if (file_exists($lockFile)) {
             warn("Forum is already installed. Delete $lockFile to reinstall.");
@@ -575,7 +593,7 @@ switch ($command) {
                 $zipPath = $argv[3] ?? '';
                 $registryUrl = '';
                 $registryKey = '';
-                
+
                 // Parse additional arguments
                 $j = 4;
                 while ($j < count($argv)) {
@@ -588,6 +606,30 @@ switch ($command) {
                         $j += 2;
                     } else {
                         $j++;
+                    }
+                }
+
+                // Default registry URL and key (when not explicitly provided)
+                if ($registryUrl === '') {
+                    $envUrl = getenv('MOOTHOLD_REGISTRY_URL');
+                    if ($envUrl !== false && $envUrl !== '') {
+                        $registryUrl = $envUrl;
+                    } else {
+                        // Fall back to config
+                        $cfg = loadConfig();
+                        if (!empty($cfg['registry_url'])) {
+                            $registryUrl = $cfg['registry_url'];
+                        } else {
+                            $registryUrl = 'https://syntax-xxx.github.io/moothold-extensions/';
+                        }
+                    }
+                }
+                if ($registryKey === '') {
+                    $envKey = getenv('MOOTHOLD_REGISTRY_KEY');
+                    if ($envKey !== false && $envKey !== '') {
+                        $registryKey = $envKey;
+                    } else {
+                        $registryKey = $projectRoot . '/config/registry.pub';
                     }
                 }
 

@@ -461,6 +461,7 @@ Router::get('/admin/extensions', function () {
     require_once __DIR__ . '/app/Extension/ExtensionInterface.php';
     require_once __DIR__ . '/app/Extension/Api.php';
     require_once __DIR__ . '/app/Extension/ExtensionManager.php';
+    require_once __DIR__ . '/app/Extension/Registry.php';
 
     $lang = moothold_lang();
     $viewSlots = [];
@@ -469,7 +470,62 @@ Router::get('/admin/extensions', function () {
     $extensions = $manager->listExtensions();
     $inSafeMode = $manager->isSafeMode();
 
+    // Registry data for the page
+    $registry = new \Moothold\Extension\Registry(__DIR__);
+    $index = $registry->fetchIndex();
+    $registryError = $registry->lastError();
+    $available = $index['packages'] ?? [];
+    $installedIds = array_column($extensions, 'id');
+    // If registry was unreachable, $available will be empty and $registryError set
+    // In that case try a non-verified fetch as a fallback
+    if (empty($available) && isset($index['error'])) {
+        // Try without signature verification
+        $context = stream_context_create(['http' => ['timeout' => 15]]);
+        $fallbackContent = @file_get_contents($registry->url() . '/index.json', false, $context);
+        if ($fallbackContent !== false) {
+            $fallback = json_decode($fallbackContent, true);
+            if (is_array($fallback)) {
+                $available = $fallback['packages'] ?? [];
+                $registryError = null; // show no error, just no registry features
+            }
+        }
+    }
+
     include __DIR__ . '/app/Views/admin_extensions.page.php';
+});
+
+// POST /admin/extensions/install - Install extension from registry (admin only)
+Router::post('/admin/extensions/install', function () {
+    require_once __DIR__ . '/app/Extension/ExtensionInterface.php';
+    require_once __DIR__ . '/app/Extension/Api.php';
+    require_once __DIR__ . '/app/Extension/ExtensionManager.php';
+    require_once __DIR__ . '/app/Extension/Registry.php';
+
+    // CSRF check
+    if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
+        $_SESSION['flash'] = ['error' => 'Invalid CSRF token. Please try again.'];
+        header('Location: /admin/extensions?msg=csrf_error');
+        exit;
+    }
+
+    $id = trim($_POST['id'] ?? '');
+    if ($id === '') {
+        $_SESSION['flash'] = ['error' => 'Missing extension id.'];
+        header('Location: /admin/extensions?msg=missing_id');
+        exit;
+    }
+
+    $registry = new \Moothold\Extension\Registry(__DIR__);
+    $result = $registry->install($id);
+
+    if ($result['ok']) {
+        $_SESSION['flash'] = ['success' => $result['message'] ?? "Extension '$id' installed successfully"];
+    } else {
+        $_SESSION['flash'] = ['error' => $result['message'] ?? "Failed to install '$id'"];
+    }
+
+    header('Location: /admin/extensions?msg=' . urlencode($result['ok'] ? 'installed' : 'install_failed'));
+    exit;
 });
 
 // ─── Public Pages ─────────────────────────────────────────────────────

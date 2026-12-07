@@ -337,3 +337,6 @@ Still open: 53 d (empty /admin/extensions, with item 37), 35, 37, 38, 39, 46.
     d) Home sidebar "Latest": the last row sits flush on the card's bottom border (no bottom padding).
     e) /new toolbar uses text glyphs and an emoji link icon (B I S </> " link-emoji list) while the reply composer on
        the thread page uses the SVG icon toolbar (+ image upload). Use the same editor component in both places.
+
+(02:40 53 d + 37 FIXED on staging (screenshot .devteam/shots/w6-admext-*.png): /admin/extensions lists installed + the official registry's 31 extensions as cards with Install; default registry URL + config/registry.pub ship with the core; install via POST /admin/extensions/install works end to end (download, sha256, unpack).
+FOR THE SUPERVISOR: the PUBLISHED registry at syntax-xxx.github.io/moothold-extensions still serves the old "agora/*" packages (ids, "Agora\" namespaces, download_url path /agora-extensions/). Installing one made every page 500 (Interface "Agora\Extension\ExtensionInterface" not found) - the core now catches Throwable when loading an extension bootstrap (ExtensionManager, 2 places) so a broken extension can no longer brick the forum, and Registry::install maps download_url to <registry>/packages/... . The registry must be republished from the renamed ../moothold-extensions source (git fdd5f70).)

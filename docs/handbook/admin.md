@@ -24,6 +24,7 @@ what is planned.
 | Email templates | `/admin/email` | Edit email templates | <span class="chip ok">works</span> |
 | Jobs and email | `/admin/jobs` | View and manage scheduled jobs | <span class="chip ok">works</span> |
 | Extensions | `/admin/extensions` | Install from registry, enable/disable/uninstall; badges stable/beta/preview; placeholders hidden unless 'Show placeholders' is on | <span class="chip ok">works</span> |
+| Updates | `/admin/updates` | Shows the installed version and, when the signed registry lists a newer core release, a changelog and **Update now** (backup first, sha256 verified, old files kept for **Roll back**); dashboard shows a banner when an update is known | <span class="chip ok">works</span> |
 | Backups | `/admin/backups` | Create, download, restore (with typed confirmation), delete; daily/weekly schedule; needs cron line `* * * * * php /path/to/bin/moothold worker once` | <span class="chip ok">works</span> |
 | Logs | `/admin/logs` | Read application log | <span class="chip ok">works</span> |
 
@@ -56,6 +57,5 @@ The next milestones bring the rest of the admin area into the browser:
 - **Registration and safety**: email confirmation, admin approval, anti-spam
 - **Email**: SMTP settings with a test button, editable templates, digests
 - **Moderation**: report queue, approval queue for new members, audit log
-- **Updates and backups** from the browser
 
 See the [roadmap](../roadmap.md) for the order.

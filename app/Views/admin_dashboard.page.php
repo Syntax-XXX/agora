@@ -1,0 +1,27 @@
+<?php
+$pageTitle = 'Dashboard'; $adminActive = 'dashboard'; $adminSubtitle = 'Overview of your forum.';
+require __DIR__ . '/_admin_top.php';
+?>
+<?php if (!empty($success)): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>
+<?php if (!empty($error)): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
+<section class="admin-settings-section card"><h3>Statistics</h3>
+<p class="section-desc">Members: <?= (int)$memberCount ?> · Threads: <?= (int)$threadCount ?> · Posts: <?= (int)$postCount ?></p>
+</section>
+<section class="admin-settings-section card"><h3>Setup checklist</h3>
+<ul class="section-desc">
+<li><?= $onboarding['logo'] ? '✓' : '○' ?> Logo — <a href="/admin/appearance">Configure logo</a></li>
+<li><?= $onboarding['categories'] ? '✓' : '○' ?> Categories / first thread — <a href="/admin/categories">Create a category</a></li>
+<li><?= $onboarding['legal'] ? '✓' : '○' ?> Legal pages — <a href="/admin/legal">Add imprint, privacy, rules</a></li>
+<li><?= $onboarding['mail'] ? '✓' : '○' ?> Email (SMTP) — <a href="/admin/email">Configure SMTP</a></li>
+<li><?= $onboarding['members'] ? '✓' : '○' ?> Invite members — <a href="/admin/invites">Send invites</a></li>
+</ul></section>
+<section class="admin-settings-section card"><h3>Health</h3>
+<div class="table-wrap"><table class="admin-table"><thead><tr><th>Check</th><th>Status</th></tr></thead><tbody>
+<tr><td>PHP</td><td><?= e((string)$health['php']) ?></td></tr>
+<tr><td>Disk</td><td><?= e(is_callable($health['disk']) ? $health['disk']() : $health['disk']) ?></td></tr>
+<tr><td>Cron</td><td><?= e((string)$health['cron']) ?></td></tr>
+<tr><td>Mail queue</td><td><?= e(is_callable($health['mail_queue']) ? $health['mail_queue']() : $health['mail_queue']) ?></td></tr>
+<tr><td>Updates</td><td><?= e((string)$health['updates']) ?></td></tr>
+</tbody></table></div>
+</section>
+<?php require __DIR__ . '/_admin_bottom.php'; ?>

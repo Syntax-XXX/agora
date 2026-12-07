@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: M15 (drafts, uploads+avatar, new-replies banner, onboarding), priority-1 extensions real, hardening. Done this round: A1 nav+theme io, A3 enforcement (REVIEW 57), A9 backups, A11 stats, M15 edit history + notification centre.
+STATUS: IN PROGRESS - next: A8 one-click core update, A3 suspend duration, docs/handbook for every admin page, hardening walk-through (priority-1 extensions all tested)
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

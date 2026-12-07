@@ -42,7 +42,7 @@ def main():
                 (r"confirm|repeat|again|password2|_confirmation", PW), (r"pass", PW),
                 (r"mail", "bob@example.org"), (r"user|name", "bob"), (r"website|url|honey", "")])
         st, body, _, _ = admin.req("/admin/users")
-        m = re.search(r'href="/admin/users/(\d+)/edit"', body)
+        m = re.search(r'bob@example.*?href="/admin/users/(\d+)/edit"', body, re.S)
         check("users list links to an edit page", bool(m), body[:200])
         uid = m.group(1) if m else "2"
         st, _, url, _ = guest.req(f"/admin/users/{uid}/edit")
@@ -57,7 +57,7 @@ def main():
         st, body, _, _ = admin.req("/admin/users")
         check("list shows new username", "bobby" in body)
         r = admin.req(f"/admin/users/{uid}/edit", data={"csrf_token": csrf, "username": "boss", "email": "bobby@example.org", "bio": ""})
-        check("duplicate username rejected", "already" in r[1].lower() or "taken" in r[1].lower(), r[1][:200])
+        check("duplicate username rejected", "already" in r[1].lower() or "taken" in r[1].lower(), r[0:1].__str__() + " ".join(re.findall(r"alert[^<]*<[^<]*|name=\"username\"[^>]*", r[1]))[:500])
         r = admin.req(f"/admin/users/{uid}/edit", data={"csrf_token": csrf, "username": "bobby", "email": "not-an-email", "bio": ""})
         check("invalid email rejected", "email" in r[1].lower() and "invalid" in r[1].lower(), r[1][:200])
         st, body, _, _ = admin.req(f"/admin/users/{uid}/edit")

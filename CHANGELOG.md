@@ -2,11 +2,12 @@
 
 ## 0.9.0-beta.2 (in progress)
 
+- **One-line curl installer** (`install.sh`, REVIEW 61e): `curl -fsSL .../install.sh | bash` (also `| sudo bash`). Features: GitHub API release download with sha256 verification against signed registry index; auto-install PHP + extensions via package manager (apt, dnf, yum, pacman, apk, brew); systemd service creation (system unit for root, user unit + linger for non-root); web server config generation (Caddy with auto-HTTPS, nginx, Apache + php-fpm); TTY-aware colors, NO_COLOR support, pure bash spinner; re-run detection (offers `bin/moothold update`); pre-fills setup token in URL; opens browser on desktop. Options: `--yes` (non-interactive), `--dir`, `--channel stable|beta`, `--with-php`, `--service`, `--web builtin|caddy|nginx|apache`, `--domain`, `--port`. Test: `tests/test_install_oneliner.sh` (shellcheck-clean).
 - Refactored `install.sh` for one-line curl installer and web-only install (REVIEW 61a): supports `curl|bash` execution, `--web builtin --yes` for non-interactive web mode with JSON output, color detection for pipes, and builtin server management.
 - Web install wizard (`/install`) streamlined to 4 steps: Token & Environment, Basics, Administrator, Done (REVIEW 61b): step 3 (Administrator) performs install, auto-login, and redirects to `/admin/setup`; no flavor/summary steps.
 - New `/admin/setup` setup wizard (7 steps: Flavor, Extensions, Look, Structure, Security, Legal, Review & Apply) (REVIEW 61c): step-by-step configuration with skip options, progress tracking, and final apply; stores config in session and applies on completion.
 - Fixed web setup wizard to properly auto-login admin and redirect to `/admin/setup` after installation (REVIEW 61d-e): step 3 (Administrator) now performs install, auto-login via `AuthManager::login()`, and issues HTTP Location redirect; session cookie persists correctly.
-- Version constraints (^, ~, >=, <, exact, ||, pre-release) are really checked (`Core\VersionConstraint`) for flavors and extension installs; a package that requires a newer core or PHP is refused with a clear message. Official extensions now require `>=0.9.0-beta.1`.
+- Version constraints (^, ~, >=, <, exact, ||, pre-release) are really checked (`Core\\VersionConstraint`) for flavors and extension installs; a package that requires a newer core or PHP is refused with a clear message. Official extensions now require `>=0.9.0-beta.1`.
 - Polls extension (`moothold/polls`, beta): poll on new thread (question, 2-10 options, multiple answers, end date), vote/results/close, results after voting or when closed. New core hooks: `thread.form`, `thread.created`, `thread.blocks`. Back in flavor-community.
 
 ## 0.9.0-beta.1 (2026-12-08, pre-release)

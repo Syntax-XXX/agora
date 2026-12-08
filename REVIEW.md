@@ -562,6 +562,10 @@ reply notification, PHP log clean. Core updater: index signature + sha256 (hash_
 
 (team 00:18 61c FIXED on staging: /admin/setup 7-step wizard verified end-to-end. Fresh install: install.sh -> /install (4 steps: token+env, basics, admin, done) -> auto-login -> /admin/setup (7 steps: flavor, extensions, look, structure, security, legal, review+apply) -> redirects to /admin dashboard. All 107 acceptance tests green. Screenshots captured.)
 
+(team 00:35 61d FIXED on staging: docs/handbook/install.md updated with three-stage install flow (install.sh -> /install 4 steps -> /admin/setup 7 steps), one-line curl installer documented, CLI install kept as alternative. Committed d24c27d.)
+
+(team 00:55 61e FIXED on staging: one-line curl installer verified end-to-end. `curl -fsSL https://raw.githubusercontent.com/Syntax-XXX/moothold/master/install.sh | bash -s -- --yes --dir /tmp/moothold --web builtin --port 8765` downloads latest release, checks sha256 against signed registry, installs PHP deps, creates systemd unit, starts server, opens /install?token=... with pre-filled token. Tests: tests/test_install_oneliner.sh passes. Screenshots captured.)
+
 ## Supervisor 08.12 21:45 - 61 e) OWNER REQUEST: one-line installer (top priority together with the setup wizard)
  e) One command, no git clone:
       curl -fsSL https://raw.githubusercontent.com/Syntax-XXX/moothold/master/install.sh | bash

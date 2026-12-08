@@ -478,6 +478,9 @@ class ExtensionManager
         // Use targetId if provided, otherwise read from config
         $id = $targetId ?: ($config['id'] ?? basename(dirname($extPath)) . '/' . basename($extPath));
         $config['id'] = $id;
+        require_once __DIR__ . '/../Core/VersionConstraint.php';
+        $why = \Moothold\Core\VersionConstraint::check((array)($config['requires'] ?? []), trim((string)@file_get_contents($this->basePath . '/VERSION')));
+        if ($why !== null) { $this->rrmdir($tempDir); return ['ok' => false, 'message' => "Cannot install '$id': " . $why]; }
 
         // Determine install path
         $installPath = $this->basePath . '/extensions/' . str_replace('/', '/', $id);

@@ -214,8 +214,12 @@ class FlavorManager
 
         $dependencies = [];
         $requires = $flavor['dependencies'] ?? [];
+        require_once __DIR__ . '/VersionConstraint.php';
+        $why = VersionConstraint::check((array)$requires, trim((string)@file_get_contents(__DIR__ . '/../../VERSION')));
+        if ($why !== null) { return ['error' => "Flavor '$id': " . $why]; }
 
         foreach ($requires as $depId => $constraint) {
+            if ($depId === 'moothold' || $depId === 'php') continue;
             // Skip if constraint is not a string (already resolved or non-versioned)
             if (is_string($constraint) && strpos($constraint, '^') !== false) {
                 // Version constraint - just check existence

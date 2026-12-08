@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0-beta.2 (in progress)
+
+- Version constraints (^, ~, >=, <, exact, ||, pre-release) are really checked (`Core\VersionConstraint`) for flavors and extension installs; a package that requires a newer core or PHP is refused with a clear message. Official extensions now require `>=0.9.0-beta.1`.
+
 ## 0.9.0-beta.1 (2026-12-08, pre-release)
 
 First public beta. Install: `bash install.sh` or the web setup wizard (setup token, flavor picker).

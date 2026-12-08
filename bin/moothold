@@ -143,7 +143,7 @@ function fetchRegistryIndex(string $registryUrl, string $publicKeyPath): ?array
     return $index;
 }
 
-function installFromRegistry(string $extensionId, string $registryUrl, string $publicKeyPath, string $targetBasePath): array
+function installFromRegistry(string $extensionId, string $registryUrl, string $publicKeyPath, string $targetBasePath, bool $allowPlaceholder = false): array
 {
     $index = fetchRegistryIndex($registryUrl, $publicKeyPath);
     if ($index === null) {
@@ -172,6 +172,9 @@ function installFromRegistry(string $extensionId, string $registryUrl, string $p
         return ['ok' => false, 'message' => "Extension '$extensionId' not found in registry"];
     }
 
+    if (($package['stability'] ?? 'placeholder') === 'placeholder' && !$allowPlaceholder) {
+        return ['ok' => false, 'message' => "$extensionId is a placeholder (stub) and is not installed. Use --allow-placeholder if you know it is a stub."];
+    }
     // Rewrite download_url to use the registry we're installing from
     $downloadUrl = $package['download_url'];
     $parsed = parse_url($downloadUrl);
@@ -489,7 +492,7 @@ switch ($command) {
             foreach ($dependencies as $depId => $constraint) {
                 if (strpos($depId, 'moothold/') === 0 && $depId !== 'moothold') {
                     e("Installing dependency: $depId");
-                    $result = installFromRegistry($depId, $baseRegistryUrl, $registryKey, $projectRoot);
+                    $result = installFromRegistry($depId, $baseRegistryUrl, $registryKey, $projectRoot, in_array('--allow-placeholder', $argv, true));
                     if (!$result['ok']) {
                         warn("Failed to install dependency $depId: " . $result['message']);
                         exit(1);
@@ -771,7 +774,7 @@ switch ($command) {
                     if (str_ends_with($baseRegistryUrl, '/index.json')) {
                         $baseRegistryUrl = substr($baseRegistryUrl, 0, -11); // remove '/index.json'
                     }
-                    $result = installFromRegistry($zipPath, $baseRegistryUrl, $registryKey, $projectRoot);
+                    $result = installFromRegistry($zipPath, $baseRegistryUrl, $registryKey, $projectRoot, in_array('--allow-placeholder', $argv, true));
                     if (!$result['ok']) {
                         warn("Installation failed: {$result['message']}");
                         exit(1);

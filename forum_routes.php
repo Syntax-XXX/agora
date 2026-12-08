@@ -649,6 +649,13 @@ Router::post('/admin/extensions/install', function () {
     }
 
     $registry = new \Moothold\Extension\Registry(__DIR__);
+    $__stab = 'placeholder';
+    foreach ((($registry->fetchIndex())['packages'] ?? []) as $__pk) { if (($__pk['id'] ?? '') === $id) { $__stab = $__pk['stability'] ?? 'placeholder'; } }
+    if ($__stab === 'placeholder' && ($_POST['allow_placeholder'] ?? '') !== '1') {
+        $_SESSION['flash'] = ['error' => "$id is a placeholder (stub) and was not installed."];
+        header('Location: /admin/extensions?msg=placeholder_refused');
+        exit;
+    }
     try {
         $result = $registry->install($id);
     } catch (\Throwable $e) {
@@ -1619,6 +1626,7 @@ require_once __DIR__ . '/app/post_edit_routes.php';
 require_once __DIR__ . '/app/draft_routes.php';
 require_once __DIR__ . '/app/poll_routes.php';
 require_once __DIR__ . '/app/welcome_routes.php';
+require_once __DIR__ . '/app/ext_assets_routes.php';
 require_once __DIR__ . '/app/admin_theme_io_routes.php';
 require_once __DIR__ . '/app/admin_user_edit_routes.php';
 require_once __DIR__ . '/app/admin_reports_routes.php';

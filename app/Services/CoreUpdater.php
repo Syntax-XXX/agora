@@ -213,6 +213,10 @@ class CoreUpdater
             }
             $size = (int)octdec(trim(substr($blk, 124, 12), "\0 "));
             $type = $blk[156];
+            if (!in_array($type, ['0', "\0", '5', 'L', 'x', 'g'], true)) {
+                $ok = false;
+                break;
+            }
             $data = $size > 0 ? gzread($h, (int)(ceil($size / 512) * 512)) : '';
             if ($type === 'L') {
                 $longName = rtrim(substr((string)$data, 0, $size), "\0");

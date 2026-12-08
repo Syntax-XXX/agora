@@ -29,6 +29,28 @@ def json_decode_safe(body):
     except Exception:
         return {}
 
+UI_SCRIPT = r"""
+import sys
+from playwright.sync_api import sync_playwright
+base, turl, user, pw = sys.argv[1:5]
+with sync_playwright() as p:
+    b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 844}); pg = c.new_page()
+    pg.goto(base + "/login"); pg.fill("input[name=username]", user); pg.fill("input[name=password]", pw)
+    pg.click("form[action*=login] button[type=submit], form button[type=submit]"); pg.wait_for_load_state()
+    pg.goto(turl if turl.startswith("http") else base + turl)
+    bar = pg.locator(".reaction-bar").first
+    bar.locator(".reaction-add").click()
+    bar.locator(".reaction-pick[data-type=like]").click()
+    pg.wait_for_timeout(800)
+    n = bar.locator(".reaction-chip[data-type=like] .reaction-n").inner_text()
+    assert n == "2", "after click: " + n   # bob already liked
+    pg.reload()
+    n = pg.locator(".reaction-bar").first.locator(".reaction-chip[data-type=like] .reaction-n").inner_text()
+    assert n == "2", "after reload: " + n
+    b.close()
+print("UI-OK")
+"""
+
 def main():
     assert os.path.isdir(EXT), EXT
     tmp = tempfile.mkdtemp(prefix="moothold-rx-")
@@ -131,7 +153,12 @@ def main():
 
             # Check reaction_count is in thread page data (onPostRendering event)
             tpage = bob.req(turl)[1]
-            check("reaction_count in thread page", "reaction-btns" in tpage, "missing reaction buttons in thread page")
+            check("reaction bar with counts in thread page", 'class="reaction-bar"' in tpage and "data-counts" in tpage and "reaction-btns" not in tpage, "missing reaction bar")
+
+            # Real browser: dave-less path - cara logs in via the form, adds a like with the picker, sees 1, reload still 1
+            ui = subprocess.run([os.path.expanduser("~/devteam/.venv/bin/python"), "-I", "-c", UI_SCRIPT, base, turl, "cara", MPW],
+                                capture_output=True, text=True, timeout=120)
+            check("browser: picker click shows count, survives reload", ui.returncode == 0 and "UI-OK" in ui.stdout, (ui.stdout + ui.stderr)[-1500:])
 
             # Disable extension - its routes must be gone (data stays in the DB)
             subprocess.run(["php", "bin/moothold", "ext", "disable", "moothold/reactions"], cwd=app, capture_output=True, text=True, timeout=120)

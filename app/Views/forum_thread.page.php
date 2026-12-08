@@ -144,33 +144,7 @@ $unreadCount = 0; // TODO
                   </div>
                 <?php endif; ?>
 
-                <!-- Reaction buttons -->
-                <div class="reaction-btns" data-post-id="<?= e($post['id'] ?? '') ?>" id="reactions-<?= e($post['id'] ?? '') ?>">
-                  <button class="reaction-btn" data-type="like" aria-label="Like">
-                    <span class="reaction-emoji">👍</span>
-                    <span class="reaction-count"><?= e($post['reaction_count'] ?? 0) ?></span>
-                  </button>
-                  <button class="reaction-btn" data-type="love" aria-label="Love">
-                    <span class="reaction-emoji">❤️</span>
-                    <span class="reaction-count"><?= e($post['reaction_count'] ?? 0) ?></span>
-                  </button>
-                  <button class="reaction-btn" data-type="haha" aria-label="Haha">
-                    <span class="reaction-emoji">😄</span>
-                    <span class="reaction-count"><?= e($post['reaction_count'] ?? 0) ?></span>
-                  </button>
-                  <button class="reaction-btn" data-type="wow" aria-label="Wow">
-                    <span class="reaction-emoji">😮</span>
-                    <span class="reaction-count"><?= e($post['reaction_count'] ?? 0) ?></span>
-                  </button>
-                  <button class="reaction-btn" data-type="sad" aria-label="Sad">
-                    <span class="reaction-emoji">😢</span>
-                    <span class="reaction-count"><?= e($post['reaction_count'] ?? 0) ?></span>
-                  </button>
-                  <button class="reaction-btn" data-type="thanks" aria-label="Thanks">
-                    <span class="reaction-emoji">🙏</span>
-                    <span class="reaction-count"><?= e($post['reaction_count'] ?? 0) ?></span>
-                  </button>
-                </div>
+                <?php if (array_key_exists('reactions', $post)): ?><div class="reaction-bar" data-post-id="<?= e($post['id'] ?? '') ?>" data-csrf="<?= AuthManager::is_authenticated() ? e(csrf_token()) : '' ?>" data-counts='<?= e(json_encode((object)($post['reactions'] ?? []))) ?>' data-mine='<?= e(json_encode(array_values($post['reactions_mine'] ?? []))) ?>'></div><?php endif; ?>
 
                 <?php if (AuthManager::is_authenticated() && !($thread['locked'] ?? false)): ?>
                   <footer class="post-actions" aria-label="Post actions">
@@ -271,9 +245,9 @@ $unreadCount = 0; // TODO
     </main>
 </div>
 <style>.new-replies-banner{position:sticky;top:var(--space-3,12px);z-index:5;margin-bottom:var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--accent);border-radius:var(--radius-panel);background:var(--accent-soft);color:var(--text);cursor:pointer;text-align:center}.new-replies-banner[hidden]{display:none}.draft-status{font-size:var(--text-xs,.75rem);color:var(--text-muted)}</style>
-<!-- Reactions extension CSS/JS -->
-<link rel="stylesheet" href="/assets/css/reactions.css">
-<script src="/assets/js/reactions.js" defer></script>
-<script>document.addEventListener('DOMContentLoaded', function() { if (typeof initReactionButtons === 'function') initReactionButtons(); });</script>
+<?php if (!empty($posts) && array_key_exists('reactions', (array)reset($posts))): ?>
+<link rel="stylesheet" href="/ext-assets/moothold/reactions/css/reactions.css">
+<script src="/ext-assets/moothold/reactions/js/reactions.js" defer></script>
+<?php endif; ?>
 <script src="/assets/js/composer_extras.js" defer></script>
 <?php require __DIR__ . "/_chrome_bottom.php"; ?>

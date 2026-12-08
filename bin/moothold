@@ -527,7 +527,7 @@ switch ($command) {
             @chmod($pwFile, 0600);
             e("  Initial admin password written to storage/admin-initial-password.txt (mode 0600) - read it once, then delete the file.");
         }
-        e("  Visit http://localhost:8088 to access the forum.");
+        e("  Start it with: php bin/moothold serve");
         break;
 
     case 'db':
@@ -1098,6 +1098,6 @@ switch ($command) {
         e('');
         e('Run the installer to set up the forum:');
         e('  php bin/moothold install');
-        e('  Visit http://localhost:8088');
+        e("  Start it with: php bin/moothold serve");
         break;
 }

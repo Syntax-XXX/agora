@@ -376,7 +376,7 @@ Router::any('/login', function () {
 
             // Determine redirect: support next=/path in GET or POST
             $next = $_GET['next'] ?? $_POST['next'] ?? '';
-            $redirect = $__first ? '/welcome' : '/';
+            $redirect = ($user->role ?? '') === 'admin' ? '/admin' : ($__first ? '/welcome' : '/');
             if ($next !== '' && moothold_validate_redirect($next)) {
                 $redirect = $next;
             }
@@ -790,7 +790,7 @@ Router::any('/register', function () {
                     unset($userRow['password_hash']);
                     moothold_event('user.registered', [$userRow]);
 
-                    $_SESSION['flash'] = ['success' => $regMode === 'approval' ? 'Registration received. An administrator has to approve your account before you can log in.' : 'Registration successful! Please check your email for a verification link.'];
+                    $_SESSION['flash'] = ['success' => $regMode === 'approval' ? 'Registration received. An administrator has to approve your account before you can log in.' : (((string)(json_decode((string)@file_get_contents(__DIR__ . '/storage/app.config.json'), true)['smtp_host'] ?? '') !== '') ? 'Registration successful! Please check your email for a verification link.' : 'Registration successful! You can sign in now.')];
                     header('Location: /login?registered=1');
                     exit;
                 }

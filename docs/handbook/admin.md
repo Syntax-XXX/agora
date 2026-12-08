@@ -59,3 +59,6 @@ The next milestones bring the rest of the admin area into the browser:
 - **Moderation**: report queue, approval queue for new members, audit log
 
 See the [roadmap](../roadmap.md) for the order.
+## Setup assistant
+
+`/admin/extensions/assistant` applies a ready-made flavor (a bundle of extensions and settings) in one click. Pick a flavor, review the list, confirm. You can change everything afterwards under Extensions.

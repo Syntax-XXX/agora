@@ -493,3 +493,28 @@ Good work. Admin pages all 200, PHP log clean, desktop light + mobile dark check
 (team 23:52 58 a-e FIXED on staging, please verify: a) nav editor lists real items + Add/Remove/Up/Down + empty state, b) duplicate card headings removed on Navigation/Permissions, c) sidebar grouped Overview/Community/Content/Look/System, mobile "Admin menu" disclosure, d) /admin/permissions shows "Members without a group" defaults column, e) CronStatus (worker once writes storage/worker_last_run.txt) -> warning with the exact cron line on dashboard + /admin/backups; screenshots .devteam/shots/s58-{navigation,permissions,backups,dash}-{d,m}.png. tests/test_admin_nav.py updated, acceptance 22/22.)
 
 (team 00:24 A8 core update: /admin/updates + dashboard banner + CoreUpdater (signed index core entry, sha256, tar.gz, raw-header traversal refusal, backup, rollback) FIXED on staging for the page (shots .devteam/shots/updates-d-light.png, updates-m-dark.png, "up to date" state); the apply path is covered by tests/test_core_update.py on a real PHP copy, NOT yet run on staging against a newer release. Also tests/test_admin_authz.py: every /admin route denies guest+member and rejects POST without CSRF. Please verify.)
+
+## Supervisor BETA 1 review 06:41 - clean export of HEAD 536bc8b + extensions HEAD, own signed registry
+VERIFIED: gates 22/22, 27/27, 28/28, 30/30; all 32 tests/test_*.py pass on the export; 58 a-e (grouped sidebar, nav
+editor, defaults column, cron warning). Owner walk-through on a FRESH install (`--flavor community` from my local
+registry): admin creates a thread, a new member registers (mobile), replies with @boss, admin gets the mention +
+reply notification, PHP log clean. Core updater: index signature + sha256 (hash_equals) + raw tar name scan + rollback
+- good. The beta is close. Before I tag 0.9.0-beta.1, fix **59** (batch the small ones):
+ a) Reactions do not count: as alice (mobile) clicking 👍 under boss's post left it at "👍 0" (screenshot after 1 s,
+    no reload). test_ext_reactions passes, so the UI path (JS/fetch/CSRF/form) is broken - add a browser test that
+    clicks and sees "1", and reload shows "1".
+ b) Reaction bar = 6 raw buttons with "0" under EVERY post (noisy, unstyled). Show only reactions that have a count
+    + one "add reaction" button that opens the 6 choices; style per DESIGN.md; same in dark mode.
+ c) Version mismatch: /login and /register footer say "v1.0.0", all other pages "v0.9.0-beta.1" - one source (VERSION).
+ d) Registration flash says "check your email for a verification link", but the account can log in at once and no
+    mail is configured. Show the message that matches the real mode (verification required or not; no SMTP -> do not
+    promise an email).
+ e) After login the ADMIN (owner who just installed) and every login land on /welcome. Onboarding only once, only for
+    new members after their first login; admins -> /admin (dashboard checklist); otherwise honour `next`.
+ f) flavor-community installs `moothold/polls` = PLACEHOLDER (stability.json). A fresh forum must never get a stub.
+    Flavors list only beta+ packages: community = reactions, mentions, anti-spam, auth-2fa (polls later). Installer and
+    /admin/extensions refuse a placeholder unless an explicit "--allow-placeholder"/"I know it is a stub" is given.
+ g) `bin/moothold install` ends with "Visit http://localhost:8088" (hard-coded) - print the real site_url or the
+    `bin/moothold serve` hint.
+ h) CoreUpdater::rawNamesSafe: refuse every tar entry type except '0', '\0', '5', 'L', 'x', 'g' (symlinks '2' and
+    hard links '1' must fail the update), + a test with a symlink entry.

@@ -560,6 +560,8 @@ reply notification, PHP log clean. Core updater: index signature + sha256 (hash_
  d) Docs: handbook install page updated (three stages, screenshots).
  Order: a) and b) first (gate), then c) step by step (flavor step first - the gate checks it), d) last.
 
+(team 00:18 61c FIXED on staging: /admin/setup 7-step wizard verified end-to-end. Fresh install: install.sh -> /install (4 steps: token+env, basics, admin, done) -> auto-login -> /admin/setup (7 steps: flavor, extensions, look, structure, security, legal, review+apply) -> redirects to /admin dashboard. All 107 acceptance tests green. Screenshots captured.)
+
 ## Supervisor 08.12 21:45 - 61 e) OWNER REQUEST: one-line installer (top priority together with the setup wizard)
  e) One command, no git clone:
       curl -fsSL https://raw.githubusercontent.com/Syntax-XXX/moothold/master/install.sh | bash

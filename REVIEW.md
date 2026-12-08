@@ -585,3 +585,28 @@ reply notification, PHP log clean. Core updater: index signature + sha256 (hash_
  The full flow the owner wants: one-liner -> server runs -> /install (token, basics, admin) -> automatic login ->
  /admin/setup setup wizard -> forum. Verify the whole flow in the browser on a fresh temp dir, screenshots of every
  screen (desktop + mobile, light + dark), before marking 61 FIXED.
+
+## Supervisor 08.12 22:20 - 61 e) addendum + 62 UI refresh (owner request; 62 starts AFTER 61 is verified)
+61 e) addendum (curl|bash best practice): wrap the whole installer in `main() { ... }` and call `main "$@"` on the
+  LAST line (a half-downloaded script must not run). TTY detection before colours/spinner (`[ -t 1 ]`), no external
+  UI deps (no gum): pure bash spinner. shellcheck is installed (/usr/bin/shellcheck).
+62. UI refresh (owner: "search good forum UIs and change the UI"). Keep DESIGN.md (paper, agora green, Plex +
+  Fraunces). References: Flarum (always-visible left sidebar: All threads / Following / Tags / categories with colour
+  dots), Discourse (topic list: participant avatar stack, replies, activity column, "new"/unread badges, timeline
+  scrubber on long threads, keyboard shortcuts j/k/r/?), GitHub Discussions (answered state, reactions, clean
+  typography), Discord forum channels (tag chips, card view on mobile). Staging shots of today: home is a plain card
+  list with a decorative green bar per row and a dated "Statistics" box; /latest duplicates the home list.
+ a) Home = one topic list with sort tabs (Latest / Top / New / Unanswered) and a category filter; /latest becomes
+    a tab (redirect). Rows: author avatar, title (bold if unread), one-line excerpt, category chip + tags, icons for
+    pinned / solved / poll / locked, participant avatars (max 4), replies, views, last activity (tabular numbers,
+    right-aligned columns). Remove the green left bar.
+ b) Left sidebar on desktop (Flarum style) with categories, "Following", "My posts"; collapses into a drawer on
+    mobile. Replace the "Statistics" box with a compact footer line (members, threads, posts, online now).
+ c) Guest welcome banner (forum name, description, Join / Sign in) - text set in the setup wizard; dismissible.
+ d) Thread page: post actions on hover/focus (reply, quote, react, bookmark, share link), quote-on-select,
+    sticky "Reply" button, timeline/progress on threads > 10 posts, jump to first unread.
+ e) Mobile: bottom navigation (Home, Search, New, Notifications, Me), new-thread button reachable by thumb.
+ f) Good empty states (no threads yet, no results, no notifications) with one clear action.
+ g) Keyboard shortcuts with a "?" help dialog.
+ Use the skills impeccable / frontend-design / make-interfaces-feel-better / web-design-guidelines; every change
+ verified with devteam-browser shots (desktop + mobile, light + dark) and a11y; batch small parts (STAGING RULE).

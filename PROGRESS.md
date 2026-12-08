@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - Beta 1 scope done and verified; next: supervisor review, e2e core update vs a newer release. tests added for welcome + new-count poll (tests/test_poll_welcome.py)
+STATUS: IN PROGRESS - Beta 2 items (60 + polls) verified on staging, awaiting supervisor e2e sign-off. Next: M16-M18.
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

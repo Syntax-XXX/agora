@@ -139,6 +139,8 @@ $unreadCount = 0; // TODO
                   <?= ($post['body_html'] ?? '') ?>
                 </div>
 
+                <?php if (!empty($post['ext_after_html']) && is_string($post['ext_after_html'])) echo $post['ext_after_html']; ?>
+
                 <?php if ($post['edited'] ?? false): ?>
                   <div class="post-edited">
                     <?= e($lang['thread_edited'] ?? 'Edited') ?> <?= e($post['edited_at'] ?? '') ?>

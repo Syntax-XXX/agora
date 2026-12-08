@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - Beta 1 scope done and verified; next: supervisor review, e2e core update vs a newer release, A10 review
+STATUS: IN PROGRESS - Beta 1 scope done and verified; next: supervisor review, e2e core update vs a newer release. tests added for welcome + new-count poll (tests/test_poll_welcome.py)
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

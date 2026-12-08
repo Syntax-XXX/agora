@@ -159,6 +159,12 @@ Core (`bin/moothold`, exit code 0 only on real success, non-zero on any error or
 
 ---
 
+### C9 Setup wizard contract (acceptance_wizard.py, owner decision 2026-12-08, section 2.2)
+- `/install` no longer has a flavor step (a `flavor` field there is ignored by the test). After the install page,
+  the admin's `/login` lands on `/admin/setup` until the wizard is finished or skipped.
+- `GET /admin/setup` (admin, signed in) answers 200 with a POST form (CSRF field) that has a field `flavor`
+  offering `bare` (works offline). Non-admins and guests get 403 / the login page.
+
 ## 2. Installation (like XWiki: a basic installer, then the web wizard)
 
 ### 2.1 `install.sh` (basic, non-destructive)
@@ -174,29 +180,41 @@ Core (`bin/moothold`, exit code 0 only on real success, non-zero on any error or
 - Ends by printing the URL of the web setup wizard and a one-time setup token (also stored in `storage/`).
 - `shellcheck`-clean if shellcheck is available; tested with `--dry-run` and with `--web builtin` into a temp dir.
 
-### 2.2 Web setup wizard (`/install`, the "Distribution Wizard")
-While the forum is not installed every URL redirects here; the setup token from `install.sh` is required (so a
-stranger cannot take over a fresh install). Steps, each with Back/Continue and a progress bar:
-1. **Welcome + environment check** (PHP version, extensions, writable dirs, registry reachable yes/no).
+### 2.2 Owner decision 2026-12-08: three stages - installer script, install page, setup wizard
+**Stage 1 - `install.sh`** (section 2.1): gets the server ready. It NEVER asks for the admin account, the forum
+name or anything else that belongs to the forum (remove the admin prompts). It ends with:
+"Open http://<host>/install and enter this setup token: <token>".
+
+**Stage 2 - install page `/install`** (short, technical, 4 steps, progress bar, Back/Continue): while the forum is not
+installed every URL redirects here; the setup token is required (a stranger cannot take over a fresh install).
+1. **Setup token + environment check** (PHP version, extensions, writable dirs, registry reachable yes/no).
 2. **Basics**: forum name, base URL, language, timezone, mail transport (+ test mail).
-3. **Administrator**: first local admin (username, email, password twice). Fresh secrets and the GBDB instance
-   `moothold` / base `forum` / all core tables are created here.
-4. **Flavor**: pick a ready-made selection, read from the registry (each flavor is itself an extension):
+3. **Administrator**: first local admin (username, email, password twice). Fresh secrets, the GBDB instance and
+   all core tables are created here.
+4. **Done**: the forum is installed (bare core, `storage/installed.lock`), `/install` is disabled (404), the admin is
+   signed in automatically and goes straight to the setup wizard.
+
+**Stage 3 - setup wizard `/admin/setup`** (admin only; opens automatically after stage 2 and on every admin login
+until it is finished or skipped; can be re-run any time from `/admin` -> "Setup wizard"; never deletes data).
+Friendly, visual, one topic per step, every step skippable, progress saved after each step:
+1. **What kind of community?** - flavor cards read from the registry (field `flavor`):
    - *Bare bones* - core only (always available, also offline)
    - *Community* - reactions, mentions, private messages, polls, badges, trust levels, tags, bookmarks/watch,
      advanced search, link previews, RSS/SEO, anti-spam, drafts
    - *Support / Q&A* - solved answers, post voting, tags, advanced search, wiki posts, anti-spam
    - *Company / Intranet* - OpenID Connect SSO, 2FA, private categories, groups, announcements, API/webhooks
-5. **Customise**: every extension from the registry as a card (name, description, size, screenshot) grouped by
-   area, with checkboxes pre-set by the flavor; dependencies are added automatically and shown; themes and
-   language packs can be picked here too.
-6. **Install plan**: what will be downloaded and installed (resolved dependencies, versions, sizes), then
-   "Install" with live progress (polling a job endpoint; the job continues if the browser is closed).
-7. **Report**: what was installed, warnings, next steps (links to the onboarding checklist). The wizard is then
-   disabled (404). It can be re-run later from Admin -> Extensions -> "Setup assistant" (only adds/removes
-   extensions, never resets data).
-- Offline / registry unreachable: the wizard explains it, installs the bare core, and the admin can install
-  extensions later or upload extension zips manually.
+2. **Extensions**: every usable extension as a card (name, description, size, stability badge) grouped by area,
+   checkboxes pre-set by the flavor; dependencies added automatically and shown. Placeholders hidden.
+3. **Look**: theme, logo + favicon upload, accent colour (live preview), default light/dark/auto.
+4. **Structure**: the admin types the first categories (name + description + colour); nothing is pre-filled
+   (no demo content, owner decision 2026-12-06).
+5. **Members and security**: registration mode (open / approval / invite only / closed), email verification,
+   2FA required for admins/moderators (if auth-2fa chosen), OIDC provider (if auth-oidc chosen).
+6. **Legal pages**: imprint / privacy / terms from the templates, editable.
+7. **Install plan + apply**: list of what gets installed (versions, sizes), "Apply" with live progress (job
+   endpoint; continues if the browser is closed), then a report with next steps and a button "Open my forum".
+- Offline / registry unreachable: the setup wizard explains it, the forum stays on the bare core, and the admin can
+  install extensions later or upload extension zips manually.
 - `bin/moothold install --name ... --admin-user ... --admin-email ... --admin-password-stdin --flavor bare|community|...
   --extensions a,b,c --registry URL` does the same headless (used by the tests).
 

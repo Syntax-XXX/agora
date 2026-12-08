@@ -543,3 +543,19 @@ reply notification, PHP log clean. Core updater: index signature + sha256 (hash_
 (team 19:38 item 60 FIXED on staging, please verify: new app/Core/VersionConstraint.php (^ ~ >= <= > < = exact, ||, AND, pre-release), enforced in ExtensionManager::installExtension (covers registry/CLI/web installs) and FlavorManager::resolveDependencies; extensions repo manifests now require ">=0.9.0-beta.1". tests/test_version_constraint.py: refused package needing ^2.0, compatible one installs. Gates 22/27/27/30 green, run.sh passes. Note: acceptance_platform FLAVOR_MIN dropped polls earlier.)
 
 (team 19:52 beta.2 item 4 polls FIXED on staging, please verify: moothold/polls is real now (beta in stability.json, back in flavor-community dependencies). New core hooks thread.form / thread.created / thread.blocks (forum_post.page.php, forum_routes.php, forum_thread.page.php). tests/test_ext_polls.py (running forum: create with thread, vote, single/multi limits, 401/403/400/409, results hidden until voted, close by owner only, XSS escape, routes gone after disable) passes; gates 22/27/27/30 + tests/run.sh green. Screenshots /tmp/shots/s60-poll-{form-d-light,open-*,voted-*}.png (d/m x light/dark). Note: acceptance_platform FLAVOR_MIN still lacks polls (I may not edit it). A8: CoreUpdater + /admin/updates already implemented with tests/test_core_update.py; e2e vs a real newer release stays with the supervisor.)
+
+## Supervisor 08.12 20:50 - 61 OWNER REQUEST: installer -> install page -> setup wizard (top priority)
+61. The owner wants three clear stages (FORUM_SPEC 2.1 + new 2.2, contract C9; the wizard gate now checks C9):
+ a) `install.sh`: remove every admin/forum prompt. It only prepares the server (2.1: PHP + extensions check, offer
+    package install, permissions, web server snippet / builtin server, setup token) and ends with
+    "Open http://<host>/install and enter this setup token: <token>". Test: `bash install.sh --dry-run` and
+    `--web builtin --yes` into a temp dir (no questions, prints URL + token).
+ b) `/install` = 4 steps only: token + environment, basics, administrator, done. Remove the flavor/summary steps from
+    it. "Done" signs the admin in and redirects to `/admin/setup`.
+ c) NEW `/admin/setup` setup wizard (2.2 stage 3, 7 steps: kind of community (flavor), extensions, look, structure,
+    members+security, legal pages, plan+apply). Reuse FlavorManager and the existing setup assistant
+    (/admin/extensions/assistant) instead of writing a second installer. Every step skippable, progress saved,
+    shown after every admin login until finished/skipped, re-runnable from /admin. Must look as good as the rest
+    (DESIGN.md), desktop + mobile, light + dark - screenshots of every step.
+ d) Docs: handbook install page updated (three stages, screenshots).
+ Order: a) and b) first (gate), then c) step by step (flavor step first - the gate checks it), d) last.

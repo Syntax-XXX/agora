@@ -238,8 +238,7 @@ def legit_run(tmp):
         check("wizard asked for the forum name (Basics step)", any(k in all_fields for k in ("site_name", "forum_name", "name")), str(sorted(all_fields)))
         check("wizard asked for the first admin (username + password twice)",
               {"password"} <= all_fields and any("confirm" in k or k == "password2" for k in all_fields), str(sorted(all_fields)))
-        check("wizard offered a flavor choice (field 'flavor')", "flavor" in all_fields, str(sorted(all_fields)))
-        check("wizard took 3 or more steps (spec 2.2 has 7)", len(seen) >= 3, f"{len(seen)} steps: {seen}")
+        check("wizard took 3 or more steps (spec 2.2 install page has 4)", len(seen) >= 3, f"{len(seen)} steps: {seen}")
 
         print("== after the wizard")
         check("wizard created storage/installed.lock", os.path.exists(os.path.join(app, "storage", "installed.lock")),
@@ -265,6 +264,14 @@ def legit_run(tmp):
             st, h, body, url = c.req(lf["action"] or "/login", data=d)
             st, h, body, url = c.req("/admin")
             check("the wizard's admin can log in and open /admin", st == 200 and "/login" not in url, f"status {st} url {url}")
+            # C9 (owner decision 2026-12-08): after the install page the admin continues in the setup wizard
+            st, h, body, url = c.req("/admin/setup")
+            sf = main_form(body) if st == 200 else None
+            sfields = set(sf["fields"]) | set(sf["radios"]) if sf else set()
+            check("setup wizard /admin/setup (REVIEW 61, spec C9) answers 200 for the admin with a 'flavor' choice",
+                  st == 200 and "flavor" in sfields and "/login" not in url, f"status {st} url {url} fields {sorted(sfields)}")
+            opts = (sf["options"].get("flavor", []) + sf["radios"].get("flavor", [])) if sf else []
+            check("setup wizard offers the offline flavor 'bare'", any("bare" in o for o in opts), str(opts))
     finally:
         srv.terminate()
         srv.wait()

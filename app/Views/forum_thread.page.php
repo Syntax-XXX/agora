@@ -107,7 +107,7 @@ $unreadCount = 0; // TODO
                   <?php if (!empty($post['avatar_url'])): ?>
                     <img src="<?= e($post['avatar_url']) ?>" alt="">
                   <?php else: ?>
-                    <?= e(mb_substr($post['author'] ?? 'U', 0, 1)) ?>
+                    <?= e(mb_strtoupper(mb_substr($post['author'] ?? 'U', 0, 1))) ?>
                   <?php endif; ?>
                 </div>
                 <a href="/u/<?= e($post['author_id'] ?? '') ?>" class="post-author-name"><?= e($post['author'] ?? '') ?></a>
@@ -178,7 +178,7 @@ $unreadCount = 0; // TODO
         <?php if (AuthManager::is_authenticated()): require_once __DIR__ . '/../Core/Notifier.php'; $__ws = \Moothold\Core\Notifier::watchState((int)AuthManager::get_current_user()->id, (int)($thread['id'] ?? 0)); ?>
         <form class="thread-watch-form" method="POST" action="/thread/<?= (int)($thread['id'] ?? 0) ?>/watch">
           <?= csrf_field() ?>
-          <label for="watchState" class="sr-only">Notifications for this thread</label>
+          <label for="watchState" class="thread-watch-label">Notifications for this thread:</label>
           <select id="watchState" name="state" onchange="this.form.submit()" class="thread-watch-select">
             <option value="normal"<?= $__ws === 'normal' ? ' selected' : '' ?>>Notify me: normal</option>
             <option value="watch"<?= $__ws === 'watch' ? ' selected' : '' ?>>Watching: notify on every reply</option>

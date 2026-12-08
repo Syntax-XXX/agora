@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.9.0-beta.1 (in progress)
+## 0.9.0-beta.1 (2026-12-08, pre-release)
+
+First public beta. Install: `bash install.sh` or the web setup wizard (setup token, flavor picker).
 
 ### Admin (M14)
 - Navigation menu editor (`/admin/navigation`): custom links in header and mobile drawer.
@@ -31,6 +33,14 @@
 - `Database::deleteWhere()` now deletes only rows matching ALL conditions (it used OR before).
 - Registry index and core downloads fail closed when the signature key is missing.
 
+### Extensions and setup
+- Setup wizard with setup token and CSRF protection; flavors (Minimal, Community) and the extension picker.
+- Official extensions in beta: `moothold/auth-oidc`, `moothold/auth-2fa` (TOTP + backup codes),
+  `moothold/anti-spam`, `moothold/reactions`, `moothold/mentions`; installed from the signed registry.
+- Placeholder packages are refused unless explicitly allowed; extension assets are served from `/ext-assets/`.
+- Core updater refuses archives containing symlinks or hard links.
+- Draft autosave, "new replies" banner, onboarding screen (`/welcome`), @mentions with notifications.
+
 ### Known gaps
-- Core update (A8): `/admin/updates` applies the signed core package from the registry (backup first, rollback kept).
-- Notification e-mails, draft autosave, "new replies" banner, onboarding screen: planned for the next beta.
+- Polls and the other priority 2-4 extensions are still placeholders and are not part of any flavor.
+- Theme SDK and extension SDK (M16/M17), PWA, chat: after the beta.

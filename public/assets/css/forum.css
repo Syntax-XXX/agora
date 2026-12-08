@@ -452,7 +452,8 @@ textarea.form-control { min-height: 220px; resize: vertical; line-height: var(--
 .post-edit-text:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .post-edit-actions{display:flex;flex-wrap:wrap;gap:var(--space-3,12px);align-items:center;margin-top:var(--space-4,16px)}
 .post-edit-history{margin-left:auto;color:var(--accent)}
-.thread-watch-form{margin:var(--space-4,16px) 0}
+.thread-watch-form{margin:var(--space-4,16px) 0;display:flex;align-items:center;gap:var(--space-2,8px);flex-wrap:wrap}
+.thread-watch-label{font-size:.875rem;color:var(--color-text-muted,#6b6b6b)}
 .thread-watch-select{padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:inherit}
 
 /* M15 notification settings */

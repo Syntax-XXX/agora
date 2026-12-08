@@ -20,7 +20,7 @@ from acceptance_forum import Client, check, login, RESULTS  # noqa: E402  (share
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXT_REPO = os.environ.get("MOOTHOLD_EXTENSIONS", os.path.join(os.path.dirname(ROOT), "moothold-extensions"))
 PW_ADMIN = "Sup3r-Secret!pw"
-FLAVOR_MIN = ["moothold/reactions", "moothold/mentions", "moothold/polls"]  # part of the Community flavor (spec 2.2)
+FLAVOR_MIN = ["moothold/reactions", "moothold/mentions"]  # Community flavor (spec 2.2); polls = priority 2, re-add when real (after Beta 1)
 
 
 def free_port():

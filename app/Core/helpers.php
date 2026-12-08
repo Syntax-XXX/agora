@@ -221,7 +221,11 @@ function add_query(string $path, array $query): string {
  * @return never
  */
 function redirect(string $url, int $code = 303): void {
+    error_log("REDIRECT DEBUG: redirecting to $url with code $code");
+    $debugLog = __DIR__ . '/../../storage/redirect_debug.log';
+    file_put_contents($debugLog, date('c') . " redirect: url=$url code=$code headers_sent=" . (headers_sent() ? 'true' : 'false') . "\n", FILE_APPEND);
     header('Location: ' . $url, true, $code);
+    file_put_contents($debugLog, date('c') . " redirect: after header headers_sent=" . (headers_sent() ? 'true' : 'false') . "\n", FILE_APPEND);
     exit;
 }
 

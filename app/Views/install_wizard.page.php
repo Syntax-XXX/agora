@@ -281,10 +281,11 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
             </div>
 
         <?php elseif ($step === '7'): ?>
-            <!-- ──────────── Step 7: Installing (should not render) ──────────── -->
+            <!-- ──────────── Step 7: Complete ──────────── -->
             <div class="install-body">
-                <h2>Installing...</h2>
-                <p>Please wait while we set up your forum.</p>
+                <h2>Installation Complete</h2>
+                <p>Your forum has been installed successfully.</p>
+                <p><a href="/admin/setup" class="btn btn-primary btn-lg">Continue to Setup Wizard →</a></p>
             </div>
 
         <?php endif; ?>

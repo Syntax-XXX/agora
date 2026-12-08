@@ -75,8 +75,14 @@ class Wizard {
         if (!$token) return false;
         $key = 'moothold_csrf_token';
         $expected = $_SESSION[$key] ?? '';
+        
+        // Debug logging to file
+        $debugLog = $this->basePath . '/storage/wizard_debug.log';
+        $match = hash_equals($expected, $token);
+        file_put_contents($debugLog, date('c') . " validateCsrf: submitted=" . $token . " expected=" . $expected . " match=" . ($match ? 'true' : 'false') . " session_id=" . session_id() . " key_exists=" . (isset($_SESSION[$key]) ? 'yes' : 'no') . " session_keys=" . implode(',', array_keys($_SESSION)) . "\n", FILE_APPEND);
+        
         if (!$expected) return false;
-        return hash_equals($expected, $token);
+        return $match;
     }
 
     // ─── Token file ───────────────────────────────────────────────────
@@ -244,20 +250,25 @@ class Wizard {
     // ─── Step 6: Summary ──────────────────────────────────────────────
 
     private function processStep6(): string {
-        // "Install" button: proceed to step 7
+        // "Install" button: perform installation
         $this->performInstall();
-        return 'done_setup';  // signals redirect to /admin/setup
+        // Advance to step 7 (completion page with link to /admin/setup)
+        $this->setStep('7');
+        return $this->render('7');
     }
 
-    // ─── Step 7: Finish (Install) ─────────────────────────────────────
+    // ─── Step 7: Complete ─────────────────────────────────────────────
 
     private function processStep7(): string {
-        // Perform the install
+        // Should not be reached via POST (step 6 renders step 7 directly)
+        // But if accessed directly, re-run install (idempotent) and show completion
         $this->performInstall();
-        return 'done_setup';  // signals redirect to /admin/setup
+        return $this->render('7');
     }
 
     private function performInstall(): void {
+        $debugLog = $this->basePath . '/storage/wizard_debug.log';
+        file_put_contents($debugLog, date('c') . " performInstall() called\n", FILE_APPEND);
         $dataDir = $this->basePath . '/storage/data';
         $configDir = $this->basePath . '/storage/config';
         $sessionDir = $this->basePath . '/storage/sessions';

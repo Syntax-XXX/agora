@@ -1860,20 +1860,64 @@ Router::get('/c/{id}', function ($params) {
 
 // ─── Install Wizard Routes ────────────────────────────────────────
 
-// Unified wizard handler — serves /install and /setup paths, returns 404 after install
+// Unified wizard handler — serves /install and /setup paths
 $wizardHandler = function () {
     require_once __DIR__ . '/app/Core/helpers.php';
 
-    // Start session if not started
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
+    // Session is started by helpers.php; do not call session_start() again
+    // as it generates notices in PHP built-in server and may interfere with redirects
 
     $basePath = __DIR__ . '/';
     $lockFile = $basePath . '/storage/installed.lock';
+    $uri = $_SERVER['REQUEST_URI'] ?? '/';
+    $isSetup = (strpos($uri, '/setup') === 0);
 
-    // If already installed, return 404 for install routes
+    // If already installed, return 404 for /install routes, but allow /setup routes
     if (file_exists($lockFile)) {
+        if (!$isSetup) {
+            http_response_code(404);
+            $views = __DIR__ . '/app/Views/404.page.php';
+            if (file_exists($views)) {
+                include $views;
+            } else {
+                echo '<!DOCTYPE html><html><head><title>404</title></head><body><h1>404 Not Found</h1><p>Installation is complete.</p></body></html>';
+            }
+            exit;
+        }
+        // For /setup routes after install, continue to setup wizard
+    }
+
+    // Include and run the wizard
+    require_once __DIR__ . '/app/Install/Wizard.php';
+    $wizard = new \Moothold\Install\Wizard($basePath);
+    $result = $wizard->handle();
+
+    error_log("WIZARD DEBUG: result = " . var_export($result, true) . ", step = " . ($wizard->step ?? 'unknown'));
+    $debugLog = $basePath . 'storage/wizard_debug.log';
+    file_put_contents($debugLog, date('c') . " wizard handler: result=" . var_export($result, true) . ", step=" . ($wizard->step ?? 'unknown') . "\n", FILE_APPEND);
+
+    // If wizard returned 'done', redirect to home (for legacy)
+    if ($result === 'done') {
+        header('Location: /');
+        exit;
+    }
+
+    // No 'done_setup' redirect needed - wizard now renders completion page with link
+    // Setup wizard for /admin/setup after installation
+    if ($isSetup && file_exists($lockFile)) {
+        // Only serve setup wizard for /admin/setup path
+        $path = parse_url($uri, PHP_URL_PATH) ?? '';
+        if ($path === '/admin/setup' || strpos($path, '/admin/setup/') === 0) {
+            // Render setup wizard page
+            $viewPath = __DIR__ . '/app/Views/admin_setup.page.php';
+            if (file_exists($viewPath)) {
+                include $viewPath;
+            } else {
+                echo '<!DOCTYPE html><html><head><title>Setup Wizard</title></head><body><h1>Setup Wizard</h1><p>Template not found.</p></body></html>';
+            }
+            exit;
+        }
+        // Other /setup/* routes return 404 after install
         http_response_code(404);
         $views = __DIR__ . '/app/Views/404.page.php';
         if (file_exists($views)) {
@@ -1884,22 +1928,8 @@ $wizardHandler = function () {
         exit;
     }
 
-    // Include and run the wizard
-    require_once __DIR__ . '/app/Install/Wizard.php';
-    $wizard = new \Moothold\Install\Wizard($basePath);
-    $result = $wizard->handle();
-
-    // If wizard returned 'done', redirect to home
-    if ($result === 'done') {
-        header('Location: /');
-        exit;
-    }
-
-    // If wizard returned 'done_setup', redirect to /admin/setup (Stage 3: setup wizard)
-    if ($result === 'done_setup') {
-        header('Location: /admin/setup');
-        exit;
-    }
+    error_log("WIZARD DEBUG: no redirect, result was: " . var_export($result, true));
+    file_put_contents($debugLog, date('c') . " wizard handler: no redirect, result=" . var_export($result, true) . "\n", FILE_APPEND);
 };
 
 // Register for all install and setup paths

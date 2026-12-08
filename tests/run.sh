@@ -524,7 +524,7 @@ check_file "../moothold-extensions/extensions/moothold/polls/src/Extension.php" 
 check_file "../moothold-extensions/extensions/moothold/polls/migrations" "polls migrations directory exists"
 check_grep "../moothold-extensions/extensions/moothold/polls/extension.json" '"id".*"moothold/polls"' "polls ID correct"
 check_grep "../moothold-extensions/extensions/moothold/polls/src/Extension.php" 'poll|Poll' "polls implements polls"
-check_grep "../moothold-extensions/extensions/moothold/polls/src/Extension.php" 'multiple|choice|end.?date' "polls has multiple choice/end date"
+check_grep "../moothold-extensions/extensions/moothold/polls/src/PollStore.php" 'multiple|choice|end.?date' "polls has multiple choice/end date"
 check_grep "../moothold-extensions/extensions/moothold/polls/src/Extension.php" 'function register' "polls has register method"
 check_grep "../moothold-extensions/extensions/moothold/polls/src/Extension.php" 'implements ExtensionInterface' "polls implements ExtensionInterface"
 

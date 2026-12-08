@@ -204,3 +204,7 @@ Who did what: workers wrote first drafts of ~12 files; the lead rewrote the secu
 - Handbook: admin.md and extensions.md updated.
 - Open: A8 one-click core update (needs signed release design), A3 suspend with duration + reason, fresh-clone install walk-through, publishing the registry (owner).
 - Who: workers wrote first drafts (nav view, permissions view, docs, migration); lead rewrote auth-2fa Extension.php, the OIDC mock IdP and the OIDC test after workers left parse errors / leaked "[N chars cut]" text.
+
+## Round (02:40, Sonnet 5.5 lead)
+- Verified all open REVIEW items (38, 54 f+g, 56, 57, 58) already committed; A3 suspension (tests/test_suspension.py) present; added tests/test_drafts.py (draft autosave endpoints: auth, key validation, size limit, CSRF, delete-on-blank) - passes. Acceptance 22/22, 27/27, 28/28, 30/30.
+- Still without dedicated test: quote reply, "N new replies" banner, onboarding screen (code present: app/welcome_routes.php, public/assets/js/composer_extras.js). A8 core update apply path not yet run on staging against a newer release.

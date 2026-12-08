@@ -246,7 +246,7 @@ class Wizard {
     private function processStep6(): string {
         // "Install" button: proceed to step 7
         $this->performInstall();
-        return 'done';
+        return 'done_setup';  // signals redirect to /admin/setup
     }
 
     // ─── Step 7: Finish (Install) ─────────────────────────────────────
@@ -254,7 +254,7 @@ class Wizard {
     private function processStep7(): string {
         // Perform the install
         $this->performInstall();
-        return 'done';
+        return 'done_setup';  // signals redirect to /admin/setup
     }
 
     private function performInstall(): void {
@@ -306,8 +306,20 @@ class Wizard {
         // Delete setup token
         @unlink($this->tokenFile);
 
-        // Clear wizard session state
-        $this->clearWizardState();
+        // Store install data in setup_wizard session for /admin/setup wizard
+        $_SESSION['setup_wizard'] = [
+            'step'           => 1,
+            'flavor'         => $this->getData('flavor', 'bare'),
+            'site_name'      => $this->getData('site_name', ''),
+            'base_url'       => $this->getData('base_url', ''),
+            'language'       => $this->getData('language', 'en'),
+            'timezone'       => $this->getData('timezone', 'UTC'),
+            'mail_transport' => $this->getData('mail_transport', 'none'),
+            'step_1_done'    => true,
+        ];
+
+        // Clear wizard session state (but keep setup_wizard)
+        unset($_SESSION['wizard_step'], $_SESSION['wizard_data'], $_SESSION['wizard_token_accepted']);
     }
 
     // ─── Environment check data ───────────────────────────────────────

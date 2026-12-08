@@ -29,13 +29,14 @@ $adminNav = [
   'groups'     => ['/admin/groups', 'Groups', '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'],
   'permissions' => ['/admin/permissions', 'Permissions', '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'],
   'navigation' => ['/admin/navigation', 'Navigation', '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>'],
+  'setup'      => ['/admin/setup', 'Setup', '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>'],
 ];
 $adminGroups = [
   'Overview' => ['dashboard'],
   'Community' => ['users', 'groups', 'permissions', 'invites'],
   'Content' => ['threads', 'categories', 'approvals', 'reports'],
   'Look' => ['appearance', 'navigation', 'legal'],
-  'System' => ['settings', 'email', 'jobs', 'extensions', 'updates', 'backups', 'logs'],
+  'System' => ['settings', 'email', 'jobs', 'extensions', 'updates', 'backups', 'logs', 'setup'],
 ];
 require __DIR__ . '/_chrome_top.php';
 ?>

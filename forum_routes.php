@@ -1771,6 +1771,7 @@ Router::get('/admin/logs', function () {
 
 require_once __DIR__ . '/app/admin_backups_routes.php';
 require_once __DIR__ . '/app/admin_updates_routes.php';
+require_once __DIR__ . '/app/admin_setup_routes.php';
 
 // GET /c/{id} - Category threads
 Router::get('/c/{id}', function ($params) {
@@ -1891,6 +1892,12 @@ $wizardHandler = function () {
     // If wizard returned 'done', redirect to home
     if ($result === 'done') {
         header('Location: /');
+        exit;
+    }
+
+    // If wizard returned 'done_setup', redirect to /admin/setup (Stage 3: setup wizard)
+    if ($result === 'done_setup') {
+        header('Location: /admin/setup');
         exit;
     }
 };

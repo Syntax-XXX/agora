@@ -3,8 +3,7 @@
  * Moothold Forum — Admin Setup Wizard (Stage 3)
  *
  * Runs after the install wizard (Stage 2).
- * The flavor was already chosen during install. This page lets the admin
- * select extensions, configure look/structure/security/legal, then apply.
+ * This page lets the admin choose flavor, extensions, configure look/structure/security/legal, then apply.
  *
  * C9: GET /admin/setup (admin, signed in) answers 200 with a POST form (CSRF)
  *     that has a field 'flavor' offering 'bare' (works offline).
@@ -20,16 +19,17 @@ $wizardData = $_SESSION['setup_wizard'] ?? [];
 $currentStep = (int)($_SESSION['setup_wizard']['step'] ?? 1);
 
 // Total steps in the setup wizard
-$totalSteps = 6;
+$totalSteps = 7;
 $stepLabels = [
-    1 => 'Extensions',
-    2 => 'Look',
-    3 => 'Structure',
-    4 => 'Security',
-    5 => 'Legal',
-    6 => 'Review & Apply',
+    1 => 'Flavor',
+    2 => 'Extensions',
+    3 => 'Look',
+    4 => 'Structure',
+    5 => 'Security',
+    6 => 'Legal',
+    7 => 'Review & Apply',
 ];
-$currentStepLabel = $stepLabels[$currentStep] ?? 'Extensions';
+$currentStepLabel = $stepLabels[$currentStep] ?? 'Flavor';
 $progress = round(($currentStep / $totalSteps) * 100);
 
 // Pre-filled data from install
@@ -39,12 +39,16 @@ $baseUrl = $wizardData['base_url'] ?? '';
 $language = $wizardData['language'] ?? 'en';
 $timezone = $wizardData['timezone'] ?? 'UTC';
 $mailTransport = $wizardData['mail_transport'] ?? 'none';
-$theme = $wizardData['theme'] ?? 'default';
+$adminTheme = $wizardData['theme'] ?? 'default';
 $accentColor = $wizardData['accent_color'] ?? '#2563eb';
 
 $pageTitle = 'Setup Wizard';
 $adminActive = 'setup';
-$adminSubtitle = 'Configure extensions, look, and security.';
+$adminSubtitle = 'Configure your forum: flavor, extensions, look, and security.';
+
+$flashError = $_SESSION['flash']['error'] ?? null;
+$flashSuccess = $_SESSION['flash']['success'] ?? null;
+unset($_SESSION['flash']);
 ?>
 <div class="admin-layout">
     <div class="admin-header">
@@ -54,14 +58,6 @@ $adminSubtitle = 'Configure extensions, look, and security.';
 
     <div class="card" style="max-width:800px;margin:24px auto;">
         <div class="card-body">
-
-            <!-- Flavor summary (already chosen) -->
-            <?php if ($currentStep > 1): ?>
-            <div style="margin-bottom:24px;padding:12px;background:#f0fdf4;border-radius:8px;border:1px solid #86efac;">
-                <strong>Selected flavor:</strong> <?= e($flavor) ?>
-                <span style="color:#6b7280;font-size:14px;"> (chosen during install)</span>
-            </div>
-            <?php endif; ?>
 
             <!-- Progress -->
             <div style="margin-bottom:24px;">
@@ -75,22 +71,62 @@ $adminSubtitle = 'Configure extensions, look, and security.';
                 <small style="color:#6b7280;"><?= e($currentStepLabel) ?></small>
             </div>
 
-            <?php
-            $flashError = $_SESSION['flash']['error'] ?? null;
-            $flashSuccess = $_SESSION['flash']['success'] ?? null;
-            unset($_SESSION['flash']);
-            ?>
             <?php if (!empty($flashSuccess)): ?><div class="alert alert-success"><?= e($flashSuccess) ?></div><?php endif; ?>
             <?php if (!empty($flashError)): ?><div class="alert alert-danger"><?= e($flashError) ?></div><?php endif; ?>
 
-            <!-- Step 1: Extensions -->
+            <!-- Step 1: Flavor Choice -->
             <?php if ($currentStep === 1): ?>
-                <h2 style="margin-bottom:16px;">Choose extensions</h2>
-                <p style="color:#6b7280;margin-bottom:24px;">Select the extensions you want to install. They are pre-selected by your flavor choice.</p>
+                <h2 style="margin-bottom:16px;">What kind of community?</h2>
+                <p style="color:#6b7280;margin-bottom:24px;">Select the flavor that best fits your needs. You can change this later.</p>
 
                 <form method="POST" action="/admin/setup">
                     <?= csrf_field() ?>
                     <input type="hidden" name="step" value="1">
+
+                    <div class="form-group">
+                        <label for="flavor">Flavor</label>
+                        <select id="flavor" name="flavor" class="form-control" required>
+                            <option value="bare" <?= $flavor === 'bare' ? 'selected' : '' ?>>
+                                🌱 Bare — minimal, works offline, no internet needed
+                            </option>
+                            <option value="community" <?= $flavor === 'community' ? 'selected' : '' ?>>
+                                🌍 Community — reactions, mentions, PMs, polls, badges, trust levels, tags, bookmarks, search, RSS, anti-spam
+                            </option>
+                            <option value="support" <?= $flavor === 'support' ? 'selected' : '' ?>>
+                                💬 Support / Q&A — solved answers, post voting, tags, wiki posts, anti-spam
+                            </option>
+                            <option value="intranet" <?= $flavor === 'intranet' ? 'selected' : '' ?>>
+                                🏢 Company / Intranet — OIDC SSO, 2FA, private categories, groups, announcements, API/webhooks
+                            </option>
+                        </select>
+                        <small class="form-text">The <em>Bare</em> flavor works completely offline.</small>
+                    </div>
+
+                    <div style="margin-top:24px;padding:16px;background:#f9fafb;border-radius:8px;">
+                        <h4 style="margin-bottom:12px;">What's included?</h4>
+                        <div id="flavor-preview" style="font-size:14px;line-height:1.8;">
+                            <?php if ($flavor === 'bare'): ?>
+                                <strong>Bare:</strong> Core forum only. No extra features.
+                            <?php else: ?>
+                                <strong><?= e($flavor) ?>:</strong> Pre-selected by install wizard.
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px;display:flex;gap:12px;">
+                        <button type="submit" class="btn btn-primary">Continue →</button>
+                        <button type="submit" name="skip_1" value="1" class="btn btn-secondary">Skip for now</button>
+                    </div>
+                </form>
+
+            <?php elseif ($currentStep === 2): ?>
+                <!-- Step 2: Extensions -->
+                <h2 style="margin-bottom:16px;">Choose extensions</h2>
+                <p style="color:#6b7280;margin-bottom:24px;">Select the extensions you want to install.</p>
+
+                <form method="POST" action="/admin/setup">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="step" value="2">
 
                     <div style="margin-bottom:16px;">
                         <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
@@ -145,23 +181,23 @@ $adminSubtitle = 'Configure extensions, look, and security.';
 
                     <div style="margin-top:24px;display:flex;gap:12px;">
                         <button type="submit" class="btn btn-primary">Continue →</button>
-                        <button type="submit" name="skip_1" value="1" class="btn btn-secondary">Skip for now</button>
+                        <button type="submit" name="skip_2" value="1" class="btn btn-secondary">Skip for now</button>
                     </div>
                 </form>
 
-            <?php elseif ($currentStep === 2): ?>
-                <!-- Step 2: Look -->
+            <?php elseif ($currentStep === 3): ?>
+                <!-- Step 3: Look -->
                 <h2 style="margin-bottom:16px;">Look &amp; Feel</h2>
                 <p style="color:#6b7280;margin-bottom:24px;">Customize the appearance of your forum.</p>
 
                 <form method="POST" action="/admin/setup">
                     <?= csrf_field() ?>
-                    <input type="hidden" name="step" value="2">
+                    <input type="hidden" name="step" value="3">
 
                     <div class="form-group">
                         <label for="theme">Theme</label>
                         <select id="theme" name="theme" class="form-control">
-                            <option value="default" <?= $theme === 'default' ? 'selected' : '' ?>>Moothold (default)</option>
+                            <option value="default" <?= $adminTheme === 'default' ? 'selected' : '' ?>>Moothold (default)</option>
                         </select>
                     </div>
 
@@ -173,18 +209,18 @@ $adminSubtitle = 'Configure extensions, look, and security.';
 
                     <div style="margin-top:24px;display:flex;gap:12px;">
                         <button type="submit" class="btn btn-primary">Continue →</button>
-                        <button type="submit" name="skip_2" value="1" class="btn btn-secondary">Skip for now</button>
+                        <button type="submit" name="skip_3" value="1" class="btn btn-secondary">Skip for now</button>
                     </div>
                 </form>
 
-            <?php elseif ($currentStep === 3): ?>
-                <!-- Step 3: Structure -->
+            <?php elseif ($currentStep === 4): ?>
+                <!-- Step 4: Structure -->
                 <h2 style="margin-bottom:16px;">Structure</h2>
                 <p style="color:#6b7280;margin-bottom:24px;">Configure categories, default roles, and permissions.</p>
 
                 <form method="POST" action="/admin/setup">
                     <?= csrf_field() ?>
-                    <input type="hidden" name="step" value="3">
+                    <input type="hidden" name="step" value="4">
 
                     <div class="form-group">
                         <label for="rec_mode">Registration mode</label>
@@ -197,18 +233,18 @@ $adminSubtitle = 'Configure extensions, look, and security.';
 
                     <div style="margin-top:24px;display:flex;gap:12px;">
                         <button type="submit" class="btn btn-primary">Continue →</button>
-                        <button type="submit" name="skip_3" value="1" class="btn btn-secondary">Skip for now</button>
+                        <button type="submit" name="skip_4" value="1" class="btn btn-secondary">Skip for now</button>
                     </div>
                 </form>
 
-            <?php elseif ($currentStep === 4): ?>
-                <!-- Step 4: Security -->
+            <?php elseif ($currentStep === 5): ?>
+                <!-- Step 5: Security -->
                 <h2 style="margin-bottom:16px;">Security</h2>
                 <p style="color:#6b7280;margin-bottom:24px;">Configure security settings for your forum.</p>
 
                 <form method="POST" action="/admin/setup">
                     <?= csrf_field() ?>
-                    <input type="hidden" name="step" value="4">
+                    <input type="hidden" name="step" value="5">
 
                     <div style="margin-bottom:16px;">
                         <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
@@ -227,18 +263,18 @@ $adminSubtitle = 'Configure extensions, look, and security.';
 
                     <div style="margin-top:24px;display:flex;gap:12px;">
                         <button type="submit" class="btn btn-primary">Continue →</button>
-                        <button type="submit" name="skip_4" value="1" class="btn btn-secondary">Skip for now</button>
+                        <button type="submit" name="skip_5" value="1" class="btn btn-secondary">Skip for now</button>
                     </div>
                 </form>
 
-            <?php elseif ($currentStep === 5): ?>
-                <!-- Step 5: Legal -->
+            <?php elseif ($currentStep === 6): ?>
+                <!-- Step 6: Legal -->
                 <h2 style="margin-bottom:16px;">Legal &amp; Terms</h2>
                 <p style="color:#6b7280;margin-bottom:24px;">Set up terms of service and privacy policy.</p>
 
                 <form method="POST" action="/admin/setup">
                     <?= csrf_field() ?>
-                    <input type="hidden" name="step" value="5">
+                    <input type="hidden" name="step" value="6">
 
                     <div class="form-group">
                         <label for="tos_url">Terms of Service URL</label>
@@ -260,14 +296,14 @@ $adminSubtitle = 'Configure extensions, look, and security.';
 
                     <div style="margin-top:24px;display:flex;gap:12px;">
                         <button type="submit" class="btn btn-primary">Continue →</button>
-                        <button type="submit" name="skip_5" value="1" class="btn btn-secondary">Skip for now</button>
+                        <button type="submit" name="skip_6" value="1" class="btn btn-secondary">Skip for now</button>
                     </div>
                 </form>
 
-            <?php elseif ($currentStep === 6): ?>
-                <!-- Step 6: Review & Apply -->
+            <?php elseif ($currentStep === 7): ?>
+                <!-- Step 7: Review & Apply -->
                 <h2 style="margin-bottom:16px;">Review &amp; Apply</h2>
-                <p style="color:#6b7280;margin-bottom:24px;">Review your configuration before applying.</p>
+                <p style="color:#6b7280;margin-bottom:24px;">Review your configuration.</p>
 
                 <div style="margin-bottom:24px;padding:16px;background:#f9fafb;border-radius:8px;">
                     <table style="width:100%;border-collapse:collapse;">
@@ -276,7 +312,7 @@ $adminSubtitle = 'Configure extensions, look, and security.';
                         <tr><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><strong>Base URL</strong></td><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><?= e($baseUrl ?: '—') ?></td></tr>
                         <tr><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><strong>Language</strong></td><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><?= e($language) ?></td></tr>
                         <tr><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><strong>Timezone</strong></td><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><?= e($timezone) ?></td></tr>
-                        <tr><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><strong>Theme</strong></td><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><?= e($theme) ?></td></tr>
+                        <tr><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><strong>Theme</strong></td><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><?= e($adminTheme) ?></td></tr>
                         <tr><td style="padding:8px;border-bottom:1px solid #e5e7eb;"><strong>Accent Color</strong></td><td style="padding:8px;border-bottom:1px solid #e5e7eb;">
                             <span style="display:inline-block;width:20px;height:20px;border-radius:4px;background:<?= e($accentColor) ?>;border:1px solid #d1d5db;"></span>
                         </td></tr>
@@ -285,7 +321,7 @@ $adminSubtitle = 'Configure extensions, look, and security.';
 
                 <form method="POST" action="/admin/setup">
                     <?= csrf_field() ?>
-                    <input type="hidden" name="step" value="6">
+                    <input type="hidden" name="step" value="7">
                     <button type="submit" class="btn btn-primary">✓ Finish Setup</button>
                 </form>
             <?php endif; ?>
@@ -293,3 +329,23 @@ $adminSubtitle = 'Configure extensions, look, and security.';
         </div>
     </div>
 </div>
+
+<!-- Flavor preview script -->
+<script>
+(function() {
+    var flavors = {
+        'bare': '<strong>Bare:</strong> Core forum only. No extra features. Works completely offline.',
+        'community': '<strong>Community:</strong> Reactions, mentions, polls, badges, trust levels, tags, bookmarks, advanced search, link previews, RSS/SEO, anti-spam, drafts.',
+        'support': '<strong>Support / Q&A:</strong> Solved answers, post voting, tags, advanced search, wiki posts, anti-spam.',
+        'intranet': '<strong>Company / Intranet:</strong> OIDC SSO, 2FA, private categories, groups, announcements, API/webhooks.'
+    };
+
+    var select = document.getElementById('flavor');
+    var preview = document.getElementById('flavor-preview');
+    if (select && preview) {
+        select.addEventListener('change', function() {
+            preview.innerHTML = flavors[this.value] || flavors['bare'];
+        });
+    }
+})();
+</script>

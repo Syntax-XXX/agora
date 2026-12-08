@@ -17,46 +17,70 @@ php -v
 php -m | grep -E 'curl|mbstring|openssl|sodium|gd|zip|fileinfo'
 ```
 
-## Install from the command line
+## Three-stage install
+
+Moothold uses a three-stage setup process:
+
+1. **`install.sh`** — Prepares the server (PHP check, extensions, web server snippet, setup token)
+2. **`/install`** — 4-step web wizard (token + environment, basics, administrator, done) → auto-login
+3. **`/admin/setup`** — 7-step admin setup wizard (flavor, extensions, look, structure, security, legal, review & apply)
+
+---
+
+### Stage 1: `install.sh` — Server preparation
+
+Run the installer script on your server. It checks requirements, offers to install missing PHP extensions, sets up a web server snippet (or built-in server), and creates a setup token.
 
 ```bash
-git clone https://github.com/Syntax-XXX/moothold.git
-cd moothold
-mkdir -p storage
-echo 'choose-a-strong-password' | php bin/moothold install \
-    --name "My Forum" \
-    --admin-user admin \
-    --admin-email admin@example.org \
-    --admin-password-stdin \
-    --flavor bare
+# Interactive (asks questions)
+bash install.sh
+
+# Non-interactive, built-in server for testing
+bash install.sh --web builtin --yes
 ```
 
-The password is read from standard input so that it does not end up in your shell history.
+The script ends with:
 
-### Choose a flavor
+```
+Open http://<host>/install and enter this setup token: <token>
+```
 
-A flavor is a starting configuration: it installs a set of extensions for a typical kind of forum. You can add and
-remove extensions later.
-
-| Flavor | For | Installs |
-|---|---|---|
-| `bare` | Starting from scratch | Nothing extra |
-| `community` | Open communities and hobby forums | Reactions, mentions, polls |
-| `support` | Product support and Q&A | Announcements, wiki posts, drafts |
-| `intranet` | Teams and companies | Two-factor login, API and webhooks, feeds, advanced search |
-
-Flavors other than `bare` download their extensions from a registry. Pass the official one explicitly:
+**One-line curl installer** (downloads latest release, verifies signature, installs PHP, sets up systemd):
 
 ```bash
-curl -sO https://syntax-xxx.github.io/moothold-extensions/registry.pub
-echo 'choose-a-strong-password' | php bin/moothold install --name "My Forum" --admin-user admin \
-    --admin-email admin@example.org --admin-password-stdin --flavor community \
-    --registry https://syntax-xxx.github.io/moothold-extensions/index.json --registry-key registry.pub
+curl -fsSL https://raw.githubusercontent.com/Syntax-XXX/moothold/master/install.sh | bash
 ```
 
-!!! note
-    Most extensions in the registry are still placeholders. A flavor installs them, but they do not add features
-    yet. The [catalog](https://syntax-xxx.github.io/moothold-extensions/) shows what works.
+Options: `--yes` (no questions), `--dir /opt/moothold`, `--web caddy --domain forum.example.org`, `--channel beta`
+
+---
+
+### Stage 2: `/install` — 4-step web wizard
+
+Open the URL shown by `install.sh` in your browser. The wizard has four steps:
+
+1. **Token & Environment** — Paste the setup token from the server; server requirements are checked
+2. **Basics** — Site name, base URL, language, timezone, mail transport
+3. **Administrator** — Create the first admin account (username, email, password)
+4. **Done** — Installs the forum, logs the admin in automatically, and redirects to **Stage 3**
+
+---
+
+### Stage 3: `/admin/setup` — 7-step admin setup wizard
+
+After installation, you are automatically logged in and taken to `/admin/setup`. Configure your forum:
+
+1. **Flavor** — Choose `bare` (offline), `community`, `support`, or `intranet`
+2. **Extensions** — Pick extensions to install (reactions, mentions, polls, etc.)
+3. **Look** — Theme and accent color
+4. **Structure** — Registration mode (open/invite/closed)
+5. **Security** — CAPTCHA, rate limiting, email verification
+6. **Legal** — Terms of Service URL, Privacy Policy URL, GDPR consent
+7. **Review & Apply** — Review all settings and finish
+
+All steps are skippable; progress is saved and shown on every admin login until completed.
+
+---
 
 ## Start the forum
 
@@ -117,10 +141,52 @@ to `public/index.php`. Never make the project root itself the document root: you
 
 Use HTTPS in production. Session cookies are only safe over an encrypted connection.
 
-## Web installer
+---
 
-A setup wizard in the browser (`/install`) is being built. It will check the requirements, let you pick a flavor and
-extensions, and create the admin account. Until it is finished, use the command line above.
+## Command-line install (alternative)
+
+If you prefer not to use the web wizard, you can install entirely from the command line:
+
+```bash
+git clone https://github.com/Syntax-XXX/moothold.git
+cd moothold
+mkdir -p storage
+echo 'choose-a-strong-password' | php bin/moothold install \
+    --name "My Forum" \
+    --admin-user admin \
+    --admin-email admin@example.org \
+    --admin-password-stdin \
+    --flavor bare
+```
+
+The password is read from standard input so that it does not end up in your shell history.
+
+### Choose a flavor
+
+A flavor is a starting configuration: it installs a set of extensions for a typical kind of forum. You can add and
+remove extensions later.
+
+| Flavor | For | Installs |
+|---|---|---|
+| `bare` | Starting from scratch | Nothing extra |
+| `community` | Open communities and hobby forums | Reactions, mentions, polls |
+| `support` | Product support and Q&A | Announcements, wiki posts, drafts |
+| `intranet` | Teams and companies | Two-factor login, API and webhooks, feeds, advanced search |
+
+Flavors other than `bare` download their extensions from a registry. Pass the official one explicitly:
+
+```bash
+curl -sO https://syntax-xxx.github.io/moothold-extensions/registry.pub
+echo 'choose-a-strong-password' | php bin/moothold install --name "My Forum" --admin-user admin \
+    --admin-email admin@example.org --admin-password-stdin --flavor community \
+    --registry https://syntax-xxx.github.io/moothold-extensions/index.json --registry-key registry.pub
+```
+
+!!! note
+    Most extensions in the registry are still placeholders. A flavor installs them, but they do not add features
+    yet. The [catalog](https://syntax-xxx.github.io/moothold-extensions/) shows what works.
+
+---
 
 ## Uninstall
 

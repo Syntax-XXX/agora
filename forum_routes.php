@@ -1509,7 +1509,7 @@ Router::any('/admin/legal', function () {
     $config = file_exists($configFile) ? (json_decode(file_get_contents($configFile), true) ?: []) : [];
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_POST['csrf_token']) || !validate_csrf($_POST['csrf_token'])) {
-            $error = 'Invalid CSRF token.';
+            http_response_code(403); $error = 'Invalid CSRF token.';
         } else {
             foreach (['legal_imprint', 'legal_privacy', 'legal_rules'] as $k) {
                 $config[$k] = mb_substr(trim((string)($_POST[$k] ?? '')), 0, 50000);

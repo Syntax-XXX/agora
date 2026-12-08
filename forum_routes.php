@@ -171,6 +171,7 @@ Router::get('/t/{id}', function ($params) {
 
     // Fire thread.viewed event
     moothold_event('thread.viewed', [$thread]);
+    $threadBlocks = array_values(array_filter(moothold_event('thread.blocks', [$thread]), 'is_string'));
     include __DIR__ . '/app/Views/forum_thread.page.php';
 });
 
@@ -1060,6 +1061,7 @@ Router::any('/new', function () {
 
                 // Fire post.created event (thread)
                 $threadRow = $db->getThread($threadId);
+                if ($threadRow) { moothold_event('thread.created', [$threadRow]); }
                 if ($threadRow && !$opHeld) {
                     moothold_event('post.created', [$threadRow, 'thread']);
                 }

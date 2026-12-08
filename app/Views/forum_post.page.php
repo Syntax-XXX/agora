@@ -275,6 +275,7 @@ if (empty($categoryOptions)) {
                         <div id="previewContent" class="preview-content" style="display:none;"></div>
                     </div>
 
+                    <?php if (!$isReply) { foreach (moothold_event('thread.form', []) as $__h) { if (is_string($__h)) echo $__h; } } ?>
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary btn-lg" <?= empty($categoryOptions) && !$isReply ? 'disabled' : '' ?>>
                             <?= $isReply ? e($lang['thread_reply'] ?? 'Post Reply') : e($lang['post_submit'] ?? 'Submit Thread') ?>

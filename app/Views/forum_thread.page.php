@@ -99,6 +99,7 @@ $unreadCount = 0; // TODO
 
         <!-- Posts -->
         <div id="newRepliesBanner" class="new-replies-banner" hidden data-thread-id="<?= (int)($thread['id'] ?? 0) ?>" data-last-post-id="<?= (int)max(array_merge([0], array_map(fn($p) => (int)($p['id'] ?? 0), $posts))) ?>"></div>
+        <?php foreach (($threadBlocks ?? []) as $__b) { echo $__b; } ?>
         <div class="thread-posts" role="feed" aria-label="Replies">
           <?php foreach ($posts as $post): ?>
             <article class="post-row" id="post-<?= e($post['number'] ?? '') ?>" data-post-id="<?= e($post['id'] ?? '') ?>">

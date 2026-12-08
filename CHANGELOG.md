@@ -34,7 +34,7 @@ First public beta. Install: `bash install.sh` or the web setup wizard (setup tok
 - Registry index and core downloads fail closed when the signature key is missing.
 
 ### Extensions and setup
-- Setup wizard with setup token and CSRF protection; flavors (Minimal, Community) and the extension picker.
+- Setup wizard with setup token and CSRF protection; flavors (Community, Support, Intranet) and the extension picker.
 - Official extensions in beta: `moothold/auth-oidc`, `moothold/auth-2fa` (TOTP + backup codes),
   `moothold/anti-spam`, `moothold/reactions`, `moothold/mentions`; installed from the signed registry.
 - Placeholder packages are refused unless explicitly allowed; extension assets are served from `/ext-assets/`.

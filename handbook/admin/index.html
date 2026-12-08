@@ -543,6 +543,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scheduled-work-cron" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduled work (cron)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#maintenance-mode" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -569,6 +591,17 @@
     <span class="md-ellipsis">
       
         Planned
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setup-assistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setup assistant
       
     </span>
   </a>
@@ -998,6 +1031,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scheduled-work-cron" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduled work (cron)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#maintenance-mode" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1030,6 +1085,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#setup-assistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setup assistant
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1051,6 +1117,7 @@
 <p>The admin area is at <code>/admin</code> and is only visible to administrators. The goal is that every setting can be changed
 there, without editing files. The admin area is still being built: this page describes what exists today and marks
 what is planned.</p>
+<h2 id="pages">Pages<a class="headerlink" href="#pages" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1064,19 +1131,31 @@ what is planned.</p>
 <tr>
 <td>Dashboard</td>
 <td><code>/admin</code></td>
-<td>Overview of the forum</td>
-<td><span class="chip part">partial</span></td>
-</tr>
-<tr>
-<td>Settings</td>
-<td><code>/admin/settings</code></td>
-<td>Forum name, registration mode, threads per page, maintenance mode</td>
+<td>Stats, 30-day trends, health (warning if no cron worker ran in 24 h)</td>
 <td><span class="chip ok">works</span></td>
 </tr>
 <tr>
-<td>Categories</td>
-<td><code>/admin/categories</code></td>
-<td>Create and edit categories (name, description, colour)</td>
+<td>Users</td>
+<td><code>/admin/users</code></td>
+<td>List members, edit profile at <code>/admin/users/ID/edit</code></td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Groups</td>
+<td><code>/admin/groups</code></td>
+<td>Create, delete, manage members</td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td><code>/admin/permissions</code></td>
+<td>Matrix of group x permission; members without a group get all defaults except moderate_posts</td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Invites</td>
+<td><code>/admin/invites</code></td>
+<td>Manage invites</td>
 <td><span class="chip ok">works</span></td>
 </tr>
 <tr>
@@ -1086,31 +1165,90 @@ what is planned.</p>
 <td><span class="chip ok">works</span></td>
 </tr>
 <tr>
-<td>Users</td>
-<td><code>/admin/users</code></td>
-<td>List members</td>
-<td><span class="chip part">read-only</span></td>
+<td>Categories</td>
+<td><code>/admin/categories</code></td>
+<td>Create and edit categories (name, description, colour)</td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Reports</td>
+<td><code>/admin/reports</code></td>
+<td>Resolve, hide, delete, dismiss (also for moderators)</td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Approvals</td>
+<td><code>/admin/approvals</code></td>
+<td>First-post approval queue</td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Appearance</td>
+<td><code>/admin/appearance</code></td>
+<td>Theme, colours, logo, export/import theme as JSON</td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td><code>/admin/navigation</code></td>
+<td>Add, remove, reorder custom header links</td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Legal pages</td>
+<td><code>/admin/legal</code></td>
+<td>Edit legal pages (privacy, terms)</td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Settings</td>
+<td><code>/admin/settings</code></td>
+<td>Forum name, registration mode, threads per page, maintenance mode</td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Email templates</td>
+<td><code>/admin/email</code></td>
+<td>Edit email templates</td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Jobs and email</td>
+<td><code>/admin/jobs</code></td>
+<td>View and manage scheduled jobs</td>
+<td><span class="chip ok">works</span></td>
 </tr>
 <tr>
 <td>Extensions</td>
 <td><code>/admin/extensions</code></td>
-<td>See installed extensions</td>
-<td><span class="chip part">partial</span></td>
+<td>Install from registry, enable/disable/uninstall; badges stable/beta/preview; placeholders hidden unless 'Show placeholders' is on</td>
+<td><span class="chip ok">works</span></td>
 </tr>
 <tr>
-<td>Logs</td>
-<td><code>/admin/logs</code></td>
-<td>Read the application log</td>
+<td>Updates</td>
+<td><code>/admin/updates</code></td>
+<td>Shows the installed version and, when the signed registry lists a newer core release, a changelog and <strong>Update now</strong> (backup first, sha256 verified, old files kept for <strong>Roll back</strong>); dashboard shows a banner when an update is known</td>
 <td><span class="chip ok">works</span></td>
 </tr>
 <tr>
 <td>Backups</td>
 <td><code>/admin/backups</code></td>
-<td>Create and download backups</td>
-<td><span class="chip todo">planned</span></td>
+<td>Create, download, restore (with typed confirmation), delete; daily/weekly schedule; needs cron line <code>* * * * * php /path/to/bin/moothold worker once</code></td>
+<td><span class="chip ok">works</span></td>
+</tr>
+<tr>
+<td>Logs</td>
+<td><code>/admin/logs</code></td>
+<td>Read application log</td>
+<td><span class="chip ok">works</span></td>
 </tr>
 </tbody>
 </table>
+<h2 id="scheduled-work-cron">Scheduled work (cron)<a class="headerlink" href="#scheduled-work-cron" title="Permanent link">&para;</a></h2>
+<p>The system requires a cron job to run periodically. The cron line is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>* * * * * php /path/to/bin/moothold worker once
+</code></pre></div>
+<p>This runs every minute, checking for pending tasks and ensuring background work (like sending emails or syncing data) completes.</p>
 <h2 id="maintenance-mode">Maintenance mode<a class="headerlink" href="#maintenance-mode" title="Permanent link">&para;</a></h2>
 <p>When maintenance mode is on, only administrators can use the forum. Everyone else sees a short notice. Use it while
 you update Moothold or restructure categories.</p>
@@ -1125,9 +1263,10 @@ you update Moothold or restructure categories.</p>
 <li><strong>Registration and safety</strong>: email confirmation, admin approval, anti-spam</li>
 <li><strong>Email</strong>: SMTP settings with a test button, editable templates, digests</li>
 <li><strong>Moderation</strong>: report queue, approval queue for new members, audit log</li>
-<li><strong>Updates and backups</strong> from the browser</li>
 </ul>
 <p>See the <a href="../../roadmap/">roadmap</a> for the order.</p>
+<h2 id="setup-assistant">Setup assistant<a class="headerlink" href="#setup-assistant" title="Permanent link">&para;</a></h2>
+<p><code>/admin/extensions/assistant</code> applies a ready-made flavor (a bundle of extensions and settings) in one click. Pick a flavor, review the list, confirm. You can change everything afterwards under Extensions.</p>
 
 
 

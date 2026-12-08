@@ -625,6 +625,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#beta-extensions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Beta extensions
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1074,6 +1085,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#beta-extensions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Beta extensions
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1137,6 +1159,14 @@ permissions.</p>
 <h2 id="flavors">Flavors<a class="headerlink" href="#flavors" title="Permanent link">&para;</a></h2>
 <p>A flavor is chosen during installation (<code>--flavor</code>, see <a href="../install/">Install</a>). It installs its extensions and
 enables them; after that they are ordinary extensions that you can disable or remove.</p>
+<h2 id="beta-extensions">Beta extensions<a class="headerlink" href="#beta-extensions" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>moothold/mentions</strong>: Type @username in a post; the member gets a notification. Muted threads are skipped.</li>
+<li><strong>moothold/anti-spam</strong>: Runs on the post.validate event: flood control per member, duplicate posts, link limits for new members, blocked domains. Admins are exempt. A refused post shows the reason.</li>
+<li><strong>moothold/reactions</strong>: Reaction buttons under every post, one per type per member. Count API <code>/reactions/count/{post_id}</code>.</li>
+<li><strong>moothold/auth-2fa</strong>: Members turn it on at <code>/settings/2fa</code>: scan or type the secret into an authenticator app, confirm with a code, get 8 backup codes shown once. At login a second step <code>/2fa/verify</code> asks for a code or a backup code. Every code works once. 5 wrong tries end the login. Turning it off needs the password and a code.</li>
+<li><strong>moothold/auth-oidc</strong>: Sign in with an OpenID Connect provider using PKCE. Providers are defined in <code>storage/config/oidc_providers.json</code> as <code>{"slug": {"issuer": "https://idp.example", "client_id": "..", "client_secret": "..", "name": "Label"}}</code>. The callback URL to register at the provider is <code>https://YOUR-FORUM/auth/oidc/SLUG/callback</code>. Accounts are never merged by email. The ID token signature, nonce, audience and expiry are checked.</li>
+</ul>
 
 
 

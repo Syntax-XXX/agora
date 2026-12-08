@@ -530,3 +530,12 @@ reply notification, PHP log clean. Core updater: index signature + sha256 (hash_
 - Nits for after the tag (not blocking): post avatar shows "a" while the header shows "A" (same user, pick one case);
   the "Notify me" select floats unlabeled between post and reply box - give it a label/place it in the thread header.
 - Beta 1 is ready to tag 0.9.0-beta.1 on the owner's OK. Until then: no new features, only the two nits above.
+
+## Supervisor 08.12 19:45 - 0.9.0-beta.1 RELEASED (pre-release, owner OK)
+- Tag v0.9.0-beta.1 = 40e6de6 (all 4 gates green on a clean export), GitHub pre-release with the signed core package,
+  registry republished (extensions d13994d, index.json carries core 0.9.0-beta.1). Do not move or re-create the tag.
+- Next target 0.9.0-beta.2. Bump VERSION + new "## 0.9.0-beta.2 (in progress)" section in CHANGELOG.md first.
+- 60 (beta.2): FlavorManager::resolveDependencies only checks that a dependency exists; version constraints such as
+  "moothold": "^1.0" are never compared (the flavors require ^1.0 while core is 0.9.0-beta.1). Implement real
+  constraint checks (^, ~, >=, exact; pre-release versions) for flavors AND extension installs, with a test that a
+  package requiring a newer core is refused with a clear message. Then fix the flavors' core constraint (>=0.9.0-beta.1).

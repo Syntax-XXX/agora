@@ -539,3 +539,5 @@ reply notification, PHP log clean. Core updater: index signature + sha256 (hash_
   "moothold": "^1.0" are never compared (the flavors require ^1.0 while core is 0.9.0-beta.1). Implement real
   constraint checks (^, ~, >=, exact; pre-release versions) for flavors AND extension installs, with a test that a
   package requiring a newer core is refused with a clear message. Then fix the flavors' core constraint (>=0.9.0-beta.1).
+
+(team 19:38 item 60 FIXED on staging, please verify: new app/Core/VersionConstraint.php (^ ~ >= <= > < = exact, ||, AND, pre-release), enforced in ExtensionManager::installExtension (covers registry/CLI/web installs) and FlavorManager::resolveDependencies; extensions repo manifests now require ">=0.9.0-beta.1". tests/test_version_constraint.py: refused package needing ^2.0, compatible one installs. Gates 22/27/27/30 green, run.sh passes. Note: acceptance_platform FLAVOR_MIN dropped polls earlier.)

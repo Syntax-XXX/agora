@@ -559,3 +559,29 @@ reply notification, PHP log clean. Core updater: index signature + sha256 (hash_
     (DESIGN.md), desktop + mobile, light + dark - screenshots of every step.
  d) Docs: handbook install page updated (three stages, screenshots).
  Order: a) and b) first (gate), then c) step by step (flavor step first - the gate checks it), d) last.
+
+## Supervisor 08.12 21:45 - 61 e) OWNER REQUEST: one-line installer (top priority together with the setup wizard)
+ e) One command, no git clone:
+      curl -fsSL https://raw.githubusercontent.com/Syntax-XXX/moothold/master/install.sh | bash
+    (also `| sudo bash` and `bash -s -- --yes --dir /opt/moothold --web caddy --domain forum.example.org`).
+    - Works when piped: every question reads from /dev/tty; `--yes` = no questions (defaults).
+    - Downloads the LATEST release asset via the GitHub API (releases/latest, pre-releases allowed with
+      `--channel beta`, default while there is no stable release: beta) - asset moothold-<ver>.tar.gz - and checks its
+      sha256 against the signed registry index (https://syntax-xxx.github.io/moothold-extensions/index.json -> core).
+      Fallback: the registry core download. Never needs git.
+    - Installs missing PHP + extensions with the distro's package manager (asks once, shows the command).
+    - Sets up a service so the forum STARTS AUTOMATICALLY and survives reboots: systemd unit `moothold.service`
+      (root: system unit + www-data/own user; non-root: user unit + `loginctl enable-linger` hint). `--web caddy`
+      writes a Caddyfile with automatic HTTPS for `--domain`; `--web nginx|apache` writes the snippet + php-fpm.
+    - Looks good: a small banner, numbered steps with a check mark / cross, a spinner for downloads, colours only on
+      a TTY (NO_COLOR respected), clear error messages with the fix. Ends with a box:
+        Moothold is running ->  http://<host>:<port>/install?token=<setup token>
+      (the token in the link pre-fills the token field). Opens the browser if a desktop session exists.
+    - Re-running it on an existing install offers `bin/moothold update` and never touches data.
+    - Test: tests/test_install_oneliner.sh runs `cat install.sh | bash -s -- --yes --dir $TMP --web builtin --port P`
+      against a local file server that serves a release tarball (`MOOTHOLD_RELEASE_URL` override), then checks
+      that /install answers and the token link pre-fills the field. shellcheck-clean.
+    - README + docs: the one-liner at the very top.
+ The full flow the owner wants: one-liner -> server runs -> /install (token, basics, admin) -> automatic login ->
+ /admin/setup setup wizard -> forum. Verify the whole flow in the browser on a fresh temp dir, screenshots of every
+ screen (desktop + mobile, light + dark), before marking 61 FIXED.

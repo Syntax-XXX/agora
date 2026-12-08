@@ -2,6 +2,7 @@
 
 ## 0.9.0-beta.2 (in progress)
 
+- Fixed web setup wizard to properly auto-login admin and redirect to `/admin/setup` after installation (REVIEW 61d-e): step 3 (Administrator) now performs install, auto-login via `AuthManager::login()`, and issues HTTP Location redirect; session cookie persists correctly.
 - Version constraints (^, ~, >=, <, exact, ||, pre-release) are really checked (`Core\VersionConstraint`) for flavors and extension installs; a package that requires a newer core or PHP is refused with a clear message. Official extensions now require `>=0.9.0-beta.1`.
 - Polls extension (`moothold/polls`, beta): poll on new thread (question, 2-10 options, multiple answers, end date), vote/results/close, results after voting or when closed. New core hooks: `thread.form`, `thread.created`, `thread.blocks`. Back in flavor-community.
 

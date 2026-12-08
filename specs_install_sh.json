@@ -1,0 +1,11 @@
+[
+  {
+    "name": "install_sh_refactor",
+    "description": "Refactor install.sh to remove admin creation prompts, add --web/--yes flags, support curl|bash one-liner",
+    "files": [
+      "install.sh"
+    ],
+    "spec": "In install.sh:\n1. REMOVE the 'Step 5: Create Admin User' section entirely (lines 219-288 approx). The web wizard will handle admin creation.\n2. REMOVE the admin user creation from 'Step 6: Final Summary' - don't print admin username/password.\n3. CHANGE the final message to: \"Open http://<host>/install and enter this setup token: <token>\" (use the actual token and detect the host/port from --web builtin flag).\n4. ADD support for `--web builtin --port PORT --yes` flags:\n   - `--web builtin`: web installer mode with builtin PHP server\n   - `--port PORT`: port for builtin server (default 8088)\n   - `--yes`: non-interactive, use all defaults, no prompts\n5. WRAP the entire script in a `main() { ... }` function and call `main \"$@\"` on the LAST LINE (curl|bash safety).\n6. ADD TTY detection: `[ -t 1 ]` for colors/spinner, respect NO_COLOR.\n7. In `--web` mode, output JSON for the web frontend (already partially there with `web_json`).\n8. The setup token should be generated and saved to storage/config/setup_token.txt (already done).\n9. When `--web builtin --yes` is used, start the PHP builtin server in background and print the URL with token pre-filled: `http://127.0.0.1:PORT/install?token=<token>`\n10. Keep all existing functionality: PHP check, extensions check, storage dirs, permissions, token generation.\n\nStyle to copy from: current install.sh (bash, set -euo pipefail, helper functions).\n\nVerify with:\n- `bash install.sh --dry-run` (should pass PHP/ext checks, no changes)\n- `bash install.sh --web builtin --yes --port 18080` (should start server, print URL with token)\n- `cat install.sh | bash -s -- --dry-run` (curl|bash safety - should not run half-downloaded)\n- `shellcheck install.sh` (must pass)",
+    "verify_command": "bash install.sh --dry-run && shellcheck install.sh"
+  }
+]

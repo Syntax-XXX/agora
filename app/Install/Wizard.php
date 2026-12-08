@@ -2,8 +2,9 @@
 /**
  * Moothold Forum — Web Setup Wizard
  *
- * Handles all 7 wizard steps as a single endpoint at /install/.
+ * Handles 4 wizard steps as a single endpoint at /install/.
  * All forms POST to /install/.
+ * Steps: 1=Token+Environment, 2=Basics, 3=Administrator, 4=Done (install+auto-login+redirect)
  */
 
 namespace Moothold\Install;
@@ -64,10 +65,6 @@ class Wizard {
         $_SESSION['wizard_token_accepted'] = true;
     }
 
-    private function clearWizardState(): void {
-        unset($_SESSION['wizard_step'], $_SESSION['wizard_data'], $_SESSION['wizard_token_accepted']);
-    }
-
     // ─── CSRF ─────────────────────────────────────────────────────────
 
     private function validateCsrf(): bool {
@@ -75,12 +72,12 @@ class Wizard {
         if (!$token) return false;
         $key = 'moothold_csrf_token';
         $expected = $_SESSION[$key] ?? '';
-        
+
         // Debug logging to file
         $debugLog = $this->basePath . '/storage/wizard_debug.log';
         $match = hash_equals($expected, $token);
         file_put_contents($debugLog, date('c') . " validateCsrf: submitted=" . $token . " expected=" . $expected . " match=" . ($match ? 'true' : 'false') . " session_id=" . session_id() . " key_exists=" . (isset($_SESSION[$key]) ? 'yes' : 'no') . " session_keys=" . implode(',', array_keys($_SESSION)) . "\n", FILE_APPEND);
-        
+
         if (!$expected) return false;
         return $match;
     }
@@ -135,13 +132,10 @@ class Wizard {
 
             // Token accepted: process the step
             switch ($step) {
-                case '1': return $this->processStep1();
+                case '1': return $this->processStep1(); // Re-submit token (shouldn't happen)
                 case '2': return $this->processStep2();
                 case '3': return $this->processStep3();
                 case '4': return $this->processStep4();
-                case '5': return $this->processStep5();
-                case '6': return $this->processStep6();
-                case '7': return $this->processStep7();
                 default: return $this->render('1');
             }
         }
@@ -150,7 +144,7 @@ class Wizard {
         return $this->render($step);
     }
 
-    // ─── Step 1: Token ────────────────────────────────────────────────
+    // ─── Step 1: Token + Environment ──────────────────────────────────
 
     private function processStep1(): string {
         $inputToken = $_POST['setup_token'] ?? '';
@@ -166,29 +160,21 @@ class Wizard {
         return $this->render('2');
     }
 
-    // ─── Step 2: Environment Check ────────────────────────────────────
+    // ─── Step 2: Basics ───────────────────────────────────────────────
 
     private function processStep2(): string {
-        // No form fields to collect, just continue
-        $this->setStep('3');
-        return $this->render('3');
-    }
-
-    // ─── Step 3: Basics ───────────────────────────────────────────────
-
-    private function processStep3(): string {
         $this->setData('site_name', $_POST['site_name'] ?? '');
         $this->setData('base_url', $_POST['base_url'] ?? '');
         $this->setData('language', $_POST['language'] ?? 'en');
         $this->setData('timezone', $_POST['timezone'] ?? 'UTC');
         $this->setData('mail_transport', $_POST['mail_transport'] ?? 'none');
-        $this->setStep('4');
-        return $this->render('4');
+        $this->setStep('3');
+        return $this->render('3');
     }
 
-    // ─── Step 4: Administrator ────────────────────────────────────────
+    // ─── Step 3: Administrator ────────────────────────────────────────
 
-    private function processStep4(): string {
+    private function processStep3(): string {
         $username = $_POST['username'] ?? '';
         $email = $_POST['email'] ?? '';
         $password = $_POST['password'] ?? '';
@@ -196,7 +182,7 @@ class Wizard {
 
         // Validation
         $errors = [];
-        if (!preg_match('/^[A-Za-z0-9_.\-]{3,}$/', $username)) {
+        if (!preg_match('/^[A-Za-z0-9_.\\-]{3,}$/', $username)) {
             $errors[] = 'Username must be at least 3 characters and contain only letters, digits, _, ., -.';
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -213,57 +199,29 @@ class Wizard {
             $this->error = implode(' ', $errors);
             $this->setData('username', $username);
             $this->setData('email', $email);
-            return $this->render('4');
+            return $this->render('3');
         }
 
         $this->setData('username', $username);
         $this->setData('email', $email);
         $this->setData('password', $password);
-        $this->setStep('5');
-        return $this->render('5');
-    }
 
-    // ─── Step 5: Flavor ───────────────────────────────────────────────
-
-    private function processStep5(): string {
-        $flavor = $_POST['flavor'] ?? 'bare';
-        $validFlavors = ['bare', 'community', 'support', 'intranet'];
-        if (!in_array($flavor, $validFlavors)) {
-            $flavor = 'bare';
-        }
-        $this->setData('flavor', $flavor);
-
-        // For non-bare, check registry
-        if ($flavor !== 'bare') {
-            $config = $this->loadConfig();
-            $registryUrl = $config['registry_url'] ?? '';
-            if (!$registryUrl) {
-                $this->error = 'Registry not reachable, choose bare';
-                return $this->render('5');
-            }
-        }
-
-        $this->setStep('6');
-        return $this->render('6');
-    }
-
-    // ─── Step 6: Summary ──────────────────────────────────────────────
-
-    private function processStep6(): string {
-        // "Install" button: perform installation
+        // Perform install and redirect immediately (no step 4 page)
         $this->performInstall();
-        // Advance to step 7 (completion page with link to /admin/setup)
-        $this->setStep('7');
-        return $this->render('7');
+        $this->autoLoginAdmin();
+        // Ensure session is saved before redirect
+        session_write_close();
+        header('Location: /admin/setup');
+        exit;
     }
 
-    // ─── Step 7: Complete ─────────────────────────────────────────────
+    // ─── Step 4: Not used (install happens in step 3) ──────────────────
 
-    private function processStep7(): string {
-        // Should not be reached via POST (step 6 renders step 7 directly)
-        // But if accessed directly, re-run install (idempotent) and show completion
-        $this->performInstall();
-        return $this->render('7');
+    private function processStep4(): void {
+        // Should not be reached - step 3 handles install + redirect
+        // But if accessed directly, redirect to admin/setup
+        header('Location: /admin/setup');
+        exit;
     }
 
     private function performInstall(): void {
@@ -303,7 +261,7 @@ class Wizard {
             'language' => $this->getData('language'),
             'timezone' => $this->getData('timezone'),
             'mail_transport' => $this->getData('mail_transport'),
-            'flavor' => $this->getData('flavor'),
+            'flavor' => 'bare', // Flavor is now chosen in /admin/setup
         ];
         file_put_contents($configDir . '/forum_config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
         file_put_contents($this->basePath . '/storage/app.config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
@@ -320,7 +278,7 @@ class Wizard {
         // Store install data in setup_wizard session for /admin/setup wizard
         $_SESSION['setup_wizard'] = [
             'step'           => 1,
-            'flavor'         => $this->getData('flavor', 'bare'),
+            'flavor'         => 'bare',
             'site_name'      => $this->getData('site_name', ''),
             'base_url'       => $this->getData('base_url', ''),
             'language'       => $this->getData('language', 'en'),
@@ -331,6 +289,15 @@ class Wizard {
 
         // Clear wizard session state (but keep setup_wizard)
         unset($_SESSION['wizard_step'], $_SESSION['wizard_data'], $_SESSION['wizard_token_accepted']);
+    }
+
+    private function autoLoginAdmin(): void {
+        // Fetch the admin user we just created and log them in properly
+        $username = $this->getData('username');
+        $user = \Moothold\Core\Auth\User::find($username);
+        if ($user) {
+            \Moothold\Core\Auth\AuthManager::login($user, false);
+        }
     }
 
     // ─── Environment check data ───────────────────────────────────────

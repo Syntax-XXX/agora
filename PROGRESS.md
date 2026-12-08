@@ -1,4 +1,12 @@
-STATUS: IN PROGRESS - Beta 2 items (60 + polls) verified on staging, awaiting supervisor e2e sign-off. Next: M16-M18.
+STATUS: IN PROGRESS - next: REVIEW 61a (install.sh refactor for one-liner and web-only install)
+
+## Round (Current) - Beta 2 Work Order: REVIEW 61 (installer → install page → setup wizard)
+Priority: OWNER REQUEST - three clear stages (FORUM_SPEC 2.1 + 2.2, contract C9)
+- 61a) install.sh: remove admin/forum prompts, prepare server only, one-liner support
+- 61b) /install wizard: 4 steps (token+env, basics, admin, done), auto-login → /admin/setup
+- 61c) /admin/setup wizard: 7 steps (flavor, extensions, look, structure, security, legal, apply)
+- 61d) docs/handbook/install.md updated
+- 61e) One-line curl installer with release download, PHP install, systemd, web server config
 
 ## Status
 STATUS: COMPLETE - all milestones M1-M11 done, all 668 tests passing

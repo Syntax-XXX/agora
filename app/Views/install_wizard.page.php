@@ -2,7 +2,8 @@
 /**
  * Moothold Forum — Setup Wizard View
  *
- * Single template rendering all 7 wizard steps.
+ * Single template rendering all 4 wizard steps.
+ * Steps: 1=Token+Environment, 2=Basics, 3=Administrator, 4=Done
  */
 
 if (!function_exists('e')) {
@@ -25,20 +26,17 @@ if ($wizardTheme === 'system') {
     $wizardTheme = 'light';
 }
 
-$totalSteps = 7;
+$totalSteps = 4;
 $currentStep = (int)$step;
 $progress = round(($currentStep / $totalSteps) * 100);
 
 $stepLabels = [
-    '1' => 'Token',
-    '2' => 'Environment',
-    '3' => 'Basics',
-    '4' => 'Administrator',
-    '5' => 'Flavor',
-    '6' => 'Summary',
-    '7' => 'Installing',
+    '1' => 'Token & Environment',
+    '2' => 'Basics',
+    '3' => 'Administrator',
+    '4' => 'Done',
 ];
-$stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summary', 'finish'];
+$stepNames = ['token_env', 'basics', 'administrator', 'done'];
 
 ?>
 <!DOCTYPE html>
@@ -79,7 +77,7 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
         <?php endif; ?>
 
         <?php if ($step === '1'): ?>
-            <!-- ──────────── Step 1: Token ──────────── -->
+            <!-- ──────────── Step 1: Token + Environment ──────────── -->
             <div class="install-body">
                 <p>
                     To begin the setup, enter the token found on the server at
@@ -89,23 +87,7 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                     <pre><code id="token-path-code">cat <?= e($_['setupTokenFile'] ?? '') ?></code></pre>
                     <button type="button" class="copy-btn" data-copy="token-path-code">Copy</button>
                 </div>
-                <form method="POST" action="/install/">
-                    <div class="form-group">
-                        <label for="setup_token">Setup Token</label>
-                        <input type="text" id="setup_token" name="setup_token" required
-                               placeholder="Paste the token here">
-                    </div>
-                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
-                    <input type="hidden" name="step" value="1">
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">Continue →</button>
-                    </div>
-                </form>
-            </div>
-
-        <?php elseif ($step === '2'): ?>
-            <!-- ──────────── Step 2: Environment Check ──────────── -->
-            <div class="install-body">
+                
                 <h2>Environment Check</h2>
                 <p>Checking that your server meets the requirements.</p>
                 <table class="requirements-table">
@@ -128,8 +110,13 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                 </div>
                 <?php else: ?>
                 <form method="POST" action="/install/">
+                    <div class="form-group">
+                        <label for="setup_token">Setup Token</label>
+                        <input type="text" id="setup_token" name="setup_token" required
+                               placeholder="Paste the token here">
+                    </div>
                     <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
-                    <input type="hidden" name="step" value="2">
+                    <input type="hidden" name="step" value="1">
                     <input type="hidden" name="_env_checked" value="1">
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary">Continue →</button>
@@ -138,8 +125,8 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                 <?php endif; ?>
             </div>
 
-        <?php elseif ($step === '3'): ?>
-            <!-- ──────────── Step 3: Basics ──────────── -->
+        <?php elseif ($step === '2'): ?>
+            <!-- ──────────── Step 2: Basics ──────────── -->
             <div class="install-body">
                 <h2>Forum Basics</h2>
                 <form method="POST" action="/install/">
@@ -182,7 +169,7 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                         </select>
                     </div>
                     <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
-                    <input type="hidden" name="step" value="3">
+                    <input type="hidden" name="step" value="2">
                     <div class="form-actions">
                         <button type="submit" class="btn btn-secondary">← Back</button>
                         <button type="submit" class="btn btn-primary">Continue →</button>
@@ -190,8 +177,8 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                 </form>
             </div>
 
-        <?php elseif ($step === '4'): ?>
-            <!-- ──────────── Step 4: Administrator ──────────── -->
+        <?php elseif ($step === '3'): ?>
+            <!-- ──────────── Step 3: Administrator ──────────── -->
             <div class="install-body">
                 <h2>Create Administrator Account</h2>
                 <form method="POST" action="/install/">
@@ -219,7 +206,7 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                                minlength="10" required>
                     </div>
                     <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
-                    <input type="hidden" name="step" value="4">
+                    <input type="hidden" name="step" value="3">
                     <div class="form-actions">
                         <button type="submit" class="btn btn-secondary">← Back</button>
                         <button type="submit" class="btn btn-primary">Continue →</button>
@@ -227,65 +214,13 @@ $stepNames = ['token', 'environment', 'basics', 'administrator', 'flavor', 'summ
                 </form>
             </div>
 
-        <?php elseif ($step === '5'): ?>
-            <!-- ──────────── Step 5: Flavor ──────────── -->
+        <?php elseif ($step === '4'): ?>
+            <!-- ──────────── Step 4: Done — Redirecting ──────────── -->
             <div class="install-body">
-                <h2>Choose a Flavor</h2>
-                <p>Select the flavor that best fits your needs. A flavor adds pre-built features and integrations.</p>
-                <form method="POST" action="/install/">
-                    <div class="form-group">
-                        <label for="flavor">Flavor</label>
-                        <select id="flavor" name="flavor">
-                            <option value="bare" <?= ($data['flavor'] ?? 'bare') === 'bare' ? 'selected' : '' ?>>Bare — minimal, works offline</option>
-                            <option value="community" <?= ($data['flavor'] ?? '') === 'community' ? 'selected' : '' ?>>Community</option>
-                            <option value="support" <?= ($data['flavor'] ?? '') === 'support' ? 'selected' : '' ?>>Support</option>
-                            <option value="intranet" <?= ($data['flavor'] ?? '') === 'intranet' ? 'selected' : '' ?>>Intranet</option>
-                        </select>
-                    </div>
-                    <?php if ($error): ?>
-                    <div class="alert error">
-                        <?= e($error) ?>
-                    </div>
-                    <?php endif; ?>
-                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
-                    <input type="hidden" name="step" value="5">
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-secondary">← Back</button>
-                        <button type="submit" class="btn btn-primary">Continue →</button>
-                    </div>
-                </form>
-            </div>
-
-        <?php elseif ($step === '6'): ?>
-            <!-- ──────────── Step 6: Summary ──────────── -->
-            <div class="install-body">
-                <h2>Review & Install</h2>
-                <table class="summary-table">
-                    <tr><td>Site Name</td><td><?= e($data['site_name'] ?? '—') ?></td></tr>
-                    <tr><td>Base URL</td><td><?= e($data['base_url'] ?? '—') ?></td></tr>
-                    <tr><td>Language</td><td><?= e($data['language'] ?? '—') ?></td></tr>
-                    <tr><td>Timezone</td><td><?= e($data['timezone'] ?? '—') ?></td></tr>
-                    <tr><td>Mail Transport</td><td><?= e($data['mail_transport'] ?? '—') ?></td></tr>
-                    <tr><td>Username</td><td><?= e($data['username'] ?? '—') ?></td></tr>
-                    <tr><td>Email</td><td><?= e($data['email'] ?? '—') ?></td></tr>
-                    <tr><td>Flavor</td><td><?= e($data['flavor'] ?? '—') ?></td></tr>
-                </table>
-                <form method="POST" action="/install/">
-                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
-                    <input type="hidden" name="step" value="6">
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-secondary">← Back</button>
-                        <button type="submit" class="btn btn-primary btn-lg">Install</button>
-                    </div>
-                </form>
-            </div>
-
-        <?php elseif ($step === '7'): ?>
-            <!-- ──────────── Step 7: Complete ──────────── -->
-            <div class="install-body">
-                <h2>Installation Complete</h2>
-                <p>Your forum has been installed successfully.</p>
-                <p><a href="/admin/setup" class="btn btn-primary btn-lg">Continue to Setup Wizard →</a></p>
+                <h2>Installing...</h2>
+                <p>Your forum is being installed. This will take just a moment.</p>
+                <div class="spinner"></div>
+                <p>Redirecting to the Setup Wizard...</p>
             </div>
 
         <?php endif; ?>

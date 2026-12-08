@@ -47,5 +47,5 @@ First public beta. Install: `bash install.sh` or the web setup wizard (setup tok
 - Draft autosave, "new replies" banner, onboarding screen (`/welcome`), @mentions with notifications.
 
 ### Known gaps
-- Polls and the other priority 2-4 extensions are still placeholders and are not part of any flavor.
+- Priority 3-4 extensions (bookmarks, drafts, notifications-plus, mentions, pwa, chat): still stubs, not in any flavor.
 - Theme SDK and extension SDK (M16/M17), PWA, chat: after the beta.

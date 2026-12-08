@@ -57,7 +57,7 @@ $hasLocalOverride = isset($_GET['local']) && $_GET['local'] == '1';
 $showLocalForm = $hasLocalOverride || !$isSsoOnly;
 ?>
 <!DOCTYPE html>
-<html lang="de" data-theme="<?= e($theme) ?>">
+<html lang="<?= e($__c['language'] ?? 'en') ?>" data-theme="<?= e($theme) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

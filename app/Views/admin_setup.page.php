@@ -29,8 +29,16 @@ $stepLabels = [
     6 => 'Legal',
     7 => 'Review & Apply',
 ];
-$currentStepLabel = $stepLabels[$currentStep] ?? 'Flavor';
-$progress = round(($currentStep / $totalSteps) * 100);
+
+// If setup is complete, show completion message
+if (!empty($_SESSION['setup_complete'])) {
+    $currentStep = $totalSteps;
+    $currentStepLabel = 'Complete';
+    $progress = 100;
+} else {
+    $currentStepLabel = $stepLabels[$currentStep] ?? 'Flavor';
+    $progress = round(($currentStep / $totalSteps) * 100);
+}
 
 // Pre-filled data from install
 $flavor = $wizardData['flavor'] ?? 'bare';
@@ -71,8 +79,12 @@ unset($_SESSION['flash']);
                 <small style="color:#6b7280;"><?= e($currentStepLabel) ?></small>
             </div>
 
-            <?php if (!empty($flashSuccess)): ?><div class="alert alert-success"><?= e($flashSuccess) ?></div><?php endif; ?>
-            <?php if (!empty($flashError)): ?><div class="alert alert-danger"><?= e($flashError) ?></div><?php endif; ?>
+            <?php if (!empty($_SESSION['setup_complete'])): ?>
+                <div class="alert alert-success" style="margin-top:16px;">
+                    <strong>Setup Complete!</strong> Your forum has been configured. 
+                    <a href="/admin" class="btn btn-primary" style="margin-left:12px;">Go to Dashboard</a>
+                </div>
+            <?php else: ?>
 
             <!-- Step 1: Flavor Choice -->
             <?php if ($currentStep === 1): ?>
@@ -325,6 +337,7 @@ unset($_SESSION['flash']);
                     <button type="submit" class="btn btn-primary">✓ Finish Setup</button>
                 </form>
             <?php endif; ?>
+        <?php endif; ?>
 
         </div>
     </div>

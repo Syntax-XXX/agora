@@ -404,6 +404,20 @@ switch ($command) {
             'registry_key' => $registryKey,
         ]);
 
+        // Also create forum_config.json with setup_complete for headless installs
+        $forumConfigFile = $projectRoot . '/storage/config/forum_config.json';
+        $forumConfigDir = dirname($forumConfigFile);
+        if (!is_dir($forumConfigDir)) {
+            mkdir($forumConfigDir, 0755, true);
+        }
+        $forumConfig = [
+            'forum_name' => $name,
+            'site_name' => $name,
+            'flavor' => $flavor,
+            'setup_complete' => true,
+        ];
+        file_put_contents($forumConfigFile, json_encode($forumConfig, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+
         require_once $projectRoot . '/app/Install/Seed.php';
         \Moothold\Install\Seed::defaults($projectRoot);
 

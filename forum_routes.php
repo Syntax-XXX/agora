@@ -1310,6 +1310,14 @@ Router::get('/legal/rules', function () {
 Router::any('/admin', function () {
     \Moothold\Core\Auth\AuthManager::require_admin();
 
+    // Redirect to setup wizard if not completed
+    $configFile = __DIR__ . '/storage/config/forum_config.json';
+    $config = file_exists($configFile) ? (json_decode(file_get_contents($configFile), true) ?: []) : [];
+    if (empty($config['setup_complete'])) {
+        redirect('/admin/setup');
+        exit;
+    }
+
     $lang = moothold_lang();
     $viewSlots = [];
     $success = '';

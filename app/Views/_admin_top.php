@@ -58,6 +58,13 @@ require __DIR__ . '/_chrome_top.php';
         </ul>
       </nav>
     </details>
+    <form method="POST" action="/logout" style="margin-top: 16px; padding: 0 16px;">
+      <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+      <button type="submit" class="btn btn-secondary" style="width: 100%;">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span><?= e($lang['nav_logout'] ?? 'Logout') ?></span>
+      </button>
+    </form>
     <script>
       if (window.matchMedia('(max-width: 767px)').matches) {
         document.querySelector('details.admin-menu').removeAttribute('open');

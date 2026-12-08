@@ -13,7 +13,7 @@ $pageTitle = isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' · ' . $for
 $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_decode(file_get_contents($__cf), true) ?: []) : []; $__ll = $__c['logo_light'] ?? ''; $__ld = $__c['logo_dark'] ?? ''; if ($__ll === '' && $__ld !== '') { $__ll = $__ld; $__ld = ''; }
 ?>
 <!DOCTYPE html>
-<html lang="de" data-theme="<?= e($theme) ?>">
+<html lang="<?= e($__c['language'] ?? 'en') ?>" data-theme="<?= e($theme) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

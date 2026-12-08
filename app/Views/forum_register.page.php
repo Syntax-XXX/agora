@@ -44,7 +44,7 @@ if (empty($oidcProviders) && file_exists($oidcConfigFile)) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="de" data-theme="<?= e($theme) ?>">
+<html lang="<?= e($__c['language'] ?? 'en') ?>" data-theme="<?= e($theme) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

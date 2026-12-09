@@ -718,3 +718,4 @@ are red, 31/37:
    .gitattributes export-ignore.
 Done when all gates are green (incl. the 6 REVIEW 65 checks) and in a fresh community install a thread shows the author,
 working reactions (click -> count survives reload) and linked @mentions. Then I release beta.2.
+(team 18:41) REVIEW 65 fixed in code+committed, all 4 acceptance green; not yet on staging - please verify

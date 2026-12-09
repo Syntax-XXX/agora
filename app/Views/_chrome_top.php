@@ -59,17 +59,18 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
           <span><?= e($lang['nav_latest'] ?? 'Latest') ?></span>
         </a>
         <a href="/categories" class="<?= strpos($_SERVER['REQUEST_URI'], '/categories') === 0 ? 'active' : '' ?>">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18v-18H3zM3 7v4h2V7H3zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18v-18H3zM3 7v4h2V7H3zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4z"/></svg>
           <span><?= e($lang['nav_categories'] ?? 'Categories') ?></span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span><?= e($lang['nav_latest'] ?? 'Latest') ?></span>
         </a>
         <a href="/unread" class="<?= strpos($_SERVER['REQUEST_URI'], '/unread') === 0 ? 'active' : '' ?>">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
           <span><?= e($lang['nav_unread'] ?? 'Unread') ?></span>
           <?php if ($unreadCount > 0): ?><span class="forum-nav-badge"><?= $unreadCount ?></span><?php endif; ?>
         </a>
-        <?php require_once __DIR__ . '/../Core/NavMenu.php'; foreach (\Moothold\Core\NavMenu::load() as $nl): ?>
+        <?php require_once __DIR__ . '/../Core/NavMenu.php'; foreach (\Moothold\Core\NavMenu::load() as $nl): 
+            $hardcoded = ['Threads', 'Latest', 'Categories', 'Unread'];
+            if (in_array($nl['label'], $hardcoded, true)) { continue; }
+        ?>
         <a href="<?= e($nl['url']) ?>"><span><?= e($nl['label']) ?></span></a>
         <?php endforeach; ?>
       </nav>
@@ -123,7 +124,7 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
                 <?= e($lang['nav_profile'] ?? 'Profile') ?>
               </a>
               <a href="/settings">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 <?= e($lang['nav_settings'] ?? 'Settings') ?>
               </a>
               <?php if (AuthManager::is_admin()): ?>
@@ -160,18 +161,18 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
         <?= e($lang['nav_latest'] ?? 'Latest') ?>
       </a>
       <a href="/categories">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18v-18H3zM3 7v4h2V7H3zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18v-18H3zM3 7v4h2V7H3zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4z"/></svg>
         <?= e($lang['nav_categories'] ?? 'Categories') ?>
-      </a>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <?= e($lang['nav_latest'] ?? 'Latest') ?>
       </a>
       <a href="/unread">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
         <?= e($lang['nav_unread'] ?? 'Unread') ?>
         <?php if ($unreadCount > 0): ?><span class="forum-nav-badge"><?= $unreadCount ?></span><?php endif; ?>
       </a>
- <?php foreach (\Moothold\Core\NavMenu::load() as $nl): ?>
+ <?php foreach (\Moothold\Core\NavMenu::load() as $nl): 
+            $hardcoded = ['Threads', 'Latest', 'Categories', 'Unread'];
+            if (in_array($nl['label'], $hardcoded, true)) { continue; }
+        ?>
       <a href="<?= e($nl['url']) ?>"><?= e($nl['label']) ?></a>
       <?php endforeach; ?>
       <?php if (AuthManager::is_authenticated()): ?>
@@ -184,7 +185,7 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
           <?= e($lang['nav_profile'] ?? 'Profile') ?>
         </a>
         <a href="/settings">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.82-.33l-.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <?= e($lang['nav_settings'] ?? 'Settings') ?>
         </a>
         <?php if (AuthManager::is_admin()): ?>
@@ -210,18 +211,4 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
           <?= e($lang['nav_register'] ?? 'Register') ?>
         </a>
       <?php endif; ?>
-    </div>
-    <!-- Keyboard shortcuts modal placeholder --_chrome_bottom.php should include this -->
-    <div id="keyboard-shortcuts-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="ks-modal-title" style="display:none;">
-      <div class="modal-content">
-        <button class="modal-close" aria-label="Close" onclick="document.getElementById('keyboard-shortcuts-modal').style.display='none'">&times;</button>
-        <h2 id="ks-modal-title"><?= e($lang['keyboard_shortcuts'] ?? 'Keyboard Shortcuts') ?></h2>
-        <ul>
-          <li><kbd><kbd>j</kbd></kbd> / <kbd><kbd>k</kbd></kbd> - Navigate up/down</li>
-          <li><kbd><kbd>enter</kbd></kbd> - Open selected thread</li>
-          <li><kbd><kbd>u</kbd></kbd> - Go to unread</li>
-          <li><kbd><kbd>l</kbd></kbd> / <kbd><kbd>/</kbd></kbd> - Focus search</li>
-          <li><kbd><kbd>esc</kbd></kbd> - Close modal and return to page</li>
-        </ul>
-      </div>
     </div>

@@ -124,7 +124,7 @@ class MigrationRunner
 
         // For SQL files, just log that they exist
         // SQL execution requires the DB engine which may not be available
-        error_log("SQL migration exists but not executed (no DB engine): $sqlFile");
+        // SQL migration exists but not executed (no DB engine): $sqlFile
         return true;
     }
 

@@ -97,9 +97,9 @@ usort($available, function($a, $b) use ($stabilityOrder) {
       <tbody>
         <?php foreach ($extensions as $ext): ?>
         <tr>
-          <td>
-            <strong><?= e($ext['name']) ?></strong>
-            <br><span class="text-muted small"><?= e($ext['id']) ?></span>
+          <td style="max-width: 200px;">
+            <strong style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block;"><?= e($ext['name']) ?></strong>
+            <span class="text-muted small" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block;"><?= e($ext['id']) ?></span>
           </td>
           <td><?= e($ext['version'] ?? 'unknown') ?></td>
           <td>
@@ -236,12 +236,18 @@ usort($available, function($a, $b) use ($stabilityOrder) {
   font-weight: 600;
   font-size: 1.05rem;
   color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .admin-card-version {
   color: var(--text-muted);
   font-size: 0.85rem;
   margin-bottom: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .admin-card-desc {

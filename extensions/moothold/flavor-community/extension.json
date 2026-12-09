@@ -1,0 +1,31 @@
+{
+  "id": "moothold/flavor-community",
+  "name": {
+    "en": "Flavor Community",
+    "de": "Flavor Community"
+  },
+  "version": "1.0.0",
+  "type": "flavor",
+  "license": "MIT",
+  "bootstrap": "src/Extension.php",
+  "description": {
+    "en": "Community flavor with social features",
+    "de": "Community-Flavor mit sozialen Funktionen"
+  },
+  "category": "distribution",
+  "icon": "users",
+  "requires": {
+    "moothold": "^1.0",
+    "php": ">=8.1",
+    "moothold/reactions": "^1.0",
+    "moothold/mentions": "^1.0",
+    "moothold/auth-2fa": "^1.0",
+    "moothold/anti-spam": "^1.0"
+  },
+  "dependencies": {
+    "moothold/reactions": "^1.0",
+    "moothold/mentions": "^1.0",
+    "moothold/auth-2fa": "^1.0",
+    "moothold/anti-spam": "^1.0"
+  }
+}

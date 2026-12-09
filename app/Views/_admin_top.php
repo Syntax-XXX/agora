@@ -66,9 +66,18 @@ require __DIR__ . '/_chrome_top.php';
       </button>
     </form>
     <script>
+      var menu = document.querySelector('details.admin-menu');
       if (window.matchMedia('(max-width: 767px)').matches) {
-        document.querySelector('details.admin-menu').removeAttribute('open');
+        menu.removeAttribute('open');
       }
+      // Close sidebar on link click on mobile
+      menu.querySelectorAll('a').forEach(function(a) {
+        a.addEventListener('click', function() {
+          if (window.matchMedia('(max-width: 767px)').matches) {
+            menu.removeAttribute('open');
+          }
+        });
+      });
     </script>
   </aside>
   <main class="admin-main" id="main">

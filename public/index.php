@@ -30,7 +30,6 @@ $preInstallWhitelist = [
 ];
 
 $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-error_log("INDEX.PHP: Request URI = $requestUri");
 $isWhitelisted = false;
 foreach ($preInstallWhitelist as $path) {
     // Exact match or proper prefix (path + /)
@@ -62,5 +61,4 @@ $lang = require APP_ROOT . '/Lang/en.php';
 \Moothold\Core\Router::boot();
 
 // Dispatch the request
-error_log("INDEX.PHP: Calling Router::dispatch() for $requestUri");
 \Moothold\Core\Router::dispatch();

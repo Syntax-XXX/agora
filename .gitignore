@@ -1,4 +1,11 @@
-storage/
+storage/*
+!storage/.htaccess
+!storage/data/
+storage/data/*
+!storage/data/.htaccess
+!storage/logs/
+storage/logs/*
+!storage/logs/.htaccess
 *.log
 __pycache__/
 gbdb_framework/GBDB_GQL/.DB/.storage/

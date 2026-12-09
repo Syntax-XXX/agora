@@ -7,6 +7,18 @@
 (function () {
   'use strict';
 
+  /** Keyboard shortcuts list. */
+  var shortcuts = [
+    { key: 'j', label: 'Next thread' },
+    { key: 'k', label: 'Previous thread' },
+    { key: 'n', label: 'New thread' },
+    { key: 'r', label: 'Reply' },
+    { key: '/', label: 'Search' },
+    { key: 'u', label: 'Unread' },
+    { key: 'h', label: 'Home' },
+    { key: '?', label: 'Show this help' }
+  ];
+
   var _dialogEl = null;
   var _overlayEl = null;
   var _trapStart = null;
@@ -34,22 +46,32 @@
     return false;
   }
 
-  /**
-   * Create and inject the help dialog into the DOM.
-   */
-  function createHelpDialog() {
-    // Build shortcuts list
-    var shortcuts = [
-      { key: 'j', label: 'Next thread' },
-      { key: 'k', label: 'Previous thread' },
-      { key: 'n', label: 'New thread' },
-      { key: 'r', label: 'Reply' },
-      { key: '/', label: 'Search' },
-      { key: 'u', label: 'Unread' },
-      { key: 'h', label: 'Home' },
-      { key: '?', label: 'Show this help' }
-    ];
+  /** Get or create the help dialog from the static modal in the page. */
+  function getDialog() {
+    if (_dialogEl) return _dialogEl;
+    _overlayEl = document.getElementById('shortcutsModal');
+    if (!_overlayEl) {
+      // Fallback: create dynamically if static modal not present
+      createHelpDialog();
+    } else {
+      _dialogEl = _overlayEl.querySelector('.shortcuts-modal-content') || _overlayEl;
+      // Populate the shortcuts list
+      var listEl = _overlayEl.querySelector('#shortcutsList');
+      if (listEl) {
+        var rows = shortcuts.map(function (s) {
+          return '<div class="shortcut-row">' +
+            '<kbd class="shortcut-key">' + s.key + '</kbd>' +
+            '<span class="shortcut-label">' + s.label + '</span>' +
+            '</div>';
+        }).join('');
+        listEl.innerHTML = rows;
+      }
+    }
+    return _dialogEl;
+  }
 
+  /** Create fallback help dialog if static modal not present. */
+  function createHelpDialog() {
     var rows = shortcuts.map(function (s) {
       return '<div class="shortcut-row">' +
         '<kbd class="shortcut-key">' + s.key + '</kbd>' +
@@ -89,8 +111,10 @@
    * Open the help dialog — trap focus, capture ESC.
    */
   function openDialog() {
-    if (!_dialogEl) createHelpDialog();
+    getDialog();
     _overlayEl.style.display = 'flex';
+    _overlayEl.removeAttribute('hidden');
+    _overlayEl.removeAttribute('inert');
     document.body.style.overflow = 'hidden';
 
     _initialFocus = document.activeElement;
@@ -114,6 +138,8 @@
   function closeDialog() {
     if (!_overlayEl) return;
     _overlayEl.style.display = 'none';
+    _overlayEl.setAttribute('hidden', '');
+    _overlayEl.setAttribute('inert', '');
     document.body.style.overflow = '';
 
     if (_initialFocus && _initialFocus.focus) {
@@ -147,7 +173,7 @@
    */
   function onKeydown(e) {
     // If dialog is open, delegate to close / trap
-    if (_overlayEl && _overlayEl.style.display === 'flex') {
+    if (_overlayEl && (_overlayEl.style.display === 'flex' || !_overlayEl.hasAttribute('hidden'))) {
       if (e.key === 'Escape') {
         e.preventDefault();
         closeDialog();

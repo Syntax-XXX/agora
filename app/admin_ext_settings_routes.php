@@ -80,7 +80,7 @@ function admin_ext_settings_defs(string $id): array
         $inst->register($api);
         return array_values($api->getSettings());
     } catch (\Throwable $e) {
-        error_log('ext settings ' . $id . ': ' . $e->getMessage());
+        // ext settings load failed silently
         return [];
     }
 }

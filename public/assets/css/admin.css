@@ -41,9 +41,18 @@
   font-size: var(--text-sm); font-weight: var(--fw-medium);
   color: var(--text-secondary); border-radius: var(--radius-control);
   transition: color var(--transition-fast), background var(--transition-fast);
+  position: relative;
 }
 .admin-nav a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
-.admin-nav a.active { color: var(--accent); background: var(--accent-soft); }
+.admin-nav a.active { color: var(--accent); background: var(--accent-soft); font-weight: var(--fw-semibold); }
+.admin-nav a.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 60%;
+  background: var(--accent);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
 .admin-nav svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; fill: none; flex-shrink: 0; }
 
 .admin-sidebar-footer { padding-top: var(--space-4); border-top: var(--border-width) solid var(--border); }

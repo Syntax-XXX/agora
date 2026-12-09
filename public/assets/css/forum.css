@@ -469,8 +469,9 @@ textarea.form-control { min-height: 220px; resize: vertical; line-height: var(--
 .post-image{max-width:100%;height:auto;border-radius:var(--radius-control);display:block;margin:var(--space-3,12px) 0}
 
 /* Keyboard shortcuts help modal */
-.shortcuts-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); opacity: 0; visibility: hidden; transition: opacity var(--transition-base), visibility var(--transition-base); }
-.shortcuts-modal.open { opacity: 1; visibility: visible; }
+.shortcuts-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); }
+.shortcuts-modal[hidden] { display: none; }
+.shortcuts-modal[inert] { pointer-events: none; }
 .shortcuts-modal-content { background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); padding: var(--space-6); max-width: 500px; width: 90
 
 /* ===== Thread filter/sort bar (DESIGN.md tokens) ===== */

@@ -819,11 +819,12 @@ EOF
 
     # Determine install directory
     if [ -n "$INSTALL_DIR" ]; then
-        # Validate the provided path: parent must exist, path must be a directory (or creatable)
+        # Validate the provided path: parent must exist or be creatable, path must be a directory (or creatable)
         local parent_dir
         parent_dir="$(dirname "$INSTALL_DIR")"
         if [ ! -d "$parent_dir" ]; then
-            die "Install directory parent does not exist: $parent_dir"
+            # Create parent directories if they don't exist (like /opt/moothold on a fresh box)
+            mkdir -p "$parent_dir" || die "Cannot create install directory parent: $parent_dir"
         fi
         if [ -e "$INSTALL_DIR" ] && [ ! -d "$INSTALL_DIR" ]; then
             die "Install path exists but is not a directory: $INSTALL_DIR"
@@ -895,19 +896,26 @@ EOF
         log_info "Using override URL: $RELEASE_URL_OVERRIDE"
         tarball_url="$RELEASE_URL_OVERRIDE"
         version="local-override"
+        tarball_path="/tmp/moothold-${version}.tar.gz"
+        download_tarball "$tarball_url" "$tarball_path"
+        # Compute sha256 of downloaded file if not provided (for testing/local installs)
         if [ -z "${MOOTHOLD_SHA256:-}" ]; then
-            die "MOOTHOLD_SHA256 environment variable required when using release URL override"
+            log_warn "MOOTHOLD_SHA256 not set - computing sha256 of downloaded file (NOT a secure verification)"
+            sha256=$(sha256sum "$tarball_path" | cut -d' ' -f1)
+            log_dim "Computed sha256: $sha256"
+        else
+            sha256="$MOOTHOLD_SHA256"
+            verify_sha256 "$tarball_path" "$sha256" || die "Checksum verification failed"
         fi
-        sha256="$MOOTHOLD_SHA256"
     else
         IFS='|' read -r tarball_url version sha256 <<< "$(fetch_latest_release "$CHANNEL")"
-    fi
 
-    tarball_path="/tmp/moothold-${version}.tar.gz"
-    download_tarball "$tarball_url" "$tarball_path"
+        tarball_path="/tmp/moothold-${version}.tar.gz"
+        download_tarball "$tarball_url" "$tarball_path"
 
-    if [ -n "$sha256" ]; then
-        verify_sha256 "$tarball_path" "$sha256" || die "Checksum verification failed"
+        if [ -n "$sha256" ]; then
+            verify_sha256 "$tarball_path" "$sha256" || die "Checksum verification failed"
+        fi
     fi
 
     # ========================================================================

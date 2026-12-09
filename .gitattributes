@@ -1,10 +1,18 @@
 # Release tarball hygiene - exclude development/test files from git archive
 .devteam/ export-ignore
-docs-gbdb/ export-ignore
-tests/acceptance/ export-ignore
-tests/unit/ export-ignore
-tests/e2e/ export-ignore
+devteam/** export-ignore
+docs-gbdb/** export-ignore
+tests/** export-ignore
+bin/moothold export-ignore
 *.bak export-ignore
 debug*.php export-ignore
+debug*.py export-ignore
 *.log export-ignore
 *.pid export-ignore
+__pycache__/** export-ignore
+*.pyc export-ignore
+.gbdb_last_test.php export-ignore
+.gdp_node.php export-ignore
+.gdp_test.php export-ignore
+updater_test.php export-ignore
+.htaccess export-ignore

@@ -171,8 +171,8 @@ $stepNames = ['token_env', 'basics', 'administrator', 'done'];
                     <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="step" value="2">
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-secondary">← Back</button>
                         <button type="submit" class="btn btn-primary">Continue →</button>
+                        <button type="submit" class="btn btn-secondary">← Back</button>
                     </div>
                 </form>
             </div>
@@ -208,8 +208,8 @@ $stepNames = ['token_env', 'basics', 'administrator', 'done'];
                     <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="step" value="3">
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-secondary">← Back</button>
                         <button type="submit" class="btn btn-primary">Continue →</button>
+                        <button type="submit" class="btn btn-secondary">← Back</button>
                     </div>
                 </form>
             </div>

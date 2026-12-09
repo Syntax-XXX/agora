@@ -239,7 +239,7 @@ pkg_install_php() {
             cmd="brew install ${php_pkgs[*]}"
             ;;
         *)
-            die "Unsupported package manager: $mgr. Please install PHP 8.1+ manually with extensions: openssl, json, mbstring, tokenizer, sodium, zlib, curl"
+            die "Unsupported package manager: $mgr. Please install PHP 8.1+ manually with extensions: openssl, json, mbstring, tokenizer, sodium, zlib, curl, zip, fileinfo"
             ;;
     esac
 
@@ -278,11 +278,19 @@ check_php() {
     if [ "$major" -lt 8 ] || { [ "$major" -eq 8 ] && [ "$minor" -lt 1 ]; }; then
         return 1
     fi
-    # Check required extensions
+    # Check required extensions (blocking)
     local req=(openssl json mbstring tokenizer sodium zlib curl)
     for ext in "${req[@]}"; do
         if ! php -m | grep -qi "^${ext}$"; then
+            log_fail "Missing required PHP extension: $ext"
             return 1
+        fi
+    done
+    # Check recommended extensions (non-blocking, warn only)
+    local rec=(zip fileinfo)
+    for ext in "${rec[@]}"; do
+        if ! php -m | grep -qi "^${ext}$"; then
+            log_warn "Recommended PHP extension not found: $ext (some features may be limited)"
         fi
     done
     return 0
@@ -334,14 +342,12 @@ fetch_latest_release() {
 
 fetch_sha256_from_registry() {
     local version="$1"
-    local index_json
 
     spinner_start "Fetching registry index for sha256 verification"
-    if ! index_json=$(curl -fsSL "$INDEX_URL" 2>/dev/null); then
+    local index_json
+    if ! index_json=$(curl -fsSL "${REGISTRY_URL}/index.json" 2>/dev/null); then
         spinner_fail
-        log_warn "Could not fetch registry index, skipping sha256 verification"
-        sha256=""
-        return
+        die "Could not fetch registry index for sha256 verification (required for secure install)"
     fi
     spinner_stop
 
@@ -353,7 +359,7 @@ fetch_sha256_from_registry() {
         log_ok "Found sha256 in registry index"
         log_dim "Expected sha256: $sha256"
     else
-        log_warn "No sha256 found in registry index for core, skipping verification"
+        die "No sha256 found in registry index for core - cannot verify download integrity"
     fi
 }
 
@@ -851,7 +857,7 @@ EOF
                 die "PHP installation succeeded but required extensions still missing"
             fi
         else
-            die "PHP 8.1+ with extensions (openssl, json, mbstring, tokenizer, sodium, zlib, curl) required. Use --with-php to auto-install."
+            die "PHP 8.1+ with extensions (openssl, json, mbstring, tokenizer, sodium, zlib, curl, zip, fileinfo) required. Use --with-php to auto-install."
         fi
     fi
 
@@ -932,6 +938,15 @@ EOF
     # ========================================================================
     if [ "$WITH_SERVICE" = true ]; then
         create_systemd_service "$INSTALL_DIR" "$is_root"
+        # Enable and start the service
+        local service_name="moothold"
+        if [ "$is_root" = "true" ]; then
+            log_info "Enabling and starting system service..."
+            sudo systemctl enable --now "$service_name"
+        else
+            log_info "Enabling and starting user service..."
+            systemctl --user enable --now "$service_name"
+        fi
     fi
 
     # ========================================================================

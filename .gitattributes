@@ -3,7 +3,6 @@
 devteam/** export-ignore
 docs-gbdb/** export-ignore
 tests/** export-ignore
-bin/moothold export-ignore
 *.bak export-ignore
 debug*.php export-ignore
 debug*.py export-ignore
@@ -15,4 +14,3 @@ __pycache__/** export-ignore
 .gdp_node.php export-ignore
 .gdp_test.php export-ignore
 updater_test.php export-ignore
-.htaccess export-ignore

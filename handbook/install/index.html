@@ -498,22 +498,44 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-from-the-command-line" class="md-nav__link">
+  <a href="#three-stage-install" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install from the command line
+        Three-stage install
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Install from the command line">
+    <nav class="md-nav" aria-label="Three-stage install">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#choose-a-flavor" class="md-nav__link">
+  <a href="#stage-1-installsh-server-preparation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choose a flavor
+        Stage 1: install.sh — Server preparation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stage-2-install-4-step-web-wizard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stage 2: /install — 4-step web wizard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stage-3-adminsetup-7-step-admin-setup-wizard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stage 3: /admin/setup — 7-step admin setup wizard
       
     </span>
   </a>
@@ -537,13 +559,30 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#web-installer" class="md-nav__link">
+  <a href="#command-line-install-alternative" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Web installer
+        Command-line install (alternative)
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Command-line install (alternative)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choose-a-flavor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose a flavor
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1048,22 +1087,44 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-from-the-command-line" class="md-nav__link">
+  <a href="#three-stage-install" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install from the command line
+        Three-stage install
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Install from the command line">
+    <nav class="md-nav" aria-label="Three-stage install">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#choose-a-flavor" class="md-nav__link">
+  <a href="#stage-1-installsh-server-preparation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choose a flavor
+        Stage 1: install.sh — Server preparation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stage-2-install-4-step-web-wizard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stage 2: /install — 4-step web wizard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stage-3-adminsetup-7-step-admin-setup-wizard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stage 3: /admin/setup — 7-step admin setup wizard
       
     </span>
   </a>
@@ -1087,13 +1148,30 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#web-installer" class="md-nav__link">
+  <a href="#command-line-install-alternative" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Web installer
+        Command-line install (alternative)
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Command-line install (alternative)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choose-a-flavor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose a flavor
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1141,16 +1219,114 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>php<span class="w"> </span>-v
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>php<span class="w"> </span>-m<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'curl|mbstring|openssl|sodium|gd|zip|fileinfo'</span>
 </code></pre></div>
-<h2 id="install-from-the-command-line">Install from the command line<a class="headerlink" href="#install-from-the-command-line" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Syntax-XXX/moothold.git
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>moothold
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>storage
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'choose-a-strong-password'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>php<span class="w"> </span>bin/moothold<span class="w"> </span>install<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"My Forum"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span>--admin-user<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span>--admin-email<span class="w"> </span>admin@example.org<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span>--admin-password-stdin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span>--flavor<span class="w"> </span>bare
+<h2 id="three-stage-install">Three-stage install<a class="headerlink" href="#three-stage-install" title="Permanent link">&para;</a></h2>
+<p>Moothold uses a three-stage setup process:</p>
+<ol>
+<li><strong><code>install.sh</code></strong> — Prepares the server (PHP check, extensions, web server snippet, setup token)</li>
+<li><strong><code>/install</code></strong> — 4-step web wizard (token + environment, basics, administrator, done) → auto-login</li>
+<li><strong><code>/admin/setup</code></strong> — 7-step admin setup wizard (flavor, extensions, look, structure, security, legal, review &amp; apply)</li>
+</ol>
+<hr />
+<h3 id="stage-1-installsh-server-preparation">Stage 1: <code>install.sh</code> — Server preparation<a class="headerlink" href="#stage-1-installsh-server-preparation" title="Permanent link">&para;</a></h3>
+<p>Run the installer script on your server. It checks requirements, offers to install missing PHP extensions, sets up a web server snippet (or built-in server), and creates a setup token.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Interactive (asks questions)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>bash<span class="w"> </span>install.sh
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Non-interactive, built-in server for testing</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>bash<span class="w"> </span>install.sh<span class="w"> </span>--web<span class="w"> </span><span class="nb">builtin</span><span class="w"> </span>--yes
+</code></pre></div>
+<p>The script ends with:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Open http://&lt;host&gt;/install and enter this setup token: &lt;token&gt;
+</code></pre></div>
+<p><strong>One-line curl installer</strong> (downloads latest release, verifies signature, installs PHP, sets up systemd):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://raw.githubusercontent.com/Syntax-XXX/moothold/master/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
+</code></pre></div>
+<p>Options: <code>--yes</code> (no questions), <code>--dir /opt/moothold</code>, <code>--web caddy --domain forum.example.org</code>, <code>--channel beta</code></p>
+<hr />
+<h3 id="stage-2-install-4-step-web-wizard">Stage 2: <code>/install</code> — 4-step web wizard<a class="headerlink" href="#stage-2-install-4-step-web-wizard" title="Permanent link">&para;</a></h3>
+<p>Open the URL shown by <code>install.sh</code> in your browser. The wizard has four steps:</p>
+<ol>
+<li><strong>Token &amp; Environment</strong> — Paste the setup token from the server; server requirements are checked</li>
+<li><strong>Basics</strong> — Site name, base URL, language, timezone, mail transport</li>
+<li><strong>Administrator</strong> — Create the first admin account (username, email, password)</li>
+<li><strong>Done</strong> — Installs the forum, logs the admin in automatically, and redirects to <strong>Stage 3</strong></li>
+</ol>
+<hr />
+<h3 id="stage-3-adminsetup-7-step-admin-setup-wizard">Stage 3: <code>/admin/setup</code> — 7-step admin setup wizard<a class="headerlink" href="#stage-3-adminsetup-7-step-admin-setup-wizard" title="Permanent link">&para;</a></h3>
+<p>After installation, you are automatically logged in and taken to <code>/admin/setup</code>. Configure your forum:</p>
+<ol>
+<li><strong>Flavor</strong> — Choose <code>bare</code> (offline), <code>community</code>, <code>support</code>, or <code>intranet</code></li>
+<li><strong>Extensions</strong> — Pick extensions to install (reactions, mentions, polls, etc.)</li>
+<li><strong>Look</strong> — Theme and accent color</li>
+<li><strong>Structure</strong> — Registration mode (open/invite/closed)</li>
+<li><strong>Security</strong> — CAPTCHA, rate limiting, email verification</li>
+<li><strong>Legal</strong> — Terms of Service URL, Privacy Policy URL, GDPR consent</li>
+<li><strong>Review &amp; Apply</strong> — Review all settings and finish</li>
+</ol>
+<p>All steps are skippable; progress is saved and shown on every admin login until completed.</p>
+<hr />
+<h2 id="start-the-forum">Start the forum<a class="headerlink" href="#start-the-forum" title="Permanent link">&para;</a></h2>
+<p>For a quick test, PHP's built-in server is enough:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>php<span class="w"> </span>-S<span class="w"> </span><span class="m">127</span>.0.0.1:8088<span class="w"> </span>-t<span class="w"> </span>public<span class="w"> </span>public/serve.php
+</code></pre></div>
+<p>Open <a href="http://127.0.0.1:8088">http://127.0.0.1:8088</a> and log in with the admin account.</p>
+<p>For a real server, point your web server's document root at <code>public/</code> and send every request that is not a file
+to <code>public/index.php</code>. Never make the project root itself the document root: your data lives in <code>storage/</code> and
+<code>gbdb_framework/GBDB_GQL/.DB/</code>, and nothing outside <code>public/</code> may be reachable from the web.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">nginx</label><label for="__tabbed_1_2">Apache</label><label for="__tabbed_1_3">Caddy</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">server</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="s">forum.example.org</span><span class="p">;</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="kn">root</span><span class="w"> </span><span class="s">/var/www/moothold/public</span><span class="p">;</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="kn">index</span><span class="w"> </span><span class="s">index.php</span><span class="p">;</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="s">/</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">        </span><span class="kn">try_files</span><span class="w"> </span><span class="nv">$uri</span><span class="w"> </span><span class="s">/index.php</span><span class="nv">$is_args$args</span><span class="p">;</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="p">~</span><span class="w"> </span><span class="sr">\.php$</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">        </span><span class="kn">include</span><span class="w"> </span><span class="s">fastcgi_params</span><span class="p">;</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">        </span><span class="kn">fastcgi_param</span><span class="w"> </span><span class="s">SCRIPT_FILENAME</span><span class="w"> </span><span class="nv">$document_root$fastcgi_script_name</span><span class="p">;</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">        </span><span class="kn">fastcgi_pass</span><span class="w"> </span><span class="s">unix:/run/php/php8.3-fpm.sock</span><span class="p">;</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">&lt;VirtualHost</span><span class="w"> </span><span class="s">*:80</span><span class="nt">&gt;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="nb">ServerName</span><span class="w"> </span>forum.example.org
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nb">DocumentRoot</span><span class="w"> </span><span class="sx">/var/www/moothold/public</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nt">&lt;Directory</span><span class="w"> </span><span class="s">/var/www/moothold/public</span><span class="nt">&gt;</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">        </span><span class="nb">AllowOverride</span><span class="w"> </span><span class="k">None</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">        </span><span class="nb">Require</span><span class="w"> </span><span class="k">all</span><span class="w"> </span>granted
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">        </span><span class="nb">FallbackResource</span><span class="w"> </span><span class="sx">/index.php</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="nt">&lt;/Directory&gt;</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nt">&lt;/VirtualHost&gt;</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>forum.example.org<span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span><span class="k">root</span><span class="w"> </span>*<span class="w"> </span>/var/www/moothold/public
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="k">php_fastcgi</span><span class="w"> </span>unix//run/php/php8.3-fpm.sock
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="k">file_server</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="p">}</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Use HTTPS in production. Session cookies are only safe over an encrypted connection.</p>
+<hr />
+<h2 id="command-line-install-alternative">Command-line install (alternative)<a class="headerlink" href="#command-line-install-alternative" title="Permanent link">&para;</a></h2>
+<p>If you prefer not to use the web wizard, you can install entirely from the command line:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Syntax-XXX/moothold.git
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">cd</span><span class="w"> </span>moothold
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>storage
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'choose-a-strong-password'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>php<span class="w"> </span>bin/moothold<span class="w"> </span>install<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"My Forum"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span>--admin-user<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span>--admin-email<span class="w"> </span>admin@example.org<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">    </span>--admin-password-stdin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">    </span>--flavor<span class="w"> </span>bare
 </code></pre></div>
 <p>The password is read from standard input so that it does not end up in your shell history.</p>
 <h3 id="choose-a-flavor">Choose a flavor<a class="headerlink" href="#choose-a-flavor" title="Permanent link">&para;</a></h3>
@@ -1188,69 +1364,17 @@ remove extensions later.</p>
 </tbody>
 </table>
 <p>Flavors other than <code>bare</code> download their extensions from a registry. Pass the official one explicitly:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-sO<span class="w"> </span>https://syntax-xxx.github.io/moothold-extensions/registry.pub
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'choose-a-strong-password'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>php<span class="w"> </span>bin/moothold<span class="w"> </span>install<span class="w"> </span>--name<span class="w"> </span><span class="s2">"My Forum"</span><span class="w"> </span>--admin-user<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span>--admin-email<span class="w"> </span>admin@example.org<span class="w"> </span>--admin-password-stdin<span class="w"> </span>--flavor<span class="w"> </span>community<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>--registry<span class="w"> </span>https://syntax-xxx.github.io/moothold-extensions/index.json<span class="w"> </span>--registry-key<span class="w"> </span>registry.pub
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>curl<span class="w"> </span>-sO<span class="w"> </span>https://syntax-xxx.github.io/moothold-extensions/registry.pub
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'choose-a-strong-password'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>php<span class="w"> </span>bin/moothold<span class="w"> </span>install<span class="w"> </span>--name<span class="w"> </span><span class="s2">"My Forum"</span><span class="w"> </span>--admin-user<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span>--admin-email<span class="w"> </span>admin@example.org<span class="w"> </span>--admin-password-stdin<span class="w"> </span>--flavor<span class="w"> </span>community<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span>--registry<span class="w"> </span>https://syntax-xxx.github.io/moothold-extensions/index.json<span class="w"> </span>--registry-key<span class="w"> </span>registry.pub
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Most extensions in the registry are still placeholders. A flavor installs them, but they do not add features
 yet. The <a href="https://syntax-xxx.github.io/moothold-extensions/">catalog</a> shows what works.</p>
 </div>
-<h2 id="start-the-forum">Start the forum<a class="headerlink" href="#start-the-forum" title="Permanent link">&para;</a></h2>
-<p>For a quick test, PHP's built-in server is enough:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>php<span class="w"> </span>-S<span class="w"> </span><span class="m">127</span>.0.0.1:8088<span class="w"> </span>-t<span class="w"> </span>public<span class="w"> </span>public/serve.php
-</code></pre></div>
-<p>Open <a href="http://127.0.0.1:8088">http://127.0.0.1:8088</a> and log in with the admin account.</p>
-<p>For a real server, point your web server's document root at <code>public/</code> and send every request that is not a file
-to <code>public/index.php</code>. Never make the project root itself the document root: your data lives in <code>storage/</code> and
-<code>gbdb_framework/GBDB_GQL/.DB/</code>, and nothing outside <code>public/</code> may be reachable from the web.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">nginx</label><label for="__tabbed_1_2">Apache</label><label for="__tabbed_1_3">Caddy</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">server</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="s">forum.example.org</span><span class="p">;</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="kn">root</span><span class="w"> </span><span class="s">/var/www/moothold/public</span><span class="p">;</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="kn">index</span><span class="w"> </span><span class="s">index.php</span><span class="p">;</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="s">/</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">        </span><span class="kn">try_files</span><span class="w"> </span><span class="nv">$uri</span><span class="w"> </span><span class="s">/index.php</span><span class="nv">$is_args$args</span><span class="p">;</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="p">~</span><span class="w"> </span><span class="sr">\.php$</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">        </span><span class="kn">include</span><span class="w"> </span><span class="s">fastcgi_params</span><span class="p">;</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">        </span><span class="kn">fastcgi_param</span><span class="w"> </span><span class="s">SCRIPT_FILENAME</span><span class="w"> </span><span class="nv">$document_root$fastcgi_script_name</span><span class="p">;</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">        </span><span class="kn">fastcgi_pass</span><span class="w"> </span><span class="s">unix:/run/php/php8.3-fpm.sock</span><span class="p">;</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="p">}</span>
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">&lt;VirtualHost</span><span class="w"> </span><span class="s">*:80</span><span class="nt">&gt;</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="nb">ServerName</span><span class="w"> </span>forum.example.org
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nb">DocumentRoot</span><span class="w"> </span><span class="sx">/var/www/moothold/public</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nt">&lt;Directory</span><span class="w"> </span><span class="s">/var/www/moothold/public</span><span class="nt">&gt;</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">        </span><span class="nb">AllowOverride</span><span class="w"> </span><span class="k">None</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">        </span><span class="nb">Require</span><span class="w"> </span><span class="k">all</span><span class="w"> </span>granted
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">        </span><span class="nb">FallbackResource</span><span class="w"> </span><span class="sx">/index.php</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="nt">&lt;/Directory&gt;</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nt">&lt;/VirtualHost&gt;</span>
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>forum.example.org<span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="k">root</span><span class="w"> </span>*<span class="w"> </span>/var/www/moothold/public
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="k">php_fastcgi</span><span class="w"> </span>unix//run/php/php8.3-fpm.sock
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="k">file_server</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="p">}</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-<p>Use HTTPS in production. Session cookies are only safe over an encrypted connection.</p>
-<h2 id="web-installer">Web installer<a class="headerlink" href="#web-installer" title="Permanent link">&para;</a></h2>
-<p>A setup wizard in the browser (<code>/install</code>) is being built. It will check the requirements, let you pick a flavor and
-extensions, and create the admin account. Until it is finished, use the command line above.</p>
+<hr />
 <h2 id="uninstall">Uninstall<a class="headerlink" href="#uninstall" title="Permanent link">&para;</a></h2>
 <p>Moothold keeps everything inside its directory. Stop the web server and delete the directory. Back up <code>storage/</code> and
 <code>gbdb_framework/GBDB_GQL/.DB/</code> first if you want to keep the data.</p>

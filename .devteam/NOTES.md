@@ -51,8 +51,8 @@ Verified on fresh staging install (devteam-staging reset → http://127.0.0.1:80
 - Polls extension: team 19:52 FIXED (beta stability, tests passing)
 - REVIEW 61 a-e: COMPLETE - verified on fresh staging install
 - **REVIEW 62 (UI refresh): COMPLETE** (home sort tabs, thread rows, guest banner, mobile bottom tabs, thread page features, keyboard shortcuts, admin nav) — committed 64bb40c, all tests green
-- **REVIEW 63 a, c, d, e: FIXED** (install.sh hardening, sha256 fail-closed, --service auto-start, --dir validation)
-- REVIEW 63 b, f, g, h, i: OPEN (admin setup styling, zip extension, tarball hygiene, button order, notification 404)
+- **REVIEW 63 a-i: ALL FIXED** (install.sh hardening, sha256 fail-closed, --service auto-start, --dir validation, zip extension optional, .gitattributes export-ignore, Continue button DOM order, /api/notifications/count 404)
+- Admin setup wizard step progression fix (wizard step 4 repeat-form): added unique wizard_step_N hidden field to each step form; all 35 wizard acceptance tests pass — committed e7a50ff
 - REVIEW 53 (OIDC stub): still open (not in Beta 2 scope)
 
 ## DONE this round (all committed)

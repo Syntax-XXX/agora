@@ -1913,9 +1913,7 @@ $wizardHandler = function () {
     $wizard = new \Moothold\Install\Wizard($basePath);
     $result = $wizard->handle();
 
-    error_log("WIZARD DEBUG: result = " . var_export($result, true) . ", step = " . ($wizard->step ?? 'unknown'));
-    $debugLog = $basePath . 'storage/wizard_debug.log';
-    file_put_contents($debugLog, date('c') . " wizard handler: result=" . var_export($result, true) . ", step=" . ($wizard->step ?? 'unknown') . "\n", FILE_APPEND);
+
 
     // If wizard returned 'done', redirect to home (for legacy)
     if ($result === 'done') {
@@ -1950,8 +1948,7 @@ $wizardHandler = function () {
         exit;
     }
 
-    error_log("WIZARD DEBUG: no redirect, result was: " . var_export($result, true));
-    file_put_contents($debugLog, date('c') . " wizard handler: no redirect, result=" . var_export($result, true) . "\n", FILE_APPEND);
+error_log("WIZARD DEBUG: no redirect, result was: " . var_export($result, true));
 };
 
 // Register for all install and setup paths

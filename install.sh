@@ -368,7 +368,7 @@ verify_sha256() {
     local expected="$2"
 
     if [ -z "$expected" ]; then
-        log_warn "No expected sha256 provided, skipping verification"
+        die "No sha256 provided for verification - cannot verify download integrity"
         return 0
     fi
 
@@ -459,7 +459,12 @@ EOF
         if sudo cp /tmp/moothold.service "$service_file" && sudo systemctl daemon-reload; then
             spinner_stop
             log_ok "System service installed: $service_file"
-            log_info "Enable with: sudo systemctl enable --now $service_name"
+            if sudo systemctl enable --now "$service_name"; then
+                log_ok "System service enabled and started"
+            else
+                spinner_fail
+                die "Failed to enable and start system service"
+            fi
         else
             spinner_fail
             die "Failed to install system service"
@@ -488,7 +493,12 @@ EOF
         if systemctl --user daemon-reload; then
             spinner_stop
             log_ok "User service installed: $service_file"
-            log_info "Enable with: systemctl --user enable --now $service_name"
+            if systemctl --user enable --now "$service_name"; then
+                log_ok "User service enabled and started"
+            else
+                spinner_fail
+                die "Failed to enable and start user service"
+            fi
             log_info "For auto-start on boot (without login), run: loginctl enable-linger $USER"
         else
             spinner_fail
@@ -809,6 +819,16 @@ EOF
 
     # Determine install directory
     if [ -n "$INSTALL_DIR" ]; then
+        # Validate the provided path: parent must exist, path must be a directory (or creatable)
+        local parent_dir
+        parent_dir="$(dirname "$INSTALL_DIR")"
+        if [ ! -d "$parent_dir" ]; then
+            die "Install directory parent does not exist: $parent_dir"
+        fi
+        if [ -e "$INSTALL_DIR" ] && [ ! -d "$INSTALL_DIR" ]; then
+            die "Install path exists but is not a directory: $INSTALL_DIR"
+        fi
+        # Create the final directory component if it doesn't exist
         mkdir -p "$INSTALL_DIR"
         INSTALL_DIR="$(cd "$INSTALL_DIR" && pwd)"
     else
@@ -818,7 +838,10 @@ EOF
         else
             INSTALL_DIR="$(pwd)"
         fi
+        # Only create directory if it doesn't exist (default behavior, no --dir)
+        mkdir -p "$INSTALL_DIR"
     fi
+
 
     # Re-run detection
     if [ "$FORCE" = false ] && check_existing_install "$INSTALL_DIR"; then
@@ -872,7 +895,10 @@ EOF
         log_info "Using override URL: $RELEASE_URL_OVERRIDE"
         tarball_url="$RELEASE_URL_OVERRIDE"
         version="local-override"
-        sha256=""
+        if [ -z "${MOOTHOLD_SHA256:-}" ]; then
+            die "MOOTHOLD_SHA256 environment variable required when using release URL override"
+        fi
+        sha256="$MOOTHOLD_SHA256"
     else
         IFS='|' read -r tarball_url version sha256 <<< "$(fetch_latest_release "$CHANNEL")"
     fi

@@ -113,6 +113,7 @@ $stepNames = ['token_env', 'basics', 'administrator', 'done'];
                     <div class="form-group">
                         <label for="setup_token">Setup Token</label>
                         <input type="text" id="setup_token" name="setup_token" required
+                               value="<?= htmlspecialchars($_GET['token'] ?? '', ENT_QUOTES) ?>"
                                placeholder="Paste the token here">
                     </div>
                     <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">

@@ -127,7 +127,7 @@ require __DIR__ . '/_admin_top.php';
               ];
               foreach ($flavors as $id => $f):
               ?>
-              <label style="display: flex; flex-direction: column; padding: 20px; background: var(--surface); border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s;">
+              <label style="display: flex; flex-direction: column; padding: 20px; background: var(--surface); border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;">
                 <input type="radio" name="flavor" value="<?= e($id) ?>" <?= $flavor === $id ? 'checked' : '' ?> style="width: 18px; height: 18px; margin-bottom: 12px; accent-color: var(--accent);">
                 <strong style="font-size: 16px; margin-bottom: 4px;"><?= e($f['name']) ?></strong>
                 <span style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;"><?= e($f['desc']) ?></span>
@@ -143,6 +143,16 @@ require __DIR__ . '/_admin_top.php';
             </div>
             <small class="form-text">The <em>Bare</em> flavor works completely offline.</small>
           </fieldset>
+
+          <style>
+          /* Flavor fieldset polish: ensure border is removed and selected state is visible */
+          .form-group > input[name="flavor"]:checked + label,
+          .form-group > label:has(input[name="flavor"]:checked) {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 2px var(--accent-bg, rgba(37, 99, 235, 0.15)) !important;
+            background: var(--accent-bg, rgba(37, 99, 235, 0.05)) !important;
+          }
+          </style>
 
           <div style="margin-top: 24px; padding: 16px; background: var(--bg-tertiary); border-radius: 8px;">
             <h4 style="margin-bottom: 12px;">What's included?</h4>

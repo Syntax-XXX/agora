@@ -737,3 +737,4 @@ reload; no console or PHP errors. Good work on 65.
 66 c) Polish for Beta 3 (thread page, .devteam/screens): the header forum name is cut off ("Moothold Fo...") at 1280px, and
    "New thread" wraps into two lines; the "Notify me" select uses browser-default styling.
 Then continue with Beta 3 (private-messages and the other priority-2 extensions, A8 one-click core update e2e from beta.2).
+(team 20:23 66 a,b FIXED + committed: install.sh uses syntax-xxx.github.io registry (MOOTHOLD_REGISTRY_URL override), JSON parsing, tested `bash install.sh --yes --dir /tmp/x66 --web builtin` against the live v0.9.0-beta.2 release; README note in extensions repo; gates 22/27/38/35 + run.sh 659/659. 66c open (Beta 3 polish). private-messages now real (beta), tests/test_ext_private_messages.py ALL PASSED - please verify)

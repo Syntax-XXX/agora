@@ -19,6 +19,7 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle) ?></title>
     <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/keyboard_shortcuts.js" defer></script>
     <link rel="stylesheet" href="/assets/css/moothold_design.css">
     <link rel="stylesheet" href="/assets/css/forum.css">
     <?php if (!empty($__c["favicon"] ?? "")): ?><link rel="icon" href="/media/<?= e($__c["favicon"]) ?>"><?php endif; ?>
@@ -54,6 +55,12 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
           <span><?= e($lang['nav_threads'] ?? 'Threads') ?></span>
         </a>
         <a href="/latest" class="<?= strpos($_SERVER['REQUEST_URI'], '/latest') === 0 ? 'active' : '' ?>">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span><?= e($lang['nav_latest'] ?? 'Latest') ?></span>
+        </a>
+        <a href="/categories" class="<?= strpos($_SERVER['REQUEST_URI'], '/categories') === 0 ? 'active' : '' ?>">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18v-18H3zM3 7v4h2V7H3zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4z"/></svg>
+          <span><?= e($lang['nav_categories'] ?? 'Categories') ?></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <span><?= e($lang['nav_latest'] ?? 'Latest') ?></span>
         </a>
@@ -152,6 +159,13 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <?= e($lang['nav_latest'] ?? 'Latest') ?>
       </a>
+      <a href="/categories">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18v-18H3zM3 7v4h2V7H3zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2V7H7zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4zm4 0v4h2v-4h-4z"/></svg>
+        <?= e($lang['nav_categories'] ?? 'Categories') ?>
+      </a>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <?= e($lang['nav_latest'] ?? 'Latest') ?>
+      </a>
       <a href="/unread">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
         <?= e($lang['nav_unread'] ?? 'Unread') ?>
@@ -197,4 +211,17 @@ $__cf = __DIR__.'/../../storage/app.config.json'; $__c = is_file($__cf) ? (json_
         </a>
       <?php endif; ?>
     </div>
-
+    <!-- Keyboard shortcuts modal placeholder --_chrome_bottom.php should include this -->
+    <div id="keyboard-shortcuts-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="ks-modal-title" style="display:none;">
+      <div class="modal-content">
+        <button class="modal-close" aria-label="Close" onclick="document.getElementById('keyboard-shortcuts-modal').style.display='none'">&times;</button>
+        <h2 id="ks-modal-title"><?= e($lang['keyboard_shortcuts'] ?? 'Keyboard Shortcuts') ?></h2>
+        <ul>
+          <li><kbd><kbd>j</kbd></kbd> / <kbd><kbd>k</kbd></kbd> - Navigate up/down</li>
+          <li><kbd><kbd>enter</kbd></kbd> - Open selected thread</li>
+          <li><kbd><kbd>u</kbd></kbd> - Go to unread</li>
+          <li><kbd><kbd>l</kbd></kbd> / <kbd><kbd>/</kbd></kbd> - Focus search</li>
+          <li><kbd><kbd>esc</kbd></kbd> - Close modal and return to page</li>
+        </ul>
+      </div>
+    </div>

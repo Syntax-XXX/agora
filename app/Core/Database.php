@@ -99,19 +99,9 @@ class Database {
         $records = file_exists($path) ? json_decode(file_get_contents($path), true) ?? [] : [];
         if (!is_array($records)) $records = [];
 
-        // Auto-increment ID
-        if (!isset($data['id'])) {
-            $maxId = 0;
-            foreach ($records as $r) {
-                if (isset($r['id']) && $r['id'] > $maxId) {
-                    $maxId = $r['id'];
-                }
-            }
-            $data['id'] = $maxId + 1;
-        }
-
+        $data['id'] = $records ? max(array_column($records, 'id')) + 1 : 1;
         $data['created_at'] = $data['created_at'] ?? date('Y-m-d H:i:s');
-        $data['updated_at'] = date('Y-m-d H:i:s');
+        $data['updated_at'] = $data['updated_at'] ?? date('Y-m-d H:i:s');
 
         $records[] = $data;
         file_put_contents($path, json_encode($records, JSON_PRETTY_PRINT));
@@ -122,9 +112,9 @@ class Database {
     /**
      * Update records matching WHERE conditions.
      * @param string $table
-     * @param array $data Data to update
+     * @param array $data Fields to update
      * @param array $where WHERE conditions
-     * @return int Number of affected rows
+     * @return int Number of updated rows
      */
     public function update(string $table, array $data, array $where = []): int {
         $path = $this->getTablePath($table);
@@ -199,27 +189,50 @@ class Database {
     // ─── Thread-Specific Methods ───────────────────────────────────────
 
     /**
-     * Get all threads, optionally filtered by category.
-     * @param string $categoryId
-     * @param int $limit
-     * @param int $offset
+     * Get all threads, optionally filtered by category, sorted, and paged.
+     * @param string $categoryId Filter by category ID (empty string for all)
+     * @param int $limit Result limit (default 20)
+     * @param int $offset Result offset (default 0)
+     * @param string $sort Sort mode: 'latest' (default), 'top', 'new', 'unanswered'
      * @return array
      */
-    public function getThreads(string $categoryId = '', int $limit = 20, int $offset = 0): array {
+    public function getThreads(string $categoryId = '', int $limit = 20, int $offset = 0, string $sort = 'latest'): array {
         $allThreads = $this->select('threads');
         
-        if ($categoryId) {
+        // Apply category filter
+        if ($categoryId !== '') {
             $allThreads = array_values(array_filter($allThreads, function($t) use ($categoryId) {
-                return ($t['category_id'] ?? '') === $categoryId;
+                return ($t['category_id'] ?? '') == $categoryId;
             }));
         }
 
-        // Sort: sticky first, then by created_at desc
-        usort($allThreads, function($a, $b) {
+        // Apply unanswered filter
+        if ($sort === 'unanswered') {
+            $allThreads = array_values(array_filter($allThreads, function($t) {
+                return (int)($t['reply_count'] ?? 0) === 0;
+            }));
+        }
+
+        // Sort: sticky first, then by selected criterion
+        usort($allThreads, function($a, $b) use ($sort) {
             $stickyA = $a['is_sticky'] ? 1 : 0;
             $stickyB = $b['is_sticky'] ? 1 : 0;
             if ($stickyA !== $stickyB) return $stickyB - $stickyA;
-            return strtotime($b['created_at'] ?? '0') - strtotime($a['created_at'] ?? '0');
+
+            switch ($sort) {
+                case 'top':
+                    $repliesA = (int)($a['reply_count'] ?? 0);
+                    $repliesB = (int)($b['reply_count'] ?? 0);
+                    if ($repliesA !== $repliesB) return $repliesB - $repliesA;
+                    $viewsA = (int)($a['views'] ?? 0);
+                    $viewsB = (int)($b['views'] ?? 0);
+                    return $viewsB - $viewsA;
+                case 'new':
+                    return strtotime($b['created_at'] ?? '0') - strtotime($a['created_at'] ?? '0');
+                case 'latest':
+                default:
+                    return strtotime($b['updated_at'] ?? $b['created_at'] ?? '0') - strtotime($a['updated_at'] ?? $a['created_at'] ?? '0');
+            }
         });
 
         return array_slice($allThreads, $offset, $limit);
@@ -284,11 +297,11 @@ class Database {
         return [
             'total_threads'  => $totalThreads,
             'open_threads'   => $openThreads,
-            'locked_threads' => $lockedThreads,
-            'sticky_threads' => $stickyThreads,
+            'locked_threads'   => $lockedThreads,
+            'sticky_threads'   => $stickyThreads,
             'total_posts'    => $totalPosts,
             'total_users'    => $totalUsers,
-            'pending_users'  => $pendingUsers,
+            'pending_users'    => $pendingUsers,
         ];
     }
 }

@@ -10,8 +10,8 @@
         <span><?= e($lang['nav_search'] ?? 'Search') ?></span>
       </a>
       <?php if (AuthManager::is_authenticated()): ?>
-        <a href="<?= AuthManager::is_authenticated() ? "/new" : "/login?next=/new" ?>" class="forum-mobile-tab" aria-label="New thread">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <a href="/new" class="forum-mobile-tab<?= strpos($_SERVER['REQUEST_URI'], '/new') === 0 ? ' active' : '' ?>" aria-label="New thread">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           <span><?= e($lang['nav_new'] ?? 'New') ?></span>
         </a>
         <a href="/notifications" class="forum-mobile-tab<?= $unreadCount > 0 ? ' has-unread' : '' ?>" aria-label="Notifications">
@@ -20,34 +20,29 @@
           <?php if ($unreadCount > 0): ?><span class="forum-tab-badge"><?= $unreadCount ?></span><?php endif; ?>
         </a>
         <a href="/profile" class="forum-mobile-tab" aria-label="Profile">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span><?= e($lang['nav_me'] ?? 'Me') ?></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v2a2 2 0 0 1-2 2H19"/><circle cx="16" cy="7" r="5"/></svg>
+          <span><?= e($lang['nav_profile'] ?? 'Me') ?></span>
         </a>
       <?php else: ?>
         <a href="/login" class="forum-mobile-tab" aria-label="Login">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="2"/><rect x="3" y="3" width="18" height="2"/><rect x="3" y=19" width="18" height="2"/></svg>
           <span><?= e($lang['nav_login'] ?? 'Login') ?></span>
-        </a>
-        <a href="/register" class="forum-mobile-tab" aria-label="Register">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 8v6"/><path d="M19 11h6"/></svg>
-          <span><?= e($lang['nav_register'] ?? 'Register') ?></span>
         </a>
       <?php endif; ?>
     </nav>
 
-    <!-- ===== Footer ===== -->
-    <footer class="forum-footer">
-      <div class="footer-inner">
-        <div class="footer-links">
-          <a href="/legal/imprint"><?= e($lang['footer_imprint'] ?? 'Imprint') ?></a>
-          <a href="/legal/privacy"><?= e($lang['footer_privacy'] ?? 'Privacy') ?></a>
-          <a href="/legal/rules"><?= e($lang['footer_rules'] ?? 'Rules') ?></a>
-        </div>
-        <?php $__ft = (string)(($__c['appearance']['footer_text'] ?? '')); if ($__ft !== ''): ?><p class="footer-custom"><?= e($__ft) ?></p><?php endif; ?>
-        <p class="footer-copy"><?= e($lang['footer_powered'] ?? 'Powered by') ?> <a href="https://github.com/syntax-xxx/moothold-forum" rel="noopener">Moothold</a> · v<?= e(is_file(__DIR__ . '/../../VERSION') ? trim((string)file_get_contents(__DIR__ . '/../../VERSION')) : 'dev') ?></p>
+    <!-- Keyboard shortcuts help modal -->
+    <div class="shortcuts-modal" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle" hidden>
+      <div class="shortcuts-modal-content">
+        <header class="shortcuts-modal-header">
+          <h2 class="shortcuts-modal-title" id="shortcutsTitle"><?= e($lang['shortcuts_title'] ?? 'Keyboard Shortcuts') ?></h2>
+          <button class="shortcuts-modal-close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </header>
+        <div class="shortcuts-list" id="shortcutsList"></div>
       </div>
-    </footer>
-
+    </div>
 
     <!-- Mobile drawer toggle -->
     <script>

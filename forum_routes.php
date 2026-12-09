@@ -1161,6 +1161,19 @@ Router::get('/unread', function () {
     include __DIR__ . '/app/Views/unread.page.php';
 });
 
+// GET /categories - List all categories
+Router::get('/categories', function () {
+    require_perm('view_forum');
+    $lang = moothold_lang();
+    $viewSlots = [];
+
+    $db = \Moothold\Core\Database::getInstance();
+    $categories = [];
+    try { $categories = $db->select('categories'); } catch (\Exception $e) { $categories = []; }
+
+    include __DIR__ . '/app/Views/categories.page.php';
+});
+
 // GET /profile - Current user's profile (redirect to /u/{username})
 Router::get('/profile', function () {
     if (!\Moothold\Core\Auth\AuthManager::is_authenticated()) {

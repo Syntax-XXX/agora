@@ -3,6 +3,8 @@
  * Moothold Forum — Forum Home Page
  * Displays the main forum home page with thread lists, categories, navigation.
  * Uses DESIGN.md §4 layout: 56px top bar, dense thread list rows, mobile bottom tabs.
+ * Filter/sort bar: sticky, with sort tabs (Latest/Top/New/Unanswered) + category dropdown.
+ * URL params: ?sort=latest|top|new|unanswered&cat=<id>
  */
 
 require_once __DIR__ . '/../../app/Core/helpers.php';
@@ -28,7 +30,24 @@ if ($theme === 'system') { $theme = 'light'; }
 // Get latest threads from GBDB
 require_once __DIR__ . '/../../app/Core/Database.php';
 $db = \Moothold\Core\Database::getInstance();
-$rawThreads = $db->getThreads();
+
+// ── Read filter/sort params from URL ──────────────────────────────
+$validSorts = ['latest', 'top', 'new', 'unanswered'];
+$sort       = in_array($_GET['sort'] ?? '', $validSorts) ? $_GET['sort'] : 'latest';
+$catParam   = $_GET['cat'] ?? ''; // empty = all categories, otherwise numeric id
+
+// ── Load categories (needed for the dropdown) ─────────────────────
+$categories = [];
+try { $categories = $db->select('categories'); } catch (\Exception $e) { $categories = []; }
+
+// Build category options: 'All categories' + each category
+$catOptions = [['id' => '', 'name' => $lang['filter_all_cats'] ?? 'All categories']];
+foreach ($categories as $c) {
+    $catOptions[] = $c;
+}
+
+// ── Fetch threads with filter/sort ────────────────────────────────
+$rawThreads = $db->getThreads($catParam, 100, 0, $sort);
 
 // Build display-ready thread data
 $threads = [];
@@ -92,15 +111,6 @@ $unreadCount = 0; // TODO: implement unread tracking
 $totalPages = 1;
 $currentPage = 1;
 
-// Load categories for sidebar
-$categories = [];
-try { $categories = $db->select('categories'); } catch (\Exception $e) { $categories = []; }
-try {
-    $catCounts = [];
-    foreach ($db->select('threads') as $rawT) { $cid = $rawT['category_id'] ?? null; if ($cid !== null) { $catCounts[$cid] = ($catCounts[$cid] ?? 0) + 1; } }
-    foreach ($categories as $ci => $cRow) { $categories[$ci]['thread_count'] = $catCounts[$cRow['id'] ?? null] ?? 0; }
-} catch (\Exception $e) {}
-
 // Compute stats from DB
 $statsThreads = 0; $statsPosts = 0; $statsUsers = 0;
 try { $statsThreads = count($db->select('threads')); } catch (\Exception $e) {}
@@ -115,8 +125,44 @@ $config['stats_users'] = $statsUsers;
     <div class="forum-layout">
     <main class="forum-main">
       <div class="forum-container">
+        <!-- Thread list filter/sort bar (sticky) -->
+        <div class="thread-filter-bar" role="toolbar" aria-label="<?= e($lang['filter_sort_label'] ?? 'Sort and filter threads') ?>">
+          <div class="sort-tabs" role="tablist" aria-label="<?= e($lang['sort_label'] ?? 'Sort threads') ?>">
+            <?php
+            $sortTabs = [
+                'latest'      => $lang['sort_latest']      ?? 'Latest',
+                'top'         => $lang['sort_top']         ?? 'Top',
+                'new'         => $lang['sort_new']         ?? 'New',
+                'unanswered'  => $lang['sort_unanswered']  ?? 'Unanswered',
+            ];
+            foreach ($sortTabs as $key => $label):
+                $active = ($sort === $key) ? ' active' : '';
+            ?>
+              <a href="<?= e('/?sort=' . e($key) . ($catParam ? '&amp;cat=' . e($catParam) : '')) ?>"
+                 class="sort-tab<?= $active ?>"
+                 role="tab"
+                 aria-selected="<?= $active ? 'true' : 'false' ?>"
+                 aria-controls="thread-list">
+                <?= e($label) ?>
+              </a>
+            <?php endforeach; ?>
+          </div>
+          <div class="category-filter">
+            <label for="cat-select" class="sr-only"><?= e($lang['filter_category_label'] ?? 'Filter by category') ?></label>
+            <select id="cat-select" class="form-control category-dropdown">
+              <?php foreach ($catOptions as $opt):
+                  $sel = ($catParam == $opt['id']) ? ' selected' : '';
+              ?>
+                <option value="<?= e($opt['id']) ?>"<?= $sel ?>>
+                  <?= e($opt['name'] ?? '') ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+        </div>
+
         <!-- Thread list - dense rows -->
-        <section class="thread-list" aria-label="<?= e($lang['nav_threads'] ?? 'Threads') ?>">
+        <section class="thread-list" aria-label="<?= e($lang['nav_threads'] ?? 'Threads') ?>" id="thread-list">
           <?php if (empty($threads)): ?>
             <div class="empty-state" style="text-align:center;">
               <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-faint)" stroke-width="1.5" style="margin:0 auto var(--space-4)" aria-hidden="true">
@@ -165,73 +211,61 @@ $config['stats_users'] = $statsUsers;
                       <?php endif; ?>
                     </div>
                   </div>
-                  <p class="thread-excerpt"><?= e(mb_strimwidth($thread['excerpt'] ?? ($thread['content'] ?? ''), 0, 120, '…')) ?></p>
                   <div class="thread-meta">
-                    <span class="thread-author"><a href="/u/<?= e($thread['author'] ?? '') ?>"><?= e($thread['author'] ?? '') ?></a></span>
                     <span class="thread-meta-item">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                      <?= e($thread['last_activity'] ?? $thread['relative_time'] ?? 'Just now') ?>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <?= e($thread['author'] ?? '') ?>
                     </span>
                     <span class="thread-meta-item">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                      <?= e($thread['reply_count'] ?? '0') ?>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                      <?= e($thread['reply_count'] ?? 0) ?>
                     </span>
                     <span class="thread-meta-item">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                      <?= e($thread['views'] ?? '0') ?>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <?= e($thread['views'] ?? 0) ?>
                     </span>
-                    <?php if (!empty($thread['category'])): ?>
-                      <span class="category-badge" style="color:<?= e($thread['category_color'] ?? 'var(--accent)') ?>"><?= e($thread['category']) ?></span>
-                    <?php endif; ?>
+                    <span class="thread-meta-item">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      <?= e($thread['last_activity'] ?? '') ?>
+                    </span>
                   </div>
                 </div>
-
               </article>
             <?php endforeach; ?>
-          <?php endif; ?>
-
-          <!-- Pagination -->
-          <?php if ($totalPages > 1): ?>
-            <nav class="pagination" aria-label="Pagination">
-              <a href="?page=<?= max(1, $currentPage - 1) ?>" class="pagination-item <?= $currentPage <= 1 ? 'disabled' : '' ?>" aria-label="Previous">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-              </a>
-              <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                <a href="?page=<?= $i ?>" class="pagination-item <?= $i === $currentPage ? 'active' : '' ?>"><?= $i ?></a>
-              <?php endfor; ?>
-              <a href="?page=<?= min($totalPages, $currentPage + 1) ?>" class="pagination-item <?= $currentPage >= $totalPages ? 'disabled' : '' ?>" aria-label="Next">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-              </a>
-            </nav>
           <?php endif; ?>
         </section>
       </div>
     </main>
 
-    <!-- ===== Sidebar ===== -->
-    <aside class="forum-sidebar" aria-label="Sidebar">
+    <aside class="forum-sidebar">
       <!-- Categories -->
       <section class="sidebar-section" aria-labelledby="categories-heading">
         <h3 id="categories-heading"><?= e($lang['nav_categories'] ?? 'Categories') ?></h3>
-        <?php if (!empty($categories)): ?>
-          <ul style="list-style:none;padding:0;margin:0">
-            <?php foreach ($categories as $cat): ?>
-              <?php $color = $cat['color'] ?? ''; ?>
+        <ul style="list-style:none; padding: 0 var(--space-4); margin: 0;">
+          <?php if (!empty($categories)): ?>
+            <?php foreach ($categories as $category):
+                $cid = $category['id'] ?? '';
+                $cname = $category['name'] ?? '';
+                $ccolor = $category['color'] ?? '';
+                $count = $category['thread_count'] ?? 0;
+            ?>
               <li>
-                <a href="/c/<?= e($cat['slug'] ?? $cat['id'] ?? '') ?>" class="category-item">
-                  <span class="category-dot" style="background:<?= e($color ?: 'var(--accent)') ?>"></span>
-                  <span class="category-name"><?= e($cat['name'] ?? '') ?></span>
-                  <span class="category-count"><?= e($cat['thread_count'] ?? '0') ?></span>
-                </a>
+                <div class="category-item">
+                  <span class="category-dot" style="background:<?= e($ccolor) ?>"></span>
+                  <a href="<?= e('/?sort=' . e($sort) . '&amp;cat=' . e($cid)) ?>" style="text-decoration:none;color:inherit;flex:1;min-width:0">
+                    <span class="category-name"><?= e($cname) ?></span>
+                  </a>
+                  <span class="category-count"><?= e($count) ?></span>
+                </div>
               </li>
             <?php endforeach; ?>
-          </ul>
-        <?php else: ?>
-          <p style="padding:var(--space-4);font-size:var(--text-sm);color:var(--text-muted);text-align:center;"><?= e($lang['forum_no_categories'] ?? 'No categories yet.') ?></p>
-        <?php endif; ?>
+          <?php else: ?>
+            <li style="padding:var(--space-4);text-align:center;font-size:var(--text-sm);color:var(--text-muted);"><?= e($lang['home_empty_nocat_text'] ?? '') ?></li>
+          <?php endif; ?>
+        </ul>
       </section>
 
-      <!-- Stats -->
+      <!-- Forum statistics -->
       <section class="sidebar-section" aria-labelledby="stats-heading">
         <h3 id="stats-heading"><?= e($lang['nav_stats'] ?? 'Statistics') ?></h3>
         <div class="stats-bar">

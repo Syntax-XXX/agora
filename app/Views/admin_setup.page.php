@@ -99,8 +99,8 @@ require __DIR__ . '/_admin_top.php';
           <input type="hidden" name="step" value="1">
           <input type="hidden" name="wizard_step_1" value="1">
 
-          <fieldset class="form-group">
-            <legend>Flavor</legend>
+          <fieldset class="form-group" style="border: none; padding: 0; margin: 0;">
+            <legend style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;">Flavor</legend>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px;">
               <?php
               $flavors = [
@@ -174,50 +174,124 @@ require __DIR__ . '/_admin_top.php';
 
           <div style="display: grid; gap: 12px; margin-bottom: 24px;">
             <?php
-            $extPaths = [];
-            if (is_dir(__DIR__ . '/../../../moothold-extensions')) {
-                $extPaths[] = __DIR__ . '/../../../moothold-extensions';
-            }
-            $extPaths[] = __DIR__ . '/../../extensions';
-
+            // Fetch available extensions from the signed registry
+            $forumRoot = dirname(__DIR__, 2); // app/Views -> forum root
             $available = [];
-            foreach ($extPaths as $ep) {
-                if (is_dir($ep)) {
-                    foreach (scandir($ep) as $item) {
-                        if ($item === '.' || $item === '..') continue;
-                        $manifest = $ep . '/' . $item . '/manifest.json';
-                        if (file_exists($manifest)) {
-                            $m = json_decode(file_get_contents($manifest), true);
-                            if ($m) {
-                                $m['__path'] = $ep . '/' . $item;
-                                $available[$m['id'] ?? $item] = $m;
+            $flavorExtensions = [];
+            $registryError = null;
+            
+            try {
+                require_once $forumRoot . '/app/Extension/Registry.php';
+                $registry = new \Moothold\Extension\Registry($forumRoot);
+                $indexResult = $registry->fetchIndex();
+                if (isset($indexResult['error'])) {
+                    $registryError = $indexResult['error'];
+                } else {
+                    // Transform registry packages (indexed array) to associative array keyed by package ID
+                    $rawPackages = $indexResult['packages'] ?? [];
+                    foreach ($rawPackages as $pkg) {
+                        if (isset($pkg['id'])) {
+                            $available[$pkg['id']] = $pkg;
+                        }
+                    }
+                    
+                    // Transform registry flavors (indexed array) to find extensions for selected flavor
+                    $rawFlavors = $indexResult['flavors'] ?? [];
+                    foreach ($rawFlavors as $fl) {
+                        if (isset($fl['id']) && strpos($fl['id'], 'flavor-' . $flavor) !== false) {
+                            // Extract extension dependencies from flavor's requires
+                            $requires = $fl['requires'] ?? [];
+                            foreach ($requires as $reqId => $reqVersion) {
+                                if (strpos($reqId, 'moothold/') === 0 && $reqId !== 'moothold') {
+                                    $flavorExtensions[] = $reqId;
+                                }
                             }
+                            break;
                         }
                     }
                 }
+            } catch (\Throwable $e) {
+                $registryError = $e->getMessage();
             }
 
-            // Default enabled extensions by flavor
+            // Default enabled extensions by flavor (fallback if registry fails)
             $defaultEnabled = [
                 'bare' => [],
-                'community' => ['reactions', 'mentions', 'polls', 'badges', 'trust_levels', 'tags', 'bookmarks', 'advanced_search', 'link_previews', 'rss_seo', 'anti_spam', 'drafts'],
-                'support' => ['solved_answers', 'post_voting', 'tags', 'advanced_search', 'wiki_posts', 'anti_spam'],
-                'intranet' => ['oidc_sso', 'two_factor', 'private_categories', 'groups', 'announcements', 'api_webhooks'],
+                'community' => ['moothold/reactions', 'moothold/mentions', 'moothold/polls', 'moothold/badges', 'moothold/trustlevels', 'moothold/tags', 'moothold/bookmarks', 'moothold/search', 'moothold/rss', 'moothold/link-preview', 'moothold/anti-spam', 'moothold/drafts'],
+                'support' => ['moothold/solved', 'moothold/voting', 'moothold/tags', 'moothold/search', 'moothold/wiki', 'moothold/anti-spam'],
+                'intranet' => ['moothold/oidc', 'moothold/2fa', 'moothold/groups', 'moothold/announcements', 'moothold/webhooks', 'moothold/api'],
             ];
-            $enabled = $defaultEnabled[$flavor] ?? [];
+            $enabled = $flavorExtensions ?: ($defaultEnabled[$flavor] ?? []);
             ?>
+            
+            <?php if (!empty($registryError)): ?>
+              <div style="padding: 16px; background: var(--bg-warn); border: 1px solid var(--border-warn); border-radius: 8px; color: var(--text-warn);">
+                <strong>Registry unavailable:</strong> <?= e($registryError) ?>. Using fallback extension list.
+              </div>
+            <?php endif; ?>
+            
+            <?php if (empty($available) && empty($registryError)): ?>
+              <p style="color: var(--text-muted); text-align: center; padding: 24px;">Loading extensions from registry…</p>
+            <?php elseif (empty($available)): ?>
+              <!-- Fallback to hardcoded list if registry failed -->
+              <?php
+              $fallbackExtensions = [
+                  'moothold/reactions' => ['name' => 'Reactions', 'description' => 'Like and react to posts'],
+                  'moothold/mentions' => ['name' => 'Mentions', 'description' => 'Notify users with @mentions'],
+                  'moothold/polls' => ['name' => 'Polls', 'description' => 'Create polls in threads'],
+                  'moothold/badges' => ['name' => 'Badges', 'description' => 'Award badges to users'],
+                  'moothold/trustlevels' => ['name' => 'Trust Levels', 'description' => 'Progressive user trust system'],
+                  'moothold/tags' => ['name' => 'Tags', 'description' => 'Tag threads for organization'],
+                  'moothold/bookmarks' => ['name' => 'Bookmarks', 'description' => 'Bookmark threads to read later'],
+                  'moothold/search' => ['name' => 'Advanced Search', 'description' => 'Full-text search with filters'],
+                  'moothold/rss' => ['name' => 'RSS/SEO', 'description' => 'RSS feeds and SEO enhancements'],
+                  'moothold/link-preview' => ['name' => 'Link Previews', 'description' => 'Rich previews for shared links'],
+                  'moothold/anti-spam' => ['name' => 'Anti-Spam', 'description' => 'Spam protection for posts'],
+                  'moothold/drafts' => ['name' => 'Drafts', 'description' => 'Auto-save draft posts'],
+                  'moothold/solved' => ['name' => 'Solved Answers', 'description' => 'Mark answers as solved'],
+                  'moothold/voting' => ['name' => 'Post Voting', 'description' => 'Up/down vote on posts'],
+                  'moothold/wiki' => ['name' => 'Wiki Posts', 'description' => 'Collaborative wiki-style posts'],
+                  'moothold/oidc' => ['name' => 'OIDC SSO', 'description' => 'OpenID Connect single sign-on'],
+                  'moothold/2fa' => ['name' => 'Two-Factor Auth', 'description' => 'TOTP two-factor authentication'],
+                  'moothold/groups' => ['name' => 'Groups', 'description' => 'User groups and permissions'],
+                  'moothold/announcements' => ['name' => 'Announcements', 'description' => 'Global announcement banners'],
+                  'moothold/webhooks' => ['name' => 'Webhooks', 'description' => 'Outgoing webhook notifications'],
+                  'moothold/api' => ['name' => 'API Access', 'description' => 'REST API for integrations'],
+              ];
+              $available = $fallbackExtensions;
+              ?>
+            <?php endif; ?>
+            
             <?php foreach ($available as $extId => $ext): ?>
               <?php $isEnabled = in_array($extId, $enabled); ?>
+              <?php
+              // Handle both registry format (id, download_url, sha256) and fallback format (name, description)
+              // Registry packages may have name as string or array (i18n)
+              $extName = $extId;
+              $extDesc = '';
+              if (is_array($ext)) {
+                  if (isset($ext['name'])) {
+                      $extName = is_array($ext['name']) ? (array_values($ext['name'])[0] ?? $extId) : $ext['name'];
+                  }
+                  if (isset($ext['description'])) {
+                      $extDesc = is_array($ext['description']) ? (array_values($ext['description'])[0] ?? '') : $ext['description'];
+                  }
+              }
+              ?>
               <label style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
                 <input type="checkbox" name="extensions[]" value="<?= e($extId) ?>" <?= $isEnabled ? 'checked' : '' ?> style="width: 18px; height: 18px;">
                 <div style="flex: 1;">
-                  <div style="font-weight: 600; font-size: 14px;"><?= e($ext['name'] ?? $extId) ?></div>
-                  <div style="font-size: 12px; color: var(--text-muted);"><?= e($ext['description'] ?? '') ?></div>
+                  <div style="font-weight: 600; font-size: 14px;"><?= e($extName) ?></div>
+                  <div style="font-size: 12px; color: var(--text-muted);"><?= e($extDesc) ?></div>
                 </div>
+                <?php if ($isEnabled && !empty($flavorExtensions) && in_array($extId, $flavorExtensions)): ?>
+                  <span style="font-size: 11px; background: var(--accent); color: var(--accent-text); padding: 2px 8px; border-radius: 12px;">Flavor default</span>
+                <?php endif; ?>
               </label>
             <?php endforeach; ?>
+            
             <?php if (empty($available)): ?>
-              <p style="color: var(--text-muted); text-align: center; padding: 24px;">No extensions found. Place extensions in <code>../moothold-extensions/</code> or <code>./extensions/</code>.</p>
+              <p style="color: var(--text-muted); text-align: center; padding: 24px;">No extensions found in registry.</p>
             <?php endif; ?>
           </div>
 

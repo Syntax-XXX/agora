@@ -2,6 +2,9 @@
 
 ## 0.9.0-beta.2 (in progress)
 
+- **REVIEW 66a**: `install.sh` now uses the published registry (https://syntax-xxx.github.io/moothold-extensions, override with `MOOTHOLD_REGISTRY_URL`), parses release info and the core sha256 with python3/php JSON instead of grep, and works against the real GitHub release.
+- **Private messages** (`moothold/private-messages`, beta): 1:1 and group conversations (max 10), unread state, leave, block user; participants-only access, CSRF on every POST.
+
 - **REVIEW 65**: thread view restored (author links, reactions, linked mentions); wizard stores real extension ids; install failures are shown to the admin on step 7 and /admin; wizard flash is consumed once on /admin; release tarball excludes spec/review docs.
 - **REVIEW 64a-f (Beta 2 blockers) fixed**: /admin/setup flavor community now installs extensions from registry (reactions, mentions, polls, etc.) via FlavorManager+Registry; release tarball includes bin/moothold and all .htaccess files (.gitattributes cleaned); no debug writes in production; header nav 'Latest' appears correctly once in desktop + once in mobile drawer; /admin/setup step 2 lists registry packages pre-checked for chosen flavor with fallback; flavor fieldset styled with sr-only legend, no browser border, accent highlight on selection; keyboard shortcuts dialog has hidden inert at page end.
 - **CSRF fix for admin setup wizard**: The `/admin/setup` wizard now uses the standard CSRF helper functions (`csrf_token()` / `validate_csrf()`) instead of a custom `setup_csrf` session key. This fixes the CSRF token mismatch that caused the flavor selection step to fail (REVIEW 61c/d acceptance tests).

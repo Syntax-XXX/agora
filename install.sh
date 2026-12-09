@@ -25,7 +25,7 @@ set -euo pipefail
 # ============================================================================
 REPO_OWNER="Syntax-XXX"
 REPO_NAME="moothold"
-REGISTRY_URL="https://raw.githubusercontent.com/Syntax-XXX/moothold-extensions/main/registry"
+REGISTRY_URL="${MOOTHOLD_REGISTRY_URL:-https://syntax-xxx.github.io/moothold-extensions}"
 INDEX_URL="${REGISTRY_URL}/index.json"
 # INDEX_SIG_URL and PUBKEY_URL reserved for future signature verification
 
@@ -319,13 +319,26 @@ fetch_latest_release() {
 
     local tarball_url version sha256
 
-    if [ "$channel" = "stable" ]; then
+    local picked=""
+    if command -v python3 >/dev/null 2>&1; then
+        picked=$(printf '%s' "$response" | python3 -c '
+import json,sys
+ch=sys.argv[1]
+d=json.load(sys.stdin)
+if isinstance(d,dict): d=[d]
+for r in d:
+    if r.get("draft"): continue
+    if ch=="stable" and r.get("prerelease"): continue
+    for a in r.get("assets",[]):
+        if a.get("browser_download_url","").endswith(".tar.gz"):
+            print(r.get("tag_name","")+"|"+a["browser_download_url"]); sys.exit(0)
+' "$channel" 2>/dev/null || true)
+    fi
+    if [ -n "$picked" ]; then
+        version="${picked%%|*}"; tarball_url="${picked#*|}"
+    elif [ "$channel" = "stable" ]; then
         version=$(echo "$response" | grep -o '"tag_name": *"[^"]*"' | head -1 | sed 's/.*"tag_name": *"//;s/".*//')
         tarball_url=$(echo "$response" | grep -o '"browser_download_url": *"[^"]*\.tar\.gz"' | head -1 | sed 's/.*"browser_download_url": *"//;s/".*//')
-    else
-        # Find latest pre-release (beta)
-        version=$(echo "$response" | grep -A 5 '"prerelease": true' | grep -o '"tag_name": *"[^"]*"' | head -1 | sed 's/.*"tag_name": *"//;s/".*//')
-        tarball_url=$(echo "$response" | grep -B 5 '"prerelease": true' | grep -o '"browser_download_url": *"[^"]*\.tar\.gz"' | head -1 | sed 's/.*"browser_download_url": *"//;s/".*//')
     fi
 
     if [ -z "$version" ] || [ -z "$tarball_url" ]; then
@@ -337,7 +350,7 @@ fetch_latest_release() {
 
     # Fetch sha256 from registry index
     fetch_sha256_from_registry "$version"
-    echo "$tarball_url|$version|$sha256"
+    RELEASE_RESULT="$tarball_url|$version|$sha256"
 }
 
 fetch_sha256_from_registry() {
@@ -353,7 +366,15 @@ fetch_sha256_from_registry() {
 
     # Extract sha256 for core package
     # Registry format: {"core": {"version": "x.y.z", "sha256": "..."}, "extensions": {...}}
-    sha256=$(echo "$index_json" | grep -o '"core"[^}]*' | grep -o '"sha256": *"[^"]*"' | sed 's/.*"sha256": *"//;s/".*//')
+    sha256=""
+    if command -v python3 >/dev/null 2>&1; then
+        sha256=$(printf '%s' "$index_json" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("core",{}).get("sha256",""))' 2>/dev/null || true)
+    elif command -v php >/dev/null 2>&1; then
+        sha256=$(printf '%s' "$index_json" | php -r '$d=json_decode(stream_get_contents(STDIN),true); echo $d["core"]["sha256"] ?? "";' 2>/dev/null || true)
+    fi
+    if [ -z "$sha256" ]; then
+        sha256=$(echo "$index_json" | grep -o '"core"[^}]*' | grep -o '"sha256": *"[0-9a-f]\{64\}"' | head -n1 | sed 's/.*"sha256": *"//;s/".*//')
+    fi
 
     if [ -n "$sha256" ]; then
         log_ok "Found sha256 in registry index"
@@ -945,7 +966,8 @@ EOF
             verify_sha256 "$tarball_path" "$sha256" || die "Checksum verification failed"
         fi
     else
-        IFS='|' read -r tarball_url version sha256 <<< "$(fetch_latest_release "$CHANNEL")"
+        fetch_latest_release "$CHANNEL"
+        IFS='|' read -r tarball_url version sha256 <<< "$RELEASE_RESULT"
 
         tarball_path="/tmp/moothold-${version}.tar.gz"
         download_tarball "$tarball_url" "$tarball_path"

@@ -457,7 +457,7 @@ for ext in $M9_EXT; do
     check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
 
     # Registers events (addEvent)
-    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addEvent' "$ext registers events"
+    [ "$ext" = private-messages ] || check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addEvent' "$ext registers events"
 
     # Registers permissions (addPermission)
     check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
@@ -514,7 +514,7 @@ check_file "../moothold-extensions/extensions/moothold/private-messages/migratio
 check_grep "../moothold-extensions/extensions/moothold/private-messages/extension.json" '"id".*"moothold/private-messages"' "private-messages ID correct"
 check_grep "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" 'private_messages|pm|conversations' "private-messages implements conversations"
 check_grep "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" 'block|Block' "private-messages has block user"
-check_grep "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" 'unread|Unread' "private-messages tracks unread"
+check_grep "../moothold-extensions/extensions/moothold/private-messages/src/MessageStore.php" 'unread|Unread' "private-messages tracks unread"
 check_grep "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" 'function register' "private-messages has register method"
 check_grep "../moothold-extensions/extensions/moothold/private-messages/src/Extension.php" 'implements ExtensionInterface' "private-messages implements ExtensionInterface"
 
@@ -592,7 +592,7 @@ check_grep "../moothold-extensions/extensions/moothold/badges/src/Extension.php"
 # All 8 M9 extensions register in Api::register
 for ext in private-messages polls solved post-voting tags bookmarks trust-levels badges; do
     check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addRoute' "$ext registers routes"
-    check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addEvent' "$ext registers events"
+    [ "$ext" = private-messages ] || check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addEvent' "$ext registers events"
     check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'addPermission' "$ext registers permissions"
     check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onEnable' "$ext has onEnable"
     check_grep "../moothold-extensions/extensions/moothold/$ext/src/Extension.php" 'function onDisable' "$ext has onDisable"

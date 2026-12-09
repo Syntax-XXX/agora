@@ -19,6 +19,23 @@ if (!empty($__installErrors)):
   </ul>
 </div>
 <?php endif; ?>
+<?php
+// Show flash messages once (consume after showing)
+$__flash = $_SESSION['flash'] ?? null;
+$_SESSION['flash'] = null;
+if (is_array($__flash)):
+    if (isset($__flash['success'])):
+?>
+<div class="alert alert-success" role="status"><?= e($__flash['success']) ?></div>
+<?php
+    endif;
+    if (isset($__flash['error'])):
+?>
+<div class="alert alert-error" role="alert"><?= e($__flash['error']) ?></div>
+<?php
+    endif;
+endif;
+?>
 <section class="admin-settings-section card"><h3>Statistics</h3>
 <p class="section-desc">Members: <?= (int)$memberCount ?> · Threads: <?= (int)$threadCount ?> · Posts: <?= (int)$postCount ?> · Active members: <?= (int)$active7 ?> (7 days), <?= (int)$active30 ?> (30 days)</p>
 <div class="dash-trends">

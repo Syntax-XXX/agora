@@ -14,3 +14,7 @@ __pycache__/** export-ignore
 .gdp_node.php export-ignore
 .gdp_test.php export-ignore
 updater_test.php export-ignore
+FORUM_SPEC.md export-ignore
+REVIEW.md export-ignore
+PLAN.md export-ignore
+PROGRESS.md export-ignore

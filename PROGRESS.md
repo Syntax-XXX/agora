@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: REVIEW 63 b, g, h, i (admin setup styling, tarball hygiene, button order, notification 404)
+STATUS: IN PROGRESS - next: REVIEW 63 g, h, i (tarball hygiene, button order, notification 404)
 
 ## Round (Current) - Beta 2 Work Order: REVIEW 61 (installer → install page → setup wizard)
 Priority: OWNER REQUEST - three clear stages (FORUM_SPEC 2.1 + 2.2, contract C9)

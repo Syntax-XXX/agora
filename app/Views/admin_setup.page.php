@@ -98,24 +98,50 @@ require __DIR__ . '/_admin_top.php';
           <?= csrf_field() ?>
           <input type="hidden" name="step" value="1">
 
-          <div class="form-group">
-            <label for="flavor">Flavor</label>
-            <select id="flavor" name="flavor" class="form-control" required>
-              <option value="bare" <?= $flavor === 'bare' ? 'selected' : '' ?>>
-                Bare — minimal, works offline, no internet needed
-              </option>
-              <option value="community" <?= $flavor === 'community' ? 'selected' : '' ?>>
-                Community — reactions, mentions, PMs, polls, badges, trust levels, tags, bookmarks, search, RSS, anti-spam
-              </option>
-              <option value="support" <?= $flavor === 'support' ? 'selected' : '' ?>>
-                Support / Q&A — solved answers, post voting, tags, wiki posts, anti-spam
-              </option>
-              <option value="intranet" <?= $flavor === 'intranet' ? 'selected' : '' ?>>
-                Company / Intranet — OIDC SSO, 2FA, private categories, groups, announcements, API/webhooks
-              </option>
-            </select>
+          <fieldset class="form-group">
+            <legend>Flavor</legend>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px;">
+              <?php
+              $flavors = [
+                  'bare' => [
+                      'name' => 'Bare',
+                      'desc' => 'Minimal core forum only. Works completely offline, no internet needed.',
+                      'extensions' => [],
+                  ],
+                  'community' => [
+                      'name' => 'Community',
+                      'desc' => 'Full-featured community forum with social features.',
+                      'extensions' => ['reactions', 'mentions', 'polls', 'badges', 'trust_levels', 'tags', 'bookmarks', 'advanced_search', 'link_previews', 'rss_seo', 'anti_spam', 'drafts'],
+                  ],
+                  'support' => [
+                      'name' => 'Support / Q&A',
+                      'desc' => 'Support and Q&A forum with solved answers and voting.',
+                      'extensions' => ['solved_answers', 'post_voting', 'tags', 'advanced_search', 'wiki_posts', 'anti_spam'],
+                  ],
+                  'intranet' => [
+                      'name' => 'Company / Intranet',
+                      'desc' => 'Private company forum with SSO and access control.',
+                      'extensions' => ['oidc_sso', 'two_factor', 'private_categories', 'groups', 'announcements', 'api_webhooks'],
+                  ],
+              ];
+              foreach ($flavors as $id => $f):
+              ?>
+              <label style="display: flex; flex-direction: column; padding: 20px; background: var(--surface); border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s;">
+                <input type="radio" name="flavor" value="<?= e($id) ?>" <?= $flavor === $id ? 'checked' : '' ?> style="width: 18px; height: 18px; margin-bottom: 12px; accent-color: var(--accent);">
+                <strong style="font-size: 16px; margin-bottom: 4px;"><?= e($f['name']) ?></strong>
+                <span style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;"><?= e($f['desc']) ?></span>
+                <small style="color: var(--text-faint);">
+                  <?php if (empty($f['extensions'])): ?>
+                    No extensions
+                  <?php else: ?>
+                    Includes: <?= count($f['extensions']) ?> extensions
+                  <?php endif; ?>
+                </small>
+              </label>
+              <?php endforeach; ?>
+            </div>
             <small class="form-text">The <em>Bare</em> flavor works completely offline.</small>
-          </div>
+          </fieldset>
 
           <div style="margin-top: 24px; padding: 16px; background: var(--bg-tertiary); border-radius: 8px;">
             <h4 style="margin-bottom: 12px;">What's included?</h4>
@@ -358,11 +384,13 @@ require __DIR__ . '/_admin_top.php';
         'intranet': '<strong>Company / Intranet:</strong> OIDC SSO, 2FA, private categories, groups, announcements, API/webhooks.'
     };
 
-    var select = document.getElementById('flavor');
+    var radios = document.querySelectorAll('input[name="flavor"][type="radio"]');
     var preview = document.getElementById('flavor-preview');
-    if (select && preview) {
-        select.addEventListener('change', function() {
-            preview.innerHTML = flavors[this.value] || flavors['bare'];
+    if (radios.length && preview) {
+        radios.forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                preview.innerHTML = flavors[this.value] || flavors['bare'];
+            });
         });
     }
 })();

@@ -131,8 +131,13 @@ Router::get('/t/{id}', function ($params) {
 
     // Fire post.rendering event for extensions (reactions count, mentions, etc.)
     foreach ($posts as &$post) {
-        foreach (moothold_event('post.rendering', [$post]) as $__r) {
-            if (is_array($__r)) { $post = array_merge($post, $__r); }
+        $__orig = $post;
+        foreach (moothold_event('post.rendering', [$__orig]) as $__r) {
+            if (!is_array($__r)) { continue; }
+            // merge only what a listener changed, so listeners do not overwrite each other's keys
+            foreach ($__r as $__k => $__v) {
+                if (!array_key_exists($__k, $__orig) || $__orig[$__k] !== $__v) { $post[$__k] = $__v; }
+            }
         }
     }
     unset($post);

@@ -92,7 +92,7 @@ Router::post('/admin/setup', function () {
             break;
         case 2:
             // Extensions selection
-            $wizardData['extensions'] = array_keys($_POST['extensions'] ?? []);
+            $wizardData['extensions'] = array_values(array_filter((array)($_POST['extensions'] ?? []), fn($v) => is_string($v) && preg_match('#^[a-z0-9-]+/[a-z0-9-]+$#', $v)));
             break;
         case 3:
             // Site settings
@@ -139,10 +139,13 @@ Router::post('/admin/setup', function () {
                 try {
                     $registry = new \Moothold\Extension\Registry($forumRoot);
                     foreach ($extensionsToInstall as $ext) {
+                        if (is_file($forumRoot . 'extensions/' . $ext . '/extension.json')) { continue; }
                         try {
                             $result = $registry->install($ext);
                             if (!($result['ok'] ?? false)) {
-                                error_log('Setup wizard: failed to install extension ' . $ext . ': ' . ($result['message'] ?? 'unknown error'));
+                                if (stripos($result['message'] ?? '', 'already installed') === false) {
+                                    error_log('Setup wizard: failed to install extension ' . $ext . ': ' . ($result['message'] ?? 'unknown error'));
+                                }
                             }
                         } catch (\Throwable $e) {
                             error_log('Setup wizard: exception installing extension ' . $ext . ': ' . $e->getMessage());
@@ -257,10 +260,13 @@ function applySetupConfiguration(array $wizardData): array
         try {
             $registry = new \Moothold\Extension\Registry($forumRoot);
             foreach ($extensions as $ext) {
+                if (is_file($forumRoot . 'extensions/' . $ext . '/extension.json')) { continue; }
                 try {
                     $result = $registry->install($ext);
                     if (!($result['ok'] ?? false)) {
-                        error_log('Setup wizard: failed to install extension ' . $ext . ': ' . ($result['message'] ?? 'unknown error'));
+                        if (stripos($result['message'] ?? '', 'already installed') === false) {
+                            error_log('Setup wizard: failed to install extension ' . $ext . ': ' . ($result['message'] ?? 'unknown error'));
+                        }
                     }
                 } catch (\Throwable $e) {
                     error_log('Setup wizard: exception installing extension ' . $ext . ': ' . $e->getMessage());
@@ -309,7 +315,7 @@ function applySetupConfiguration(array $wizardData): array
     // Rebuild extension manifest cache
     try {
         require_once $forumRoot . 'app/Extension/ExtensionManager.php';
-        \Moothold\Extension\ExtensionManager::rebuildManifestCache($forumRoot);
+        if (method_exists(\Moothold\Extension\ExtensionManager::class, 'rebuildManifestCache')) { \Moothold\Extension\ExtensionManager::rebuildManifestCache($forumRoot); }
     } catch (\Throwable $e) {
         error_log('Setup wizard: failed to rebuild manifest cache: ' . $e->getMessage());
     }

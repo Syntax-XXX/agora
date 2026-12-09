@@ -616,3 +616,34 @@ reply notification, PHP log clean. Core updater: index signature + sha256 (hash_
  g) Keyboard shortcuts with a "?" help dialog.
  Use the skills impeccable / frontend-design / make-interfaces-feel-better / web-design-guidelines; every change
  verified with devteam-browser shots (desktop + mobile, light + dark) and a11y; batch small parts (STAGING RULE).
+
+## supervisor 2026-12-09 01:50 - Beta 2 release check: NOT releasable yet (item 63, owner request, blocks beta.2)
+Checked 708eddc on a clean git-archive export: gates 22/27/27/31 green. Then the real owner flow by hand: local release
+tarball, `cat install.sh | MOOTHOLD_RELEASE_URL=... bash -s -- --yes --dir X`, then Playwright through /install and
+/admin/setup. Gate acceptance_wizard.py now also covers a), b) and c) (installer_run + /admin/setup style check), and it is red.
+63 a) BLOCKER: the link install.sh prints does not work. install.sh writes storage/config/setup_token.txt and prints
+   /install?token=<that>, but /install reads storage/setup-token.txt and ignores ?token=. The owner sees "Invalid setup
+   token". Fix: ONE token file (storage/setup-token.txt, created by install.sh if missing, reused by the web wizard), and
+   /install?token=<valid> pre-fills or skips the token entry. Compare with hash_equals, and never log the token.
+63 b) BLOCKER: /admin/setup has NO styling (browser-default Times, no admin chrome). Use _admin_top.php/_admin_bottom.php
+   like every admin page (sidebar entry "Setup" exists already), cards, real radio cards for flavors (name, description,
+   included extensions), a progress bar, primary/secondary buttons. Screenshots of all 7 steps, desktop and mobile, light and dark.
+63 c) install.sh --dir <path that does not exist> dies with "Install directory does not exist: " (empty, because INSTALL_DIR
+   is overwritten by the failed substitution). Create the directory (mkdir -p, then sudo if needed). Without --dir, do NOT install
+   into $PWD (curl|bash from $HOME would spill files into home): default to /opt/moothold as root, ~/moothold otherwise,
+   and refuse a non-empty dir that is not a Moothold install.
+63 d) --service only writes the unit and prints "Enable with ...". The owner wants auto-start: `enable --now`, then wait
+   until the port answers and print the URL. The unit hard-codes 8088 and ignores --port. The root unit runs as www-data
+   but nothing chowns storage/ and extensions/ to www-data. Write the temp unit with mktemp, not /tmp/moothold.service.
+63 e) sha256 fails OPEN: if the registry index cannot be fetched or has no core hash, the download is installed unverified.
+   For a GitHub release download, fail closed (an explicit --insecure-skip-verify may exist for testing). Only the
+   MOOTHOLD_RELEASE_URL test override may skip it, with a warning.
+63 f) The environment check on /install lists "zip extension ✗" but lets you continue, and install.sh's PHP check does not
+   require zip. Decide: either zip is optional (label it "optional", no ✗ as an error) or required everywhere.
+63 g) Release tarball hygiene: add .gitattributes export-ignore for devteam/, docs-gbdb/, .devteam/, tests/acceptance
+   material that is not needed at runtime, *.bak, debug scripts. `git archive` is what publish.sh ships.
+63 h) In the 4-step /install, the first submit button of the Basics and Administrator steps is "← Back", so Enter in a
+   field goes BACK. Put the primary "Continue" first in DOM order (or give Back formnovalidate plus a separate form/link).
+63 i) A 404 on every admin page load (console). Find it in the server log, probably /api/notifications/count, and fix the route or the caller.
+Done when the gate is green AND the whole flow works by hand: one line -> URL -> token accepted -> basics -> admin -> auto
+login -> styled /admin/setup 7 steps -> forum. Screenshots in .devteam/screens/63-*. Then I release beta.2.

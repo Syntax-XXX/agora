@@ -272,6 +272,8 @@ def legit_run(tmp):
                   st == 200 and "flavor" in sfields and "/login" not in url, f"status {st} url {url} fields {sorted(sfields)}")
             opts = (sf["options"].get("flavor", []) + sf["radios"].get("flavor", [])) if sf else []
             check("setup wizard offers the offline flavor 'bare'", any("bare" in o for o in opts), str(opts))
+            check("setup wizard /admin/setup is styled like the admin (links moothold_design.css, REVIEW 63 b)",
+                  st == 200 and "moothold_design.css" in body, body[:300])
     finally:
         srv.terminate()
         srv.wait()
@@ -323,15 +325,67 @@ def stranger_run(tmp, actions):
         srv.wait()
 
 
+def installer_run(tmp):
+    """REVIEW 63 (owner flow): curl ... | bash -s -- --yes --dir NEW_DIR, then open the URL install.sh printed.
+    The token in that URL must be accepted by /install (no second token, no 'Invalid setup token')."""
+    print("== one-line installer (install.sh from a local release tarball)")
+    rel = os.path.join(tmp, "rel"); os.makedirs(rel)
+    import tarfile
+    with tarfile.open(os.path.join(rel, "moothold-test.tar.gz"), "w:gz") as t:
+        t.add(ROOT, arcname="moothold-test", filter=lambda i: None if re.search(
+            r"^(\.git|\.devteam|storage|extensions)(/|$)", i.name.split("/", 1)[-1] if "/" in i.name else "") else i)
+    hp = free_port()
+    http = subprocess.Popen([sys.executable, "-m", "http.server", str(hp), "--bind", "127.0.0.1"], cwd=rel,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    dest = os.path.join(tmp, "new", "moothold")          # does NOT exist yet, like /opt/moothold on a fresh box
+    srv = None
+    try:
+        time.sleep(0.5)
+        env = dict(os.environ, MOOTHOLD_RELEASE_URL=f"http://127.0.0.1:{hp}/moothold-test.tar.gz", NO_COLOR="1")
+        r = subprocess.run(["bash", "-s", "--", "--yes", "--dir", dest], input=open(os.path.join(ROOT, "install.sh"), "rb").read(),
+                           env=env, cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+        out = r.stdout.decode("utf-8", "replace")
+        check("install.sh --yes --dir <dir that does not exist yet> exits 0 and installs there",
+              r.returncode == 0 and os.path.exists(os.path.join(dest, "public")), out[-600:])
+        m = re.search(r"/install\?token=([A-Za-z0-9]+)", out)
+        if not check("install.sh prints the /install?token=... link", m, out[-600:]):
+            return
+        token = m.group(1)
+        port = free_port()
+        log = open(os.path.join(tmp, "inst-server.log"), "w")
+        srv = subprocess.Popen(["php", "-S", f"127.0.0.1:{port}", "-t", "public", "public/serve.php"], cwd=dest, stdout=log, stderr=log)
+        for _ in range(50):
+            try:
+                socket.create_connection(("127.0.0.1", port), timeout=0.2).close(); break
+            except OSError:
+                time.sleep(0.1)
+        c = Client(f"http://127.0.0.1:{port}")
+        st, h, body, url = c.req(f"/install?token={token}")
+        f = main_form(body) if st == 200 else None
+        ok = False
+        if f is not None and "setup_token" not in f["fields"]:
+            ok = True                                     # the link already unlocked the token step
+        elif f is not None:
+            st, h, b2, u2 = c.req(f["action"] or url, data=fill(f, token))
+            f2 = main_form(b2) if st == 200 else None
+            ok = f2 is not None and "setup_token" not in f2["fields"] and "invalid setup token" not in b2.lower()
+        check("the token from install.sh's link is accepted by /install (REVIEW 63 a)", ok, f"status {st} url {url}")
+    finally:
+        http.terminate(); http.wait()
+        if srv:
+            srv.terminate(); srv.wait()
+
+
 def main():
-    t1, t2 = tempfile.mkdtemp(prefix="moothold-wiz-"), tempfile.mkdtemp(prefix="moothold-wiz2-")
+    t1, t2, t3 = (tempfile.mkdtemp(prefix=p) for p in ("moothold-wiz-", "moothold-wiz2-", "moothold-wiz3-"))
     try:
         actions = legit_run(t1)
         if actions:
             stranger_run(t2, actions)
+        installer_run(t3)
     finally:
-        shutil.rmtree(t1, ignore_errors=True)
-        shutil.rmtree(t2, ignore_errors=True)
+        for t in (t1, t2, t3):
+            shutil.rmtree(t, ignore_errors=True)
     ok = sum(1 for _, r in RESULTS if r)
     print(f"\nACCEPTANCE-WIZARD: {ok}/{len(RESULTS)} passed")
     sys.exit(0 if ok == len(RESULTS) else 1)

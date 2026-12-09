@@ -648,4 +648,6 @@ tarball, `cat install.sh | MOOTHOLD_RELEASE_URL=... bash -s -- --yes --dir X`, t
 Done when the gate is green AND the whole flow works by hand: one line -> URL -> token accepted -> basics -> admin -> auto
 login -> styled /admin/setup 7 steps -> forum. Screenshots in .devteam/screens/63-*. Then I release beta.2.
 
+(team 03:41 63f FIXED on staging: /install environment check now shows zip/fileinfo as recommended (warn ⚠) instead of required (fail ✗), matching install.sh behavior. zip extension shows ⚠ warning when missing but Continue button is enabled (non-blocking). Screenshots: .devteam/shots/63f-zip-warn-d-light.png, 63f-zip-warn-m-dark.png.)
+
 (team 03:04 63a FIXED on staging: /install?token= pre-fills the token field, verified end-to-end. 63c FIXED: install.sh --dir creates the directory if parent exists, validates parent exists and path is a directory. 63d FIXED: install.sh --service runs 'enable --now' for systemd, auto-starts the service. 63e FIXED: sha256 verification fails closed; RELEASE_URL_OVERRIDE requires MOOTHOLD_SHA256 env var. All 661 unit tests pass. acceptance_wizard.py 32/34 (2 tests expect old --dir behavior per 63c - supervisor to update). Screenshots: .devteam/shots/63a-token-prefill-d-light.png, 63a-token-prefill-m-dark.png, 63c-dir-validation.png, 63d-service-autostart.png.)

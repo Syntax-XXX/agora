@@ -320,13 +320,24 @@ class Wizard {
             'blocking' => !$phpOk,
         ];
 
-        // Extensions
-        $requiredExts = ['curl', 'mbstring', 'openssl', 'sodium', 'json', 'zip', 'fileinfo'];
+        // Required extensions (blocking)
+        $requiredExts = ['curl', 'mbstring', 'openssl', 'sodium', 'json'];
         foreach ($requiredExts as $ext) {
             $has = extension_loaded($ext);
             $result[] = [
                 'label' => $ext . ' extension',
                 'status' => $has ? 'pass' : 'fail',
+                'blocking' => !$has,
+            ];
+        }
+
+        // Recommended extensions (non-blocking, warn only)
+        $recommendedExts = ['zip', 'fileinfo'];
+        foreach ($recommendedExts as $ext) {
+            $has = extension_loaded($ext);
+            $result[] = [
+                'label' => $ext . ' extension',
+                'status' => $has ? 'pass' : 'warn',
                 'blocking' => false,
             ];
         }

@@ -79,6 +79,15 @@ $currentPostNumber = $posts[0]['number'] ?? 1;
       </div>
     </header>
 
+    <!-- Thread blocks (polls, etc.) -->
+    <?php if (!empty($threadBlocks)): ?>
+      <section class="thread-blocks" aria-label="Thread blocks">
+        <?php foreach ($threadBlocks as $blockHtml): ?>
+          <?= $blockHtml ?>
+        <?php endforeach; ?>
+      </section>
+    <?php endif; ?>
+
     <!-- Sticky right timeline for desktop ( > 10 posts) -->
     <?php if ($hasManyPosts): ?>
       <aside class="sticky-timeline" aria-label="Thread timeline">

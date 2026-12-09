@@ -96,9 +96,17 @@ $stepNames = ['token_env', 'basics', 'administrator', 'done'];
                     </thead>
                     <tbody>
                         <?php foreach ($envCheck as $check): ?>
-                        <tr class="req-row <?= $check['status'] ?>">
+                        <tr class="req-row <?= e($check['status']) ?>">
                             <td><?= e($check['label']) ?></td>
-                            <td><?= $check['status'] === 'pass' ? '✓' : '✗' ?></td>
+                            <td>
+                                <?php if ($check['status'] === 'pass'): ?>
+                                    ✓
+                                <?php elseif ($check['status'] === 'warn'): ?>
+                                    ⚠
+                                <?php else: ?>
+                                    ✗
+                                <?php endif; ?>
+                            </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>

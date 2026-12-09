@@ -236,6 +236,18 @@
 .requirements-table tr:last-child td {
     border-bottom: none;
 }
+.requirements-table .req-row.pass td:last-child {
+    color: var(--success);
+    font-weight: var(--fw-medium);
+}
+.requirements-table .req-row.warn td:last-child {
+    color: var(--warning);
+    font-weight: var(--fw-medium);
+}
+.requirements-table .req-row.fail td:last-child {
+    color: var(--danger);
+    font-weight: var(--fw-medium);
+}
 
 /* ===== Summary table ===== */
 .summary-table {

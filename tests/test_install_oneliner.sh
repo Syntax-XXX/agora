@@ -41,6 +41,11 @@ find_free_port() {
     die "No free port found in range 8088-8100"
 }
 
+die() {
+    log_fail "$1"
+    exit 1
+}
+
 PORT=$(find_free_port)
 INSTALL_DIR="/tmp/moothold-test-$$"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -59,11 +64,6 @@ cleanup() {
     rm -f /tmp/moothold-install.pid /tmp/moothold-install.log
 }
 trap cleanup EXIT
-
-die() {
-    log_fail "$1"
-    exit 1
-}
 
 # Start a simple HTTP server to serve the release tarball
 start_release_server() {
@@ -129,7 +129,7 @@ check_install_endpoint() {
 # Check that token pre-fills the field
 check_token_prefill() {
     local token
-    token=$(cat "$INSTALL_DIR/storage/config/setup_token.txt" 2>/dev/null) || return 1
+    token=$(cat "$INSTALL_DIR/storage/setup-token.txt" 2>/dev/null) || return 1
 
     log_info "Checking token pre-fill in /install page..."
     local html
@@ -155,7 +155,7 @@ check_token_prefill() {
 # Check that setup wizard step 1 (basics) works
 check_wizard_step1() {
     local token
-    token=$(cat "$INSTALL_DIR/storage/config/setup_token.txt" 2>/dev/null) || return 1
+    token=$(cat "$INSTALL_DIR/storage/setup-token.txt" 2>/dev/null) || return 1
 
     log_info "Testing wizard step 1 (basics)..."
     local html
@@ -197,7 +197,7 @@ main() {
     echo ""
     log_ok "=== All tests passed! ==="
     log_info "Install directory: $INSTALL_DIR"
-    log_info "Test URL: http://127.0.0.1:$PORT/install?token=$(cat "$INSTALL_DIR/storage/config/setup_token.txt")"
+    log_info "Test URL: http://127.0.0.1:$PORT/install?token=$(cat "$INSTALL_DIR/storage/setup-token.txt")"
 }
 
 main "$@"

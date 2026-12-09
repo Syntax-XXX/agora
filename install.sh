@@ -422,6 +422,7 @@ extract_tarball() {
 create_systemd_service() {
     local install_dir="$1"
     local is_root="$2"
+    local web_port="${3:-8088}"
     local service_name="moothold"
     local service_file=""
 
@@ -430,7 +431,9 @@ create_systemd_service() {
     if [ "$is_root" = "true" ]; then
         # System unit
         service_file="/etc/systemd/system/${service_name}.service"
-        cat >/tmp/moothold.service <<EOF
+        local tmp_service
+        tmp_service=$(mktemp)
+        cat >"$tmp_service" <<EOF
 [Unit]
 Description=Moothold Forum
 After=network.target
@@ -440,7 +443,7 @@ Type=simple
 User=www-data
 Group=www-data
 WorkingDirectory=${install_dir}
-ExecStart=/usr/bin/php -S 0.0.0.0:8088 -t public public/serve.php
+ExecStart=/usr/bin/php -S 0.0.0.0:${web_port} -t public public/serve.php
 Restart=on-failure
 RestartSec=5
 StandardOutput=journal
@@ -456,11 +459,29 @@ ReadWritePaths=${install_dir}/storage
 WantedBy=multi-user.target
 EOF
         spinner_start "Installing system unit to $service_file"
-        if sudo cp /tmp/moothold.service "$service_file" && sudo systemctl daemon-reload; then
+        if sudo cp "$tmp_service" "$service_file" && sudo systemctl daemon-reload; then
             spinner_stop
             log_ok "System service installed: $service_file"
+            # chown storage/ and extensions/ to www-data
+            sudo chown -R www-data:www-data "${install_dir}/storage" "${install_dir}/extensions"
             if sudo systemctl enable --now "$service_name"; then
                 log_ok "System service enabled and started"
+                # Wait for the service to answer on the port
+                log_info "Waiting for service on http://localhost:${web_port}..."
+                local wait_count=0
+                local wait_max=30
+                while [ "$wait_count" -lt "$wait_max" ]; do
+                    if curl -fs "http://localhost:${web_port}/install" >/dev/null 2>&1; then
+                        break
+                    fi
+                    sleep 1
+                    wait_count=$((wait_count + 1))
+                done
+                if [ "$wait_count" -lt "$wait_max" ]; then
+                    log_ok "Service is responding at http://localhost:${web_port}/install"
+                else
+                    log_warn "Service did not respond on port ${web_port} within ${wait_max}s"
+                fi
             else
                 spinner_fail
                 die "Failed to enable and start system service"
@@ -482,7 +503,7 @@ After=network.target
 [Service]
 Type=simple
 WorkingDirectory=${install_dir}
-ExecStart=/usr/bin/php -S 127.0.0.1:8088 -t public public/serve.php
+ExecStart=/usr/bin/php -S 127.0.0.1:${web_port} -t public public/serve.php
 Restart=on-failure
 RestartSec=5
 
@@ -495,11 +516,27 @@ EOF
             log_ok "User service installed: $service_file"
             if systemctl --user enable --now "$service_name"; then
                 log_ok "User service enabled and started"
+                # Wait for the service to answer on the port
+                log_info "Waiting for service on http://127.0.0.1:${web_port}..."
+                local wait_count=0
+                local wait_max=30
+                while [ "$wait_count" -lt "$wait_max" ]; do
+                    if curl -fs "http://127.0.0.1:${web_port}/install" >/dev/null 2>&1; then
+                        break
+                    fi
+                    sleep 1
+                    wait_count=$((wait_count + 1))
+                done
+                if [ "$wait_count" -lt "$wait_max" ]; then
+                    log_ok "Service is responding at http://127.0.0.1:${web_port}/install"
+                else
+                    log_warn "Service did not respond on port ${web_port} within ${wait_max}s"
+                fi
+                log_info "For auto-start on boot (without login), run: loginctl enable-linger $USER"
             else
                 spinner_fail
                 die "Failed to enable and start user service"
             fi
-            log_info "For auto-start on boot (without login), run: loginctl enable-linger $USER"
         else
             spinner_fail
             die "Failed to install user service"
@@ -971,7 +1008,7 @@ EOF
     # STEP 6: Systemd Service (optional)
     # ========================================================================
     if [ "$WITH_SERVICE" = true ]; then
-        create_systemd_service "$INSTALL_DIR" "$is_root"
+        create_systemd_service "$INSTALL_DIR" "$is_root" "$WEB_PORT"
         # Enable and start the service
         local service_name="moothold"
         if [ "$is_root" = "true" ]; then

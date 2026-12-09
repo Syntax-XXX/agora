@@ -15,7 +15,7 @@ import base64, hashlib, http.server, json, os, re, shutil, socket, subprocess, s
 import urllib.error, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from acceptance_forum import Client, check, login, RESULTS  # noqa: E402  (shared helpers, also supervisor-owned)
+from acceptance_forum import Client, check, login, submit, RESULTS  # noqa: E402  (shared helpers, also supervisor-owned)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXT_REPO = os.environ.get("MOOTHOLD_EXTENSIONS", os.path.join(os.path.dirname(ROOT), "moothold-extensions"))
@@ -212,8 +212,27 @@ def web_flavor(tmp, regurl, pub):
             if "flavor" in d or "flavor" in f["radios"]:
                 d["flavor"] = next((o for o in f["options"].get("flavor", []) + f["radios"].get("flavor", []) if "community" in o), "community")
                 chose = True
+            m = re.search(r'<input[^>]*type="checkbox"[^>]*name="(extensions\[[^"]*\])"[^>]*value="(moothold/reactions)"', body) \
+                or re.search(r'<input[^>]*name="(extensions\[[^"]*\])"[^>]*type="checkbox"[^>]*value="(moothold/reactions)"', body)
+            if m:  # REVIEW 65: submit the pre-checked extension checkbox like a browser does
+                d[m.group(1)] = m.group(2)
             st, h, body, url = c.req(f["action"] or url, data=d)
         check("setup wizard offered and took flavor 'community'", chose, f"url {url}")
+        cfg = {}
+        for cf in ("storage/config/forum_config.json", "storage/app.config.json"):
+            try:
+                cfg.update(json.load(open(os.path.join(app, cf))))
+            except Exception:
+                pass
+        en = cfg.get("enabled_extensions", [])
+        check("/admin/setup stores real extension ids (vendor/name), not list indexes like 0,1,2 (REVIEW 65)",
+              isinstance(en, list) and all(isinstance(x, str) and "/" in x for x in en), str(en)[:200])
+        try:
+            srvlog = open(logf, errors="replace").read() if isinstance(logf, str) else ""
+        except Exception:
+            srvlog = ""
+        check("setup wizard logs no install failures or undefined methods (REVIEW 65)",
+              not re.search(r"failed to install extension|undefined method|Fatal", srvlog), "\n".join(l for l in srvlog.splitlines() if re.search(r"failed|undefined|Fatal", l))[:300])
         for i in FLAVOR_MIN:
             check(f"/admin/setup with flavor community installed {i} (extension.json on disk)",
                   os.path.exists(os.path.join(app, "extensions", i, "extension.json")),
@@ -330,6 +349,20 @@ def main():
             c, d = oidc_attempt(base, op, mode)
             check(f"an OIDC login with {label} email equal to the admin's does not sign in as the admin "
                   "(account takeover, REVIEW 34)", admin_ok and not logged_in_as(c, "boss") and not is_admin(c), d)
+        # REVIEW 65: with the community flavor a real thread must show its author, a reaction bar and linked @mentions
+        a = Client(base); login(a, "boss", PW_ADMIN)
+        res, err = submit(a, "/new", r"title", [(r"title", "Flavor thread check"), (r"body|content|message|text", "Hallo @boss, Test.")])
+        tb = res[1] if res else ""
+        post = re.search(r'(?s)<article[^>]*class="[^"]*post.*?</article>', tb)
+        pb = post.group(0) if post else tb
+        check("thread page shows the post author's name (not 'Anonymous') (REVIEW 65)",
+              res and "boss" in re.sub(r"Hallo @boss", "", pb) and "Anonymous" not in tb, err or pb[:300])
+        check("thread page renders the reactions bar when moothold/reactions is enabled (REVIEW 65)",
+              re.search(r'class="[^"]*reaction', tb) and "reactions.js" in tb, err or "no reaction bar / reactions.js")
+        check("an @mention in a post links to the user's profile when moothold/mentions is enabled (REVIEW 65)",
+              re.search(r'<a [^>]*href="[^"]*/u/boss[^"]*"[^>]*>\s*@boss\s*</a>', tb), err or "no <a href=/u/boss>@boss</a>")
+        check("thread page has no malformed attributes (mixed quotes like alt=\"...') (REVIEW 65)",
+              not re.search(r'alt="[^"<>]*\'\s', tb), "alt=\"...' found")
     finally:
         srv.terminate(); log.close()
     errs = [l for l in open(os.path.join(tmp, "server.log"), errors="replace") if re.search(r"PHP (Fatal|Warning|Parse|Notice)|Uncaught", l)]

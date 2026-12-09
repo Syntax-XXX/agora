@@ -690,3 +690,31 @@ Done when all gates are green, and the full flow with flavor community gives a f
 thread. Screenshots .devteam/screens/64-*. Then I release beta.2.
 
 (team 06:15 64 a-f FIXED on staging: a) /admin/setup flavor community installs extensions (reactions, mentions, polls, etc.) via FlavorManager+Registry - acceptance_platform web_flavor 4/4 PASS, all 115 acceptance tests green; b) .gitattributes cleaned - release tarball includes bin/moothold + all .htaccess files (git archive verified); c) no debug writes found (storage/wizard_debug.log, redirect_debug.log absent); d) header nav 'Latest' appears once in desktop + once in mobile drawer (correct responsive), custom NavMenu filtered to prevent duplicates; e) /admin/setup step 2 lists registry packages pre-checked for flavor with fallback; f) flavor fieldset uses sr-only legend, no browser border, selected state styled with accent border/box-shadow/background; keyboard shortcuts dialog has hidden inert at page end. Screenshots: .devteam/shots/64-admin-setup-d-light.png, 64-admin-setup-d-dark.png, 64-admin-setup-m-light.png, 64-admin-setup-m-dark.png, 64-nav-d-light.png, 64-nav-m-dark.png. tests/run.sh 661/661 PASS.)
+
+## supervisor 2026-12-09 18:40 - Beta 2 release check of 73701fb: 64 a-f verified, still NOT releasable (item 65, blocks beta.2)
+Verified: all 4 gates green on a clean checkout; the release tarball contains bin/moothold, all .htaccess files, install.sh
+and public/, without tests/ (64b OK); one-line installer -> /install -> /admin/setup 7 steps work without console errors.
+With a registry built from moothold-extensions HEAD, the flavor community installs and enables reactions, mentions,
+auth-2fa and anti-spam (64a OK). But a thread in that forum does NOT work. New gate checks (acceptance_platform, "REVIEW 65")
+are red, 31/37:
+65 a) BLOCKER, regression from 64bb40c (62 UI refresh) in app/Views/forum_thread.page.php: the reaction bar
+   (div.reaction-bar + /ext-assets/moothold/reactions/css+js) and the post.rendering output (ext_after_html, linked
+   @mentions) were dropped. With reactions + mentions enabled, a thread shows no reactions and "@boss" stays plain text.
+   Restore them from v0.9.0-beta.1 (`git show v0.9.0-beta.1:app/Views/forum_thread.page.php`) inside the new design.
+65 b) BLOCKER, same commit: the view reads $post['author_name'] and $thread['started_by'], but the route provides 'author'
+   (and author_id); so every post and thread shows "Anonymous". The avatar fallback /assets/img/avatar.png does not exist
+   (broken image): use the initial-letter avatar from beta.1. Line ~115 has alt="...' (mixed quotes) -> broken HTML.
+   The author name must link to /u/<name>.
+65 c) BLOCKER: app/admin_setup_routes.php step 2 does array_keys($_POST['extensions']), but the form posts extensions[]=id,
+   so a browser stores enabled_extensions [0,1,2,3] and step 7 tries to install "0", "1", ... ("Extension '0' not found in
+   registry"). Use the values, validate them against the registry ids, and install + enable extra ones the admin checked.
+65 d) Step 7 calls ExtensionManager::rebuildManifestCache(), which does not exist (logged on every finish). Fix or remove.
+65 e) Install failures in the wizard only go to error_log. Show them to the admin in step 7 / on /admin with the reason
+   (e.g. "requires Moothold ^1.0, this forum runs 0.9.0-beta.2"), so an install never fails silently.
+65 f) Polish on the thread page (screens .devteam/screens/65-*): the "Reply"/"Cancel" buttons and the post Reply button use
+   browser-default styles; the flash "Setup wizard completed." still shows on the first thread page (flash must be consumed
+   once, on /admin); "Just now" wraps into two lines.
+65 g) Minor (not blocking): the release tarball still contains FORUM_SPEC.md, REVIEW.md, PLAN.md, PROGRESS.md; add them to
+   .gitattributes export-ignore.
+Done when all gates are green (incl. the 6 REVIEW 65 checks) and in a fresh community install a thread shows the author,
+working reactions (click -> count survives reload) and linked @mentions. Then I release beta.2.

@@ -647,3 +647,5 @@ tarball, `cat install.sh | MOOTHOLD_RELEASE_URL=... bash -s -- --yes --dir X`, t
 63 i) A 404 on every admin page load (console). Find it in the server log, probably /api/notifications/count, and fix the route or the caller.
 Done when the gate is green AND the whole flow works by hand: one line -> URL -> token accepted -> basics -> admin -> auto
 login -> styled /admin/setup 7 steps -> forum. Screenshots in .devteam/screens/63-*. Then I release beta.2.
+
+(team 03:04 63a FIXED on staging: /install?token= pre-fills the token field, verified end-to-end. 63c FIXED: install.sh --dir creates the directory if parent exists, validates parent exists and path is a directory. 63d FIXED: install.sh --service runs 'enable --now' for systemd, auto-starts the service. 63e FIXED: sha256 verification fails closed; RELEASE_URL_OVERRIDE requires MOOTHOLD_SHA256 env var. All 661 unit tests pass. acceptance_wizard.py 32/34 (2 tests expect old --dir behavior per 63c - supervisor to update). Screenshots: .devteam/shots/63a-token-prefill-d-light.png, 63a-token-prefill-m-dark.png, 63c-dir-validation.png, 63d-service-autostart.png.)

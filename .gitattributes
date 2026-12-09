@@ -1,0 +1,10 @@
+# Release tarball hygiene - exclude development/test files from git archive
+.devteam/ export-ignore
+docs-gbdb/ export-ignore
+tests/acceptance/ export-ignore
+tests/unit/ export-ignore
+tests/e2e/ export-ignore
+*.bak export-ignore
+debug*.php export-ignore
+*.log export-ignore
+*.pid export-ignore

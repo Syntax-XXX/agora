@@ -206,7 +206,7 @@
      * Poll for new notifications.
      */
     Moothold.pollNotifications = function() {
-        Moothold.fetchJson('/api/notifications/count').then(function(result) {
+        Moothold.fetchJson('/api/notifications/count', { method: 'GET' }).then(function(result) {
             if (result.data) {
                 Moothold.updateNotifications(result.data.count || 0);
             }

@@ -97,6 +97,7 @@ require __DIR__ . '/_admin_top.php';
         <form method="POST" action="/admin/setup">
           <?= csrf_field() ?>
           <input type="hidden" name="step" value="1">
+          <input type="hidden" name="wizard_step_1" value="1">
 
           <fieldset class="form-group">
             <legend>Flavor</legend>
@@ -168,6 +169,7 @@ require __DIR__ . '/_admin_top.php';
         <form method="POST" action="/admin/setup">
           <?= csrf_field() ?>
           <input type="hidden" name="step" value="2">
+          <input type="hidden" name="wizard_step_2" value="2">
           <input type="hidden" name="flavor" value="<?= e($flavor) ?>">
 
           <div style="display: grid; gap: 12px; margin-bottom: 24px;">
@@ -234,6 +236,7 @@ require __DIR__ . '/_admin_top.php';
         <form method="POST" action="/admin/setup">
           <?= csrf_field() ?>
           <input type="hidden" name="step" value="3">
+          <input type="hidden" name="wizard_step_3" value="3">
           <input type="hidden" name="flavor" value="<?= e($flavor) ?>">
 
           <div class="form-group">
@@ -266,6 +269,7 @@ require __DIR__ . '/_admin_top.php';
         <form method="POST" action="/admin/setup">
           <?= csrf_field() ?>
           <input type="hidden" name="step" value="4">
+          <input type="hidden" name="wizard_step_4" value="4">
           <input type="hidden" name="flavor" value="<?= e($flavor) ?>">
 
           <div class="form-group">
@@ -291,6 +295,7 @@ require __DIR__ . '/_admin_top.php';
         <form method="POST" action="/admin/setup">
           <?= csrf_field() ?>
           <input type="hidden" name="step" value="5">
+          <input type="hidden" name="wizard_step_5" value="5">
           <input type="hidden" name="flavor" value="<?= e($flavor) ?>">
 
           <div class="form-group">
@@ -325,6 +330,7 @@ require __DIR__ . '/_admin_top.php';
         <form method="POST" action="/admin/setup">
           <?= csrf_field() ?>
           <input type="hidden" name="step" value="6">
+          <input type="hidden" name="wizard_step_6" value="6">
           <input type="hidden" name="flavor" value="<?= e($flavor) ?>">
 
           <div class="form-group">
@@ -366,6 +372,7 @@ require __DIR__ . '/_admin_top.php';
         <form method="POST" action="/admin/setup">
           <?= csrf_field() ?>
           <input type="hidden" name="step" value="7">
+          <input type="hidden" name="wizard_step_7" value="7">
           <button type="submit" class="btn btn-primary">✓ Finish Setup</button>
         </form>
       <?php endif; ?>

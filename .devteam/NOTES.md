@@ -4,6 +4,7 @@
 
 ### Completed in this session:
 - **CSRF fix for admin setup wizard (REVIEW 61c/d)**: Fixed token mismatch - now uses standard `csrf_token()`/`validate_csrf()` helpers instead of custom `setup_csrf` session key. COMMITTED e54b4bc.
+- **Registry URL fix**: Fixed Registry class - config `registry_url` must be base URL (e.g. `http://127.0.0.1:8096`), not `.../index.json`. The Registry appends `/index.json` internally. Staging config updated and verified.
 
 ### Previously completed (already in HEAD before this session):
 - 64b: .gitattributes fixed - bin/moothold and .htaccess files included in release tarball (commit 4a573b0)

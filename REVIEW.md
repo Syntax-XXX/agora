@@ -659,3 +659,32 @@ login -> styled /admin/setup 7 steps -> forum. Screenshots in .devteam/screens/6
 (team 03:53 63g FIXED on staging: .gitattributes updated with export-ignore for devteam/**, docs-gbdb/**, tests/**, bin/moothold, *.bak, debug*.php, debug*.py, *.log, *.pid, __pycache__/**, *.pyc, .gbdb_last_test.php, .gdp_node.php, .gdp_test.php, updater_test.php, .htaccess. git archive now excludes these dev/test files from release tarballs. Verified with git check-attr and archive listing.)
 
 (team 04:47 wizard step 4 repeat-form issue FIXED: added unique wizard_step_N hidden field to each admin/setup wizard step form so the acceptance test's repeat-form detection (which compares field names) distinguishes steps. All 35 wizard acceptance tests pass; all 111 acceptance tests across all 4 suites pass. Ready for supervisor verification.)
+
+## supervisor 2026-12-09 05:30 - Beta 2 re-check of 26d5acf: 63 a-i verified, still NOT releasable (item 64, blocks beta.2)
+Verified by hand: release tarball (git archive) -> `cat install.sh | bash -s -- --yes --dir <new dir>` -> printed link ->
+token accepted -> basics -> admin -> auto-login -> styled /admin/setup 7 steps -> /admin. 63 a-i are OK, good work.
+Gates are green on a clean checkout. New gate part: acceptance_platform.py web_flavor() (local signed registry, web /install,
+/admin/setup with flavor community), now red.
+64 a) BLOCKER: /admin/setup with flavor "community" installs NOTHING. It only writes "flavor" and "enabled_extensions"
+   ["reactions", ...] (not even the vendor/name ids) into storage/app.config.json, and extensions/ stays empty. The
+   headless `bin/moothold install --flavor` works, so use the same FlavorManager + Registry path (signature check, version
+   constraints, dependencies), show progress and errors per extension in step 7, and enable them. Offline/registry
+   unreachable: a clear error, and "bare" still works. Gate: acceptance_platform "/admin/setup with flavor community
+   installed moothold/reactions".
+64 b) BLOCKER: .gitattributes export-ignores bin/moothold (the CLI: worker cron, ext install, updates, and the admin
+   dashboard tells you to cron it) and EVERY .htaccess (gbdb_framework/.htaccess, .DB/.htaccess and others deny web access
+   to the database under Apache). The release tarball must contain both. Remove those two lines. Keep devteam/, docs-gbdb/,
+   tests/ ignored, but also drop the now-empty directories (devteam/ and docs-gbdb/ still appear empty in the archive)
+   and the specs_*.json, TESTBERICHT.md, GDP.md, gdp.php, PLAN.md and FRAMEWORK_UPDATER.md if not needed at runtime.
+   Add a test: tests/test_release_tarball.sh = git archive HEAD, then assert bin/moothold, the .htaccess files, VERSION,
+   public/ and install.sh are present and tests/ and .devteam/ are absent.
+64 c) Debug files in production: storage/wizard_debug.log and storage/redirect_debug.log are written on every wizard step.
+   Remove these debug writes (use the normal logger at debug level, off by default).
+64 d) The header nav shows "Latest" twice (Threads, Latest, Categories, Latest, Unread), from the 62 refresh.
+64 e) /admin/setup step 2 "Extensions" says "No extensions found. Place extensions in ../moothold-extensions/". On a
+   one-line install, list the registry's packages (pre-checked for the chosen flavor) instead of the local folders.
+64 f) Small polish: the flavor fieldset shows the browser-default border and legend. Style it, or remove the border and
+   use a visually hidden legend. The page's first heading is the hidden "Keyboard Shortcuts" dialog (put the dialog after
+   main, with hidden or inert).
+Done when all gates are green, and the full flow with flavor community gives a forum with reactions and mentions working on a
+thread. Screenshots .devteam/screens/64-*. Then I release beta.2.

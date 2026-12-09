@@ -179,6 +179,50 @@ def oidc_attempt(base, op, mode, tamper_state=False):
     return c, f"callback -> {st3} {url3}: {text}"
 
 
+def web_flavor(tmp, regurl, pub):
+    """REVIEW 64 (owner flow): web /install, then the setup wizard /admin/setup with flavor 'community' must really
+    install the flavor's extensions from the (signed) registry, like the headless install --flavor does."""
+    print("== web setup wizard /admin/setup applies the community flavor from the registry")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import acceptance_wizard as W
+    os.environ["MOOTHOLD_REGISTRY_URL"] = regurl
+    wt = os.path.join(tmp, "web"); os.makedirs(wt)
+    app, srv, base, logf = W.start(wt)
+    try:
+        shutil.copy(pub, os.path.join(app, "config", "registry.pub"))
+        c = W.Client(base)
+        st, h, body, url = c.req("/install/")
+        tokf = os.path.join(app, "storage", "setup-token.txt")
+        token = open(tokf).read().strip() if os.path.exists(tokf) else ""
+        for _ in range(10):
+            f = W.main_form(body)
+            if f is None or "/install" not in url:
+                break
+            st, h, body, url = c.req(f["action"] or url, data=W.fill(f, token))
+        st, h, body, url = c.req("/admin/setup")
+        reached = check("after /install the admin reaches /admin/setup", st == 200 and "/admin/setup" in url, f"status {st} url {url}")
+        chose = False
+        for _ in range(12):
+            if not reached:
+                break
+            f = W.main_form(body)
+            if f is None or "/admin/setup" not in url:
+                break
+            d = W.fill(f, token)
+            if "flavor" in d or "flavor" in f["radios"]:
+                d["flavor"] = next((o for o in f["options"].get("flavor", []) + f["radios"].get("flavor", []) if "community" in o), "community")
+                chose = True
+            st, h, body, url = c.req(f["action"] or url, data=d)
+        check("setup wizard offered and took flavor 'community'", chose, f"url {url}")
+        for i in FLAVOR_MIN:
+            check(f"/admin/setup with flavor community installed {i} (extension.json on disk)",
+                  os.path.exists(os.path.join(app, "extensions", i, "extension.json")),
+                  str(sorted(os.listdir(os.path.join(app, "extensions"))))[:300])
+    finally:
+        srv.terminate(); srv.wait()
+        os.environ.pop("MOOTHOLD_REGISTRY_URL", None)
+
+
 def main():
     if not os.path.isdir(EXT_REPO):
         check("extensions repository exists next to the core", False, EXT_REPO); sys.exit(1)
@@ -290,6 +334,7 @@ def main():
         srv.terminate(); log.close()
     errs = [l for l in open(os.path.join(tmp, "server.log"), errors="replace") if re.search(r"PHP (Fatal|Warning|Parse|Notice)|Uncaught", l)]
     check("no PHP errors/warnings in the server log", not errs, "".join(errs[:3]))
+    web_flavor(tmp, regurl, pub)
     passed = sum(1 for _, ok in RESULTS if ok)
     print(f"ACCEPTANCE-PLATFORM: {passed}/{len(RESULTS)} passed")
     shutil.rmtree(tmp, ignore_errors=True)

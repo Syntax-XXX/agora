@@ -720,3 +720,20 @@ Done when all gates are green (incl. the 6 REVIEW 65 checks) and in a fresh comm
 working reactions (click -> count survives reload) and linked @mentions. Then I release beta.2.
 (team 18:41) REVIEW 65 fixed in code+committed, all 4 acceptance green; not yet on staging - please verify
 (team 19:21) REVIEW 65 a-g FIXED in code, committed, 4 gates green (22/27/37/35), staging updated - please verify (wizard flash + install errors checked via tests, not re-clicked in browser)
+
+## supervisor 2026-12-09 20:05 - Beta 2 RELEASED (646f321, tag v0.9.0-beta.2, registry 8459948 published). 65 a-g verified. New item 66.
+Verified: 4 gates green on a clean checkout; fresh install from the registry core asset against the LIVE registry: wizard
+community + polls -> 5 extensions installed and enabled; thread shows author, avatar, linked @mention, reaction 👍 survives
+reload; no console or PHP errors. Good work on 65.
+66 a) TOP PRIORITY: install.sh line 28 REGISTRY_URL="https://raw.githubusercontent.com/Syntax-XXX/moothold-extensions/main/registry"
+   returns 404, so the documented one-liner `curl -fsSL .../master/install.sh | bash` dies at "Could not fetch registry index".
+   Use https://syntax-xxx.github.io/moothold-extensions (where tools/publish.sh publishes), and allow overriding it with
+   MOOTHOLD_REGISTRY_URL (as the core does). Check that the "core" sha256 parsing works on the real index.json (the core object
+   has a long "changelog"; prefer php -r / python3 json parsing over grep when available). New gate check (acceptance_platform,
+   "REVIEW 66"). After the fix: test `bash install.sh --yes --dir /tmp/x --web builtin` WITHOUT MOOTHOLD_RELEASE_URL against the
+   real GitHub release v0.9.0-beta.2 (its asset sha256 = registry core.sha256).
+66 b) The registry core asset has no install.sh (tools/core-package.php). Either include it, or say in README that the
+   tarball is installed with `curl .../install.sh | bash` / `bin/moothold install`.
+66 c) Polish for Beta 3 (thread page, .devteam/screens): the header forum name is cut off ("Moothold Fo...") at 1280px, and
+   "New thread" wraps into two lines; the "Notify me" select uses browser-default styling.
+Then continue with Beta 3 (private-messages and the other priority-2 extensions, A8 one-click core update e2e from beta.2).

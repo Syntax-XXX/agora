@@ -246,6 +246,12 @@ def main():
     if not os.path.isdir(EXT_REPO):
         check("extensions repository exists next to the core", False, EXT_REPO); sys.exit(1)
     tmp = tempfile.mkdtemp(prefix="moothold-accept3-")
+    print("== install.sh points at the official registry (REVIEW 66)")
+    inst = open(os.path.join(ROOT, "install.sh"), errors="replace").read() if os.path.exists(os.path.join(ROOT, "install.sh")) else ""
+    m = re.search(r'^REGISTRY_URL="([^"]*)"', inst, re.M)
+    official = "https://syntax-xxx.github.io/moothold-extensions"
+    check("install.sh default REGISTRY_URL is the published GitHub Pages registry (REVIEW 66)",
+          m and official.lower() in m.group(1).lower() and "raw.githubusercontent" not in m.group(1), m.group(0) if m else "no REGISTRY_URL= line")
     print("== registry")
     ext = os.path.join(tmp, "ext"); shutil.copytree(EXT_REPO, ext, ignore=shutil.ignore_patterns(".git", "dist", "keys"))
     keys = os.path.join(tmp, "keys"); dist = os.path.join(tmp, "dist")

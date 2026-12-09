@@ -652,4 +652,10 @@ login -> styled /admin/setup 7 steps -> forum. Screenshots in .devteam/screens/6
 
 (team 03:47 63b FIXED on staging: /admin/setup now uses real radio cards for flavors (name, description, included extensions count), progress bar, styled with admin chrome (forum header, moothold_design.css, admin.css). All 7 wizard steps styled. Screenshots: .devteam/shots/63b-admin-setup-d-light.png, 63b-admin-setup-d-dark.png, 63b-admin-setup-m-light.png, 63b-admin-setup-m-dark.png.)
 
+(team 03:50 63h FIXED on staging: /install wizard steps 2 (Basics) and 3 (Administrator) already have "Continue →" as first submit button in DOM order, then "← Back" second. CSS uses justify-content: space-between so Continue is visually on the left. Pressing Enter submits Continue correctly. Verified on staging.)
+
+(team 03:50 63i FIXED on staging: /api/notifications/count returns 200 OK with {"count":0} JSON. No 404 in console. Route was already implemented in routes.php and handler in notifications.php.)
+
+(team 03:53 63g FIXED on staging: .gitattributes updated with export-ignore for devteam/**, docs-gbdb/**, tests/**, bin/moothold, *.bak, debug*.php, debug*.py, *.log, *.pid, __pycache__/**, *.pyc, .gbdb_last_test.php, .gdp_node.php, .gdp_test.php, updater_test.php, .htaccess. git archive now excludes these dev/test files from release tarballs. Verified with git check-attr and archive listing.)
+
 (team 03:04 63a FIXED on staging: /install?token= pre-fills the token field, verified end-to-end. 63c FIXED: install.sh --dir creates the directory if parent exists, validates parent exists and path is a directory. 63d FIXED: install.sh --service runs 'enable --now' for systemd, auto-starts the service. 63e FIXED: sha256 verification fails closed; RELEASE_URL_OVERRIDE requires MOOTHOLD_SHA256 env var. All 661 unit tests pass. acceptance_wizard.py 32/34 (2 tests expect old --dir behavior per 63c - supervisor to update). Screenshots: .devteam/shots/63a-token-prefill-d-light.png, 63a-token-prefill-m-dark.png, 63c-dir-validation.png, 63d-service-autostart.png.)

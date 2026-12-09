@@ -26,6 +26,7 @@ use Moothold\Core\Router;
  * Handle GET /admin/setup — show setup wizard step
  */
 Router::get('/admin/setup', function () {
+    error_log("ADMIN_SETUP_ROUTES: GET /admin/setup handler called");
     AuthManager::require_admin();
 
     // If setup is already complete, redirect to admin dashboard
@@ -83,6 +84,8 @@ Router::post('/admin/setup', function () {
         $wizardData = array_merge($wizardData, $data);
         $wizardData['step_' . $step . '_done'] = true;
     }
+
+    error_log("SETUP WIZARD DEBUG: step=$step, wizardData step=" . ($wizardData['step'] ?? 'not set') . ", new step=" . ($step + 1));
 
     // If last step or skipped through, finish the wizard
     if ($step >= 7 || isset($_POST['skip_' . $step])) {

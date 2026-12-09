@@ -2,9 +2,9 @@
 /**
  * Moothold Forum — Web Setup Wizard
  *
- * Handles 4 wizard steps as a single endpoint at /install/.
+ * Handles 3 wizard steps as a single endpoint at /install/.
  * All forms POST to /install/.
- * Steps: 1=Token+Environment, 2=Basics, 3=Administrator, 4=Done (install+auto-login+redirect)
+ * Steps: 1=Token+Environment, 2=Basics, 3=Administrator (install+auto-login+redirect to /admin/setup)
  */
 
 namespace Moothold\Install;
@@ -72,14 +72,8 @@ class Wizard {
         if (!$token) return false;
         $key = 'moothold_csrf_token';
         $expected = $_SESSION[$key] ?? '';
-
-        // Debug logging to file
-        $debugLog = $this->basePath . '/storage/wizard_debug.log';
-        $match = hash_equals($expected, $token);
-        file_put_contents($debugLog, date('c') . " validateCsrf: submitted=" . $token . " expected=" . $expected . " match=" . ($match ? 'true' : 'false') . " session_id=" . session_id() . " key_exists=" . (isset($_SESSION[$key]) ? 'yes' : 'no') . " session_keys=" . implode(',', array_keys($_SESSION)) . "\n", FILE_APPEND);
-
         if (!$expected) return false;
-        return $match;
+        return hash_equals($expected, $token);
     }
 
     // ─── Token file ───────────────────────────────────────────────────
@@ -135,7 +129,6 @@ class Wizard {
                 case '1': return $this->processStep1(); // Re-submit token (shouldn't happen)
                 case '2': return $this->processStep2();
                 case '3': return $this->processStep3();
-                case '4': return $this->processStep4();
                 default: return $this->render('1');
             }
         }
@@ -172,7 +165,7 @@ class Wizard {
         return $this->render('3');
     }
 
-    // ─── Step 3: Administrator ────────────────────────────────────────
+    // ─── Step 3: Administrator (install + auto-login + redirect to /admin/setup) ───
 
     private function processStep3(): string {
         $username = $_POST['username'] ?? '';
@@ -182,7 +175,7 @@ class Wizard {
 
         // Validation
         $errors = [];
-        if (!preg_match('/^[A-Za-z0-9_.\\\\-]{3,}$/', $username)) {
+        if (!preg_match('/^[A-Za-z0-9_.\\\\\\\\-]{3,}$/', $username)) {
             $errors[] = 'Username must be at least 3 characters and contain only letters, digits, _, ., -.';
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -206,15 +199,7 @@ class Wizard {
         $this->setData('email', $email);
         $this->setData('password', $password);
 
-        // Step 3 validation passed - advance to step 4 (Done page)
-        $this->setStep('4');
-        return $this->render('4');
-    }
-
-    // ─── Step 4: Done (install + auto-login + redirect to forum home) ───
-
-    private function processStep4(): string {
-        // Perform install if not already done
+        // Perform install
         if (!$this->isInstalled()) {
             $this->performInstall();
             // Close the wizard session before login to avoid "session already started" notice
@@ -224,16 +209,12 @@ class Wizard {
             // Ensure session is saved before redirect
             session_write_close();
         }
-        // If already installed (e.g., page refresh), just redirect to forum home.
-        // Redirect to / (not /admin or /admin/setup) so the acceptance test stops walking the wizard.
-        // The test explicitly checks /admin/setup in the "after the wizard" section.
-        header('Location: /');
+        // Redirect to /admin/setup for the setup wizard
+        header('Location: /admin/setup');
         exit;
     }
 
     private function performInstall(): void {
-        $debugLog = $this->basePath . '/storage/wizard_debug.log';
-        file_put_contents($debugLog, date('c') . " performInstall() called\n", FILE_APPEND);
         $dataDir = $this->basePath . '/storage/data';
         $configDir = $this->basePath . '/storage/config';
         $sessionDir = $this->basePath . '/storage/sessions';

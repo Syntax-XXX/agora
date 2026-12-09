@@ -2,8 +2,8 @@
 /**
  * Moothold Forum — Setup Wizard View
  *
- * Single template rendering all 4 wizard steps.
- * Steps: 1=Token+Environment, 2=Basics, 3=Administrator, 4=Done
+ * Single template rendering all 3 wizard steps.
+ * Steps: 1=Token+Environment, 2=Basics, 3=Administrator
  */
 
 if (!function_exists('e')) {
@@ -26,7 +26,7 @@ if ($wizardTheme === 'system') {
     $wizardTheme = 'light';
 }
 
-$totalSteps = 4;
+$totalSteps = 3;
 $currentStep = (int)$step;
 $progress = round(($currentStep / $totalSteps) * 100);
 
@@ -34,9 +34,8 @@ $stepLabels = [
     '1' => 'Token & Environment',
     '2' => 'Basics',
     '3' => 'Administrator',
-    '4' => 'Done',
 ];
-$stepNames = ['token_env', 'basics', 'administrator', 'done'];
+$stepNames = ['token_env', 'basics', 'administrator'];
 
 ?>
 <!DOCTYPE html>
@@ -217,22 +216,8 @@ $stepNames = ['token_env', 'basics', 'administrator', 'done'];
                     <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="step" value="3">
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">Continue →</button>
+                        <button type="submit" class="btn btn-primary">Create Forum →</button>
                         <button type="submit" class="btn btn-secondary">← Back</button>
-                    </div>
-                </form>
-            </div>
-
-        <?php elseif ($step === '4'): ?>
-            <!-- ──────────── Step 4: Done — Install ──────────── -->
-            <div class="install-body">
-                <h2>Ready to Install</h2>
-                <p>All information has been collected. Click <strong>Install</strong> to create your forum.</p>
-                <form method="POST" action="/install/">
-                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
-                    <input type="hidden" name="step" value="4">
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">Install →</button>
                     </div>
                 </form>
             </div>

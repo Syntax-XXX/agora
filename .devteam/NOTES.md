@@ -69,3 +69,4 @@ Verified on fresh staging install (devteam-staging reset → http://127.0.0.1:80
 - install.sh fix: removed premature installed.lock write so /install wizard works with curl|bash flow
 - **REVIEW 62 (UI refresh): committed 64bb40c** — home sort tabs, dense thread rows, guest banner, mobile bottom tabs, thread page hover/quote/sticky/timeline, keyboard shortcuts modal, admin nav Categories
 - **REVIEW 63 a-i: ALL FIXED** — install.sh hardening, wizard UX, admin styling, tarball hygiene, notification polling
+- **Admin setup wizard step progression fix (wizard step 4 repeat-form): added unique wizard_step_N hidden field to each step form; all 35 wizard acceptance tests pass** — committed e7a50ff

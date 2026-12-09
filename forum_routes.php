@@ -1929,6 +1929,7 @@ $wizardHandler = function () {
         // Only serve setup wizard for /admin/setup path
         $path = parse_url($uri, PHP_URL_PATH) ?? '';
         if ($path === '/admin/setup' || strpos($path, '/admin/setup/') === 0) {
+            error_log("FORUM_ROUTES: Catch-all handler matched /admin/setup");
             // Render setup wizard page
             $viewPath = __DIR__ . '/app/Views/admin_setup.page.php';
             if (file_exists($viewPath)) {

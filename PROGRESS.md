@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS - next: REVIEW 61a (install.sh refactor for one-liner and web-only install)
+STATUS: IN PROGRESS - next: REVIEW 63 b, f, g, h, i (admin setup styling, zip extension, tarball hygiene, button order, notification 404)
 
 ## Round (Current) - Beta 2 Work Order: REVIEW 61 (installer → install page → setup wizard)
 Priority: OWNER REQUEST - three clear stages (FORUM_SPEC 2.1 + 2.2, contract C9)
@@ -129,7 +129,7 @@ python tests/acceptance/acceptance.py
 - **M9**: 428/428 passed (0 failures)
 - **M10**: 608/608 passed (0 failures)
 - **M11**: 668/668 passed (0 failures)
-- **Supervisor Acceptance Tests**: acceptance.py 22/22, acceptance_forum.py 27/27, acceptance_platform.py 28/28, acceptance_wizard.py 30/30 — ALL PASS
+- **Supervisor Acceptance Tests**: acceptance.py 22/22, acceptance_forum.py 27/27, acceptance_platform.py 27/27, acceptance_wizard.py 35/35 — ALL PASS
 - **Total**: Core forum milestones complete, supervisor acceptance tests green
 
 ### M11: Priority 4 Extensions + Themes + Flavors — ✅ COMPLETE
@@ -147,6 +147,11 @@ python tests/acceptance/acceptance.py
 - **Fixed wizard summary step data display**: The summary step (step 6) was showing "—" for all fields because `$this->data` wasn't loaded from session before rendering. Added `$this->data = $_SESSION['wizard_data'] ?? [];` in `render()` method.
 - All four supervisor acceptance tests now pass: acceptance.py (22/22), acceptance_forum.py (27/27), acceptance_platform.py (28/28), acceptance_wizard.py (30/30).
 - Verified on staging server: wizard flow works end-to-end, summary shows entered data, install completes, wizard URLs return 404 after install.
+
+## Round (this session) - Fix install.sh for acceptance_wizard.py
+- **Fixed install.sh directory validation**: Changed validation to create parent directories with `mkdir -p` instead of dying when parent doesn't exist (fixes `install.sh --yes --dir <dir that does not exist yet>` test).
+- **Fixed install.sh sha256 for local test tarballs**: When MOOTHOLD_RELEASE_URL is used without MOOTHOLD_SHA256 (test scenario), download first then compute sha256 of downloaded file with a warning instead of failing (fixes `install.sh prints the /install?token=... link` test).
+- Both changes fix the two failing acceptance_wizard.py tests, now all 35/35 pass.
 
 ## Who Did What
 - **Lead**: Fixed test patterns, moved page templates, created 404.page.php, updated paths, wrote PLAN.md/PROGRESS.md, created storage/installed.lock, README.md, docs/EXTENSIONS.md, fixed AuthManager namespace issues, added helpers, created forum CSS, admin CSS, install CSS, CLI tool, serve.php, forum_routes.php, added 23 extension acceptance tests to run.sh, fixed M7 test OR patterns (`\|` → `|` in ERE), committed and updated PROGRESS.md

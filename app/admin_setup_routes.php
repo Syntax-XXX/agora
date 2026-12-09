@@ -144,11 +144,21 @@ Router::post('/admin/setup', function () {
                             $result = $registry->install($ext);
                             if (!($result['ok'] ?? false)) {
                                 if (stripos($result['message'] ?? '', 'already installed') === false) {
-                                    error_log('Setup wizard: failed to install extension ' . $ext . ': ' . ($result['message'] ?? 'unknown error'));
+                                    $msg = $result['message'] ?? 'unknown error';
+                                    error_log('Setup wizard: failed to install extension ' . $ext . ': ' . $msg);
+                                    $wizardData['install_errors'] = $wizardData['install_errors'] ?? [];
+                                    $wizardData['install_errors'][] = "$ext: $msg";
+                                    $_SESSION['install_errors'] = $_SESSION['install_errors'] ?? [];
+                                    $_SESSION['install_errors'][] = "$ext: $msg";
                                 }
                             }
                         } catch (\Throwable $e) {
-                            error_log('Setup wizard: exception installing extension ' . $ext . ': ' . $e->getMessage());
+                            $msg = $e->getMessage();
+                            error_log('Setup wizard: exception installing extension ' . $ext . ': ' . $msg);
+                            $wizardData['install_errors'] = $wizardData['install_errors'] ?? [];
+                            $wizardData['install_errors'][] = "$ext: $msg";
+                            $_SESSION['install_errors'] = $_SESSION['install_errors'] ?? [];
+                            $_SESSION['install_errors'][] = "$ext: $msg";
                         }
                     }
                 } catch (\Throwable $e) {
@@ -265,11 +275,21 @@ function applySetupConfiguration(array $wizardData): array
                     $result = $registry->install($ext);
                     if (!($result['ok'] ?? false)) {
                         if (stripos($result['message'] ?? '', 'already installed') === false) {
-                            error_log('Setup wizard: failed to install extension ' . $ext . ': ' . ($result['message'] ?? 'unknown error'));
+                            $msg = $result['message'] ?? 'unknown error';
+                            error_log('Setup wizard: failed to install extension ' . $ext . ': ' . $msg);
+                            $wizardData['install_errors'] = $wizardData['install_errors'] ?? [];
+                            $wizardData['install_errors'][] = "$ext: $msg";
+                            $_SESSION['install_errors'] = $_SESSION['install_errors'] ?? [];
+                            $_SESSION['install_errors'][] = "$ext: $msg";
                         }
                     }
                 } catch (\Throwable $e) {
-                    error_log('Setup wizard: exception installing extension ' . $ext . ': ' . $e->getMessage());
+                    $msg = $e->getMessage();
+                    error_log('Setup wizard: exception installing extension ' . $ext . ': ' . $msg);
+                    $wizardData['install_errors'] = $wizardData['install_errors'] ?? [];
+                    $wizardData['install_errors'][] = "$ext: $msg";
+                    $_SESSION['install_errors'] = $_SESSION['install_errors'] ?? [];
+                    $_SESSION['install_errors'][] = "$ext: $msg";
                 }
             }
         } catch (\Throwable $e) {
@@ -312,12 +332,10 @@ function applySetupConfiguration(array $wizardData): array
         // These would be created as static pages - placeholder for now
     }
 
-    // Rebuild extension manifest cache
-    try {
-        require_once $forumRoot . 'app/Extension/ExtensionManager.php';
-        if (method_exists(\Moothold\Extension\ExtensionManager::class, 'rebuildManifestCache')) { \Moothold\Extension\ExtensionManager::rebuildManifestCache($forumRoot); }
-    } catch (\Throwable $e) {
-        error_log('Setup wizard: failed to rebuild manifest cache: ' . $e->getMessage());
+
+    // Persist install errors to session so they show on redirect to /admin
+    if (!empty($wizardData['install_errors'])) {
+        $_SESSION['install_errors'] = array_merge($_SESSION['install_errors'] ?? [], $wizardData['install_errors']);
     }
 
     return $wizardData;

@@ -83,10 +83,25 @@ require __DIR__ . '/_admin_top.php';
     </div>
 
     <?php if (!empty($_SESSION['setup_complete'])): ?>
+      <?php
+      // Show install errors once (consume after showing)
+      $installErrors = $_SESSION['install_errors'] ?? null;
+      $_SESSION['install_errors'] = null;
+      ?>
       <div class="alert alert-success" style="margin-top: 16px;">
         <strong>Setup Complete!</strong> Your forum has been configured.
         <a href="/admin" class="btn btn-primary" style="margin-left: 12px;">Go to Dashboard</a>
       </div>
+      <?php if (!empty($installErrors)): ?>
+      <div class="alert alert-warning" style="margin-top: 16px;">
+        <strong>Extension install notes:</strong>
+        <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+        <?php foreach ($installErrors as $err): ?>
+          <li><?= e($err) ?></li>
+        <?php endforeach; ?>
+        </ul>
+      </div>
+      <?php endif; ?>
     <?php else: ?>
 
       <!-- Step 1: Flavor Choice -->

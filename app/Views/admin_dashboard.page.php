@@ -4,6 +4,21 @@ require __DIR__ . '/_admin_top.php';
 ?>
 <?php if (!empty($success)): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>
 <?php if (!empty($error)): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
+<?php
+// Show extension install errors once (consume after showing)
+$__installErrors = $_SESSION['install_errors'] ?? null;
+$_SESSION['install_errors'] = null;
+if (!empty($__installErrors)):
+?>
+<div class="alert alert-warning" role="alert">
+  <strong>Extension install notes:</strong>
+  <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+  <?php foreach ($__installErrors as $__err): ?>
+    <li><?= e($__err) ?></li>
+  <?php endforeach; ?>
+  </ul>
+</div>
+<?php endif; ?>
 <section class="admin-settings-section card"><h3>Statistics</h3>
 <p class="section-desc">Members: <?= (int)$memberCount ?> · Threads: <?= (int)$threadCount ?> · Posts: <?= (int)$postCount ?> · Active members: <?= (int)$active7 ?> (7 days), <?= (int)$active30 ?> (30 days)</p>
 <div class="dash-trends">

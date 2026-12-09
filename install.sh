@@ -941,11 +941,10 @@ EOF
     fi
 
     # ========================================================================
-    # STEP 8: Mark Installed
+    # STEP 8: Ready for Web Wizard
     # ========================================================================
-    log_step "8" "Finalizing installation"
-    echo "$version" > "$INSTALL_DIR/storage/installed.lock"
-    log_ok "Installation marked complete"
+    log_step "8" "Preparing for web setup wizard"
+    log_ok "Installation ready — web wizard will complete setup"
 
     # ========================================================================
     # FINAL SUMMARY

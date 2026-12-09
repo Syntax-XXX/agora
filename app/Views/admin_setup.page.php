@@ -99,8 +99,8 @@ require __DIR__ . '/_admin_top.php';
           <input type="hidden" name="step" value="1">
           <input type="hidden" name="wizard_step_1" value="1">
 
-          <fieldset class="form-group" style="border: none; padding: 0; margin: 0;">
-            <legend style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;">Flavor</legend>
+          <fieldset class="form-group flavor-fieldset">
+            <legend class="sr-only">Flavor</legend>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px;">
               <?php
               $flavors = [
@@ -145,7 +145,8 @@ require __DIR__ . '/_admin_top.php';
           </fieldset>
 
           <style>
-          /* Flavor fieldset polish: ensure border is removed and selected state is visible */
+          /* Flavor fieldset: remove browser default border/padding, keep selected state visible */
+          .flavor-fieldset { border: none; padding: 0; margin: 0; }
           .form-group > input[name="flavor"]:checked + label,
           .form-group > label:has(input[name="flavor"]:checked) {
             border-color: var(--accent) !important;

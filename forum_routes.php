@@ -1578,12 +1578,14 @@ Router::any('/admin/categories/edit/{id}', function ($params) {
         } else {
             $name = trim((string)($_POST['name'] ?? ''));
             $color = trim((string)($_POST['color'] ?? ''));
+            $icon = trim((string)($_POST['icon'] ?? ''));
             if ($name === '') { $error = 'Please enter a category name.'; }
             else {
                 $db->update('categories', [
                     'name' => $name,
                     'description' => trim((string)($_POST['description'] ?? '')),
                     'color' => preg_match('/^#[0-9a-fA-F]{6}$/', $color) ? $color : ($cat['color'] ?? '#1F6F5C'),
+                    'icon' => $icon !== '' ? $icon : ($cat['icon'] ?? 'folder'),
                 ], ['id' => $id]);
                 $success = 'Category saved.';
                 $cat = $db->select('categories', [], ['id' => $id])[0];
@@ -1927,14 +1929,130 @@ $wizardHandler = function () {
         // Only serve setup wizard for /admin/setup path
         $path = parse_url($uri, PHP_URL_PATH) ?? '';
         if ($path === '/admin/setup' || strpos($path, '/admin/setup/') === 0) {
-            error_log("FORUM_ROUTES: Catch-all handler matched /admin/setup");
-            // Render setup wizard page
-            $viewPath = __DIR__ . '/app/Views/admin_setup.page.php';
-            if (file_exists($viewPath)) {
-                include $viewPath;
-            } else {
-                echo '<!DOCTYPE html><html><head><title>Setup Wizard</title></head><body><h1>Setup Wizard</h1><p>Template not found.</p></body></html>';
-            }
+            // Handle admin setup wizard POST and render
+            $setupHandler = function () {
+                require_once __DIR__ . '/app/Core/helpers.php';
+                require_once __DIR__ . '/app/Core/Auth/AuthManager.php';
+
+                // Ensure admin is logged in
+                $user = \Moothold\Core\Auth\AuthManager::get_current_user();
+                if (!$user || $user->role !== 'admin') {
+                    http_response_code(403);
+                    echo 'Admin access required';
+                    exit;
+                }
+
+                $basePath = __DIR__ . '/';
+                $lockFile = $basePath . '/storage/installed.lock';
+
+                // Initialize setup wizard session
+                if (!isset($_SESSION['setup_wizard'])) {
+                    $_SESSION['setup_wizard'] = [
+                        'step'           => 1,
+                        'flavor'         => 'bare',
+                        'site_name'      => '',
+                        'base_url'       => '',
+                        'language'       => 'en',
+                        'timezone'       => 'UTC',
+                        'mail_transport' => 'none',
+                        'theme'          => 'system',
+                        'accent_color'   => '#2563eb',
+                        'create_default_categories' => true,
+                        'require_activation' => false,
+                        'captcha_enabled' => 'no',
+                        'privacy_policy' => '',
+                        'terms_of_service' => '',
+                    ];
+                }
+
+                $wizard = &$_SESSION['setup_wizard'];
+                $currentStep = (int)($wizard['step'] ?? 1);
+                $totalSteps = 7;
+
+                // CSRF validation
+                function validateCsrf(): bool {
+                    $token = $_POST['csrf_token'] ?? '';
+                    if (!$token) return false;
+                    $key = 'moothold_csrf_token';
+                    $expected = $_SESSION[$key] ?? '';
+                    if (!$expected) return false;
+                    return hash_equals($expected, $token);
+                }
+
+                // Handle POST
+                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    if (!validateCsrf()) {
+                        http_response_code(419);
+                        // Re-render with error - include the view which will show flash error
+                        $_SESSION['flash']['error'] = 'CSRF token missing or invalid.';
+                    } else {
+                        $stepSubmitted = (int)($_POST['step'] ?? 0);
+
+                        // Only process if the submitted step matches current step
+                        if ($stepSubmitted === $currentStep) {
+                            switch ($currentStep) {
+                                case 1:
+                                    // Flavor step
+                                    $wizard['flavor'] = $_POST['flavor'] ?? 'bare';
+                                    // Install flavor's default extensions immediately
+                                    $wizard['extensions'] = getFlavorDefaultExtensions($wizard['flavor']);
+                                    installExtensions($wizard['extensions'], $basePath);
+                                    $wizard['step'] = 2;
+                                    break;
+                                case 2:
+                                    // Extensions step
+                                    $wizard['extensions'] = $_POST['extensions'] ?? [];
+                                    $wizard['step'] = 3;
+                                    break;
+                                case 3:
+                                    // Look step
+                                    $wizard['theme'] = $_POST['theme'] ?? 'system';
+                                    $wizard['accent_color'] = $_POST['accent_color'] ?? '#2563eb';
+                                    $wizard['step'] = 4;
+                                    break;
+                                case 4:
+                                    // Structure step
+                                    $wizard['create_default_categories'] = isset($_POST['create_default_categories']);
+                                    $wizard['step'] = 5;
+                                    break;
+                                case 5:
+                                    // Security step
+                                    $wizard['require_activation'] = isset($_POST['require_activation']);
+                                    $wizard['captcha_enabled'] = $_POST['captcha_enabled'] ?? 'no';
+                                    $wizard['step'] = 6;
+                                    break;
+                                case 6:
+                                    // Legal step
+                                    $wizard['privacy_policy'] = $_POST['privacy_policy'] ?? '';
+                                    $wizard['terms_of_service'] = $_POST['terms_of_service'] ?? '';
+                                    $wizard['step'] = 7;
+                                    break;
+                                case 7:
+                                    // Review & Apply step - apply all configuration
+                                    if (applySetupWizard($wizard, $basePath, $user)) {
+                                        $wizard['step'] = $totalSteps;
+                                        $_SESSION['setup_complete'] = true;
+                                        $_SESSION['flash']['success'] = 'Setup completed successfully!';
+                                    } else {
+                                        $_SESSION['flash']['error'] = 'Setup failed. Check server logs.';
+                                    }
+                                    break;
+                            }
+                            // Re-render the (possibly new) step
+                        }
+                    }
+                }
+
+                // GET or POST - render current step
+                $viewPath = __DIR__ . '/app/Views/admin_setup.page.php';
+                if (file_exists($viewPath)) {
+                    include $viewPath;
+                } else {
+                    echo '<!DOCTYPE html><html><head><title>Setup Wizard</title></head><body><h1>Setup Wizard</h1><p>Template not found.</p></body></html>';
+                }
+            };
+
+            $setupHandler();
             exit;
         }
         // Other /setup/* routes return 404 after install
@@ -1948,7 +2066,99 @@ $wizardHandler = function () {
         exit;
     }
 
-error_log("WIZARD DEBUG: no redirect, result was: " . var_export($result, true));
+    // ─── Admin Setup Wizard: Apply Configuration (Step 7) ──────────────────
+    function applySetupWizard(array &$wizard, string $basePath, \Moothold\Core\Auth\User $user): bool {
+        try {
+            $dataDir = $basePath . '/storage/data';
+            $configDir = $basePath . '/storage/config';
+            $extDir = $basePath . '/extensions';
+
+            // 1) Update forum config with wizard choices
+            $configPath = $configDir . '/forum_config.json';
+            $config = file_exists($configPath) ? json_decode(file_get_contents($configPath), true) : [];
+            $config = array_merge($config, [
+                'forum_name'        => $wizard['site_name'] ?: $config['forum_name'] ?? 'Moothold Forum',
+                'site_name'         => $wizard['site_name'] ?: $config['site_name'] ?? 'Moothold Forum',
+                'base_url'          => $wizard['base_url'] ?: $config['base_url'] ?? '',
+                'language'          => $wizard['language'] ?? 'en',
+                'timezone'          => $wizard['timezone'] ?? 'UTC',
+                'mail_transport'    => $wizard['mail_transport'] ?? 'none',
+                'theme'             => $wizard['theme'] ?? 'system',
+                'accent_color'      => $wizard['accent_color'] ?? '#2563eb',
+                'flavor'            => $wizard['flavor'] ?? 'bare',
+                'require_activation'=> $wizard['require_activation'] ?? false,
+                'captcha_enabled'   => $wizard['captcha_enabled'] ?? 'no',
+                'privacy_policy'    => $wizard['privacy_policy'] ?? '',
+                'terms_of_service'  => $wizard['terms_of_service'] ?? '',
+            ]);
+            file_put_contents($configPath, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+            // Also update app.config.json (legacy)
+            file_put_contents($basePath . '/storage/app.config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+
+            // 2) Install selected extensions from registry
+            $selectedExtensions = $wizard['extensions'] ?? [];
+            if (!empty($selectedExtensions)) {
+                require_once $basePath . '/app/Extension/Registry.php';
+                $registry = new \Moothold\Extension\Registry($basePath);
+                foreach ($selectedExtensions as $extId) {
+                    $result = $registry->install($extId);
+                    if (!$result['ok']) {
+                        @file_put_contents('/tmp/setup_wizard.log', date('c') . " Failed to install $extId: " . $result['message'] . PHP_EOL, FILE_APPEND);
+                        // Continue with other extensions
+                    }
+                }
+            }
+
+            // 3) Create default categories if requested
+            if (!empty($wizard['create_default_categories'])) {
+                $categoriesPath = $dataDir . '/categories.json';
+                $categories = file_exists($categoriesPath) ? json_decode(file_get_contents($categoriesPath), true) : [];
+                $existingNames = array_column($categories, 'name');
+                $defaultCategories = [
+                    ['name' => 'General', 'description' => 'General discussions', 'icon' => 'message-square', 'sort_order' => 1, 'is_locked' => false],
+                    ['name' => 'Announcements', 'description' => 'Official announcements', 'icon' => 'megaphone', 'sort_order' => 2, 'is_locked' => true],
+                ];
+                foreach ($defaultCategories as $cat) {
+                    if (!in_array($cat['name'], $existingNames)) {
+                        $cat['id'] = $categories ? max(array_column($categories, 'id')) + 1 : 1;
+                        $cat['created_at'] = date('Y-m-d H:i:s');
+                        $categories[] = $cat;
+                    }
+                }
+                file_put_contents($categoriesPath, json_encode($categories, JSON_PRETTY_PRINT) . "\n");
+            }
+
+            return true;
+        } catch (\Throwable $e) {
+            @file_put_contents('/tmp/setup_wizard.log', date('c') . ' Setup wizard error: ' . $e->getMessage() . PHP_EOL, FILE_APPEND);
+            return false;
+        }
+    }
+
+    // ─── Helper: Get default extensions for a flavor ──────────────────────
+    function getFlavorDefaultExtensions(string $flavor): array {
+        $defaults = [
+            'bare' => [],
+            'community' => ['moothold/reactions', 'moothold/mentions', 'moothold/polls', 'moothold/badges', 'moothold/trustlevels', 'moothold/tags', 'moothold/bookmarks', 'moothold/search', 'moothold/rss', 'moothold/link-preview', 'moothold/anti-spam', 'moothold/drafts'],
+            'support' => ['moothold/solved', 'moothold/voting', 'moothold/tags', 'moothold/search', 'moothold/wiki', 'moothold/anti-spam'],
+            'intranet' => ['moothold/oidc', 'moothold/2fa', 'moothold/groups', 'moothold/announcements', 'moothold/webhooks', 'moothold/api'],
+        ];
+        return $defaults[$flavor] ?? [];
+    }
+
+    // ─── Helper: Install extensions from registry ─────────────────────────
+    function installExtensions(array $extIds, string $basePath): void {
+        if (empty($extIds)) return;
+        require_once $basePath . '/app/Extension/Registry.php';
+        $registry = new \Moothold\Extension\Registry($basePath);
+        foreach ($extIds as $extId) {
+            $result = $registry->install($extId);
+            if (!$result['ok']) {
+                @file_put_contents('/tmp/setup_wizard.log', date('c') . " Failed to install $extId: " . $result['message'] . PHP_EOL, FILE_APPEND);
+            }
+        }
+    }
+
 };
 
 // Register for all install and setup paths

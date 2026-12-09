@@ -32,7 +32,7 @@
     </nav>
 
     <!-- Keyboard shortcuts help modal -->
-    <div class="shortcuts-modal" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle" hidden>
+    <div class="shortcuts-modal" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle" hidden inert>
       <div class="shortcuts-modal-content">
         <header class="shortcuts-modal-header">
           <h2 class="shortcuts-modal-title" id="shortcutsTitle"><?= e($lang['shortcuts_title'] ?? 'Keyboard Shortcuts') ?></h2>

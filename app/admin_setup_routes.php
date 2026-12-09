@@ -15,6 +15,7 @@ require_once __DIR__ . '/Core/Moderation/AuditLog.php';
 require_once __DIR__ . '/Core/Auth/User.php';
 require_once __DIR__ . '/Core/Auth/AuthManager.php';
 require_once __DIR__ . '/Core/helpers.php';
+require_once __DIR__ . '/Extension/Registry.php';
 
 use Moothold\Core\Database;
 use Moothold\Core\Moderation\AuditLog;
@@ -62,17 +63,31 @@ Router::post('/admin/setup', function () {
 
     // Read submitted data - only include fields that are actually in the POST for this step
     $data = [];
-    if (isset($_POST['site_name'])) $data['site_name'] = trim($_POST['site_name']);
-    if (isset($_POST['base_url'])) $data['base_url'] = trim($_POST['base_url']);
-    if (isset($_POST['language'])) $data['language'] = $_POST['language'];
-    if (isset($_POST['timezone'])) $data['timezone'] = $_POST['timezone'];
-    if (isset($_POST['mail_transport'])) $data['mail_transport'] = $_POST['mail_transport'];
-    if (isset($_POST['flavor'])) $data['flavor'] = $_POST['flavor'];
-    if (isset($_POST['theme'])) $data['theme'] = $_POST['theme'];
-    if (isset($_POST['accent_color'])) $data['accent_color'] = $_POST['accent_color'];
-    if (isset($_POST['rec_mode'])) $data['rec_mode'] = $_POST['rec_mode'];
-    if (isset($_POST['legal'])) $data['legal'] = $_POST['legal'];
-    if (isset($_POST['extensions'])) $data['extensions'] = $_POST['extensions'];
+    if (isset($_POST['site_name'])
+        && isset($_POST['base_url'])
+        && isset($_POST['language'])
+        && isset($_POST['timezone'])
+        && isset($_POST['theme'])
+        && isset($_POST['accent_color'])
+        && isset($_POST['mail_transport'])
+        && isset($_POST['rec_mode'])
+        && isset($_POST['extensions'])
+    ) {
+        $data = [
+            'site_name' => $_POST['site_name'],
+            'base_url' => $_POST['base_url'],
+            'language' => $_POST['language'],
+            'timezone' => $_POST['timezone'],
+            'theme' => $_POST['theme'],
+            'accent_color' => $_POST['accent_color'],
+            'mail_transport' => $_POST['mail_transport'],
+            'rec_mode' => $_POST['rec_mode'],
+            'extensions' => is_array($_POST['extensions']) ? $_POST['extensions'] : [],
+        ];
+    }
+    if (isset($_POST['tos_url'])) $data['tos_url'] = $_POST['tos_url'];
+    if (isset($_POST['privacy_url'])) $data['privacy_url'] = $_POST['privacy_url'];
+    if (isset($_POST['gdpr_consent'])) $data['gdpr_consent'] = $_POST['gdpr_consent'];
     if (isset($_POST['enable_captcha'])) $data['enable_captcha'] = $_POST['enable_captcha'];
     if (isset($_POST['enable_rate_limit'])) $data['enable_rate_limit'] = $_POST['enable_rate_limit'];
     if (isset($_POST['require_email_verify'])) $data['require_email_verify'] = $_POST['require_email_verify'];
@@ -85,7 +100,39 @@ Router::post('/admin/setup', function () {
         $wizardData['step_' . $step . '_done'] = true;
     }
 
-    error_log("SETUP WIZARD DEBUG: step=$step, wizardData step=" . ($wizardData['step'] ?? 'not set') . ", new step=" . ($step + 1));
+    // Handle flavor selection (step 1) - install extensions from registry immediately
+    if ($step === 1 && !empty($_POST['flavor'])) {
+        $newFlavor = $_POST['flavor'];
+        if (($wizardData['flavor'] ?? 'bare') !== $newFlavor) {
+            $wizardData['flavor'] = $newFlavor;
+            // Install flavor extensions from registry
+            $forumRoot = __DIR__ . '/../';
+            $flavorExtensions = [
+                'bare' => [],
+                'community' => ['moothold/reactions', 'moothold/mentions', 'moothold/polls', 'moothold/badges', 'moothold/trustlevels', 'moothold/tags', 'moothold/bookmarks', 'moothold/search', 'moothold/rss', 'moothold/link-preview', 'moothold/anti-spam', 'moothold/drafts'],
+                'support' => ['moothold/solved', 'moothold/voting', 'moothold/tags', 'moothold/search', 'moothold/wiki', 'moothold/anti-spam'],
+                'intranet' => ['moothold/oidc', 'moothold/2fa', 'moothold/groups', 'moothold/announcements', 'moothold/webhooks', 'moothold/api'],
+            ];
+            $extensionsToInstall = $flavorExtensions[$newFlavor] ?? [];
+            if (!empty($extensionsToInstall)) {
+                try {
+                    $registry = new \Moothold\Extension\Registry($forumRoot);
+                    foreach ($extensionsToInstall as $ext) {
+                        try {
+                            $result = $registry->install($ext);
+                            if (!($result['ok'] ?? false)) {
+                                error_log("Extension install failed for '$ext': " . ($result['message'] ?? 'unknown error'));
+                            }
+                        } catch (\Throwable $e) {
+                            error_log("Extension install exception for '$ext': " . $e->getMessage());
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    error_log("Registry initialization failed for flavor '$newFlavor': " . $e->getMessage());
+                }
+            }
+        }
+    }
 
     // If last step or skipped through, finish the wizard
     if ($step >= 7 || isset($_POST['skip_' . $step])) {
@@ -162,12 +209,12 @@ function applySetupConfiguration(array $wizardData): array {
     // Extensions to enable based on flavor and selections
     $extensions = $wizardData['extensions'] ?? [];
     if (empty($extensions) && !empty($wizardData['flavor'])) {
-        // Default extensions for each flavor
+        // Default extensions for each flavor (using full vendor/name IDs for registry install)
         $flavorExtensions = [
             'bare' => [],
-            'community' => ['reactions', 'mentions', 'polls', 'badges', 'trustlevels', 'tags', 'bookmarks', 'search', 'rss', 'link-preview', 'anti-spam', 'drafts'],
-            'support' => ['solved', 'voting', 'tags', 'search', 'wiki', 'anti-spam'],
-            'intranet' => ['oidc', '2fa', 'groups', 'announcements', 'webhooks', 'api'],
+            'community' => ['moothold/reactions', 'moothold/mentions', 'moothold/polls', 'moothold/badges', 'moothold/trustlevels', 'moothold/tags', 'moothold/bookmarks', 'moothold/search', 'moothold/rss', 'moothold/link-preview', 'moothold/anti-spam', 'moothold/drafts'],
+            'support' => ['moothold/solved', 'moothold/voting', 'moothold/tags', 'moothold/search', 'moothold/wiki', 'moothold/anti-spam'],
+            'intranet' => ['moothold/oidc', 'moothold/2fa', 'moothold/groups', 'moothold/announcements', 'moothold/webhooks', 'moothold/api'],
         ];
         $extensions = $flavorExtensions[$wizardData['flavor']] ?? [];
     }
@@ -182,6 +229,25 @@ function applySetupConfiguration(array $wizardData): array {
         mkdir($configDir, 0755, true);
     }
     file_put_contents($configFile, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    
+    // Install extensions from the signed registry (when flavor is not 'bare')
+    if (!empty($extensions) && ($config['flavor'] ?? 'bare') !== 'bare') {
+        try {
+            $registry = new \Moothold\Extension\Registry($forumRoot);
+            foreach ($extensions as $ext) {
+                try {
+                    $result = $registry->install($ext);
+                    if (!($result['ok'] ?? false)) {
+                        error_log("Extension install failed for '$ext': " . ($result['message'] ?? 'unknown error'));
+                    }
+                } catch (\Throwable $e) {
+                    error_log("Extension install exception for '$ext': " . $e->getMessage());
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log("Registry initialization failed: " . $e->getMessage());
+        }
+    }
     
     // Enable extensions in the database (JSON storage)
     if (!empty($extensions)) {

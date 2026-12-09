@@ -803,7 +803,8 @@ EOF
 
     # Determine install directory
     if [ -n "$INSTALL_DIR" ]; then
-        INSTALL_DIR="$(cd "$INSTALL_DIR" 2>/dev/null && pwd)" || die "Install directory does not exist: $INSTALL_DIR"
+        mkdir -p "$INSTALL_DIR"
+        INSTALL_DIR="$(cd "$INSTALL_DIR" && pwd)"
     else
         # For curl|bash, BASH_SOURCE is empty, use pwd
         if [ -n "${BASH_SOURCE[0]:-}" ]; then
@@ -918,13 +919,13 @@ EOF
         setup_token=$(dd if=/dev/urandom bs=32 count=1 2>/dev/null | od -An -tx1 | tr -d ' \n' | head -c 32)
     fi
 
-    mkdir -p "$INSTALL_DIR/storage/config"
-    echo "$setup_token" > "$INSTALL_DIR/storage/config/setup_token.txt"
-    chmod 600 "$INSTALL_DIR/storage/config/setup_token.txt"
+    mkdir -p "$INSTALL_DIR/storage"
+    echo "$setup_token" > "$INSTALL_DIR/storage/setup-token.txt"
+    chmod 600 "$INSTALL_DIR/storage/setup-token.txt"
     spinner_stop
 
     log_ok "Setup token generated"
-    log_dim "Token stored in: $INSTALL_DIR/storage/config/setup_token.txt"
+    log_dim "Token stored in: $INSTALL_DIR/storage/setup-token.txt"
 
     # ========================================================================
     # STEP 6: Systemd Service (optional)

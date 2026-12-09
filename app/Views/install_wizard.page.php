@@ -215,12 +215,17 @@ $stepNames = ['token_env', 'basics', 'administrator', 'done'];
             </div>
 
         <?php elseif ($step === '4'): ?>
-            <!-- ──────────── Step 4: Done — Redirecting ──────────── -->
+            <!-- ──────────── Step 4: Done — Install ──────────── -->
             <div class="install-body">
-                <h2>Installing...</h2>
-                <p>Your forum is being installed. This will take just a moment.</p>
-                <div class="spinner"></div>
-                <p>Redirecting to the Setup Wizard...</p>
+                <h2>Ready to Install</h2>
+                <p>All information has been collected. Click <strong>Install</strong> to create your forum.</p>
+                <form method="POST" action="/install/">
+                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
+                    <input type="hidden" name="step" value="4">
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Install →</button>
+                    </div>
+                </form>
             </div>
 
         <?php endif; ?>
